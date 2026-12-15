@@ -1,1 +1,908 @@
-//! Các hàm toàn cục và phương thức tích hợp (Milestone 2).
+//! Hàm toàn cục, phương thức của Danh sách / Chuỗi / Từ điển và cầu nối thư viện chuẩn.
+
+use std::collections::HashMap;
+
+use crate::error::{BambooError, ErrorKind, Span};
+use crate::interpreter::{Interpreter, Value};
+use crate::stdlib::{toan, ChartKind, ChartSpec, FUNCTION_SAMPLE_POINTS};
+
+/// Danh sách tên hàm toàn cục tích hợp sẵn.
+pub const GLOBAL_BUILTINS: &[&str] = &[
+    "hiện",
+    "nhập",
+    "số_nguyên",
+    "số_thực",
+    "chuỗi",
+    "logic",
+    "độ_dài",
+    "dãy_số",
+    "ngẫu_nhiên",
+    "tổng",
+    "lớn_nhất",
+    "nhỏ_nhất",
+    "kiểu",
+    "kế_thừa",
+];
+
+fn err_type(span: Span, msg: impl Into<String>, hint: impl Into<String>) -> BambooError {
+    BambooError::new(ErrorKind::LoiKieuDuLieu, span.line, span.col, msg, Some(hint.into()))
+}
+
+fn err_arg_count(span: Span, name: &str, expected: &str, got: usize) -> BambooError {
+    BambooError::new(
+        ErrorKind::LoiKieuDuLieu,
+        span.line,
+        span.col,
+        format!("Hàm `{}` cần {} đối số nhưng lại nhận {} đối số.", name, expected, got),
+        Some("Hãy kiểm tra lại số lượng đối số truyền vào hàm nhé!".into()),
+    )
+}
+
+fn as_f64(val: &Value, span: Span, ctx: &str) -> Result<f64, BambooError> {
+    match val {
+        Value::Int(n) => Ok(*n as f64),
+        Value::Float(f) => Ok(*f),
+        other => Err(err_type(
+            span,
+            format!("{} phải là số, không thể dùng kiểu `{}`.", ctx, other.type_name()),
+            "Hãy truyền một giá trị số nguyên hoặc số thực nhé!",
+        )),
+    }
+}
+
+fn as_i64(val: &Value, span: Span, ctx: &str) -> Result<i64, BambooError> {
+    match val {
+        Value::Int(n) => Ok(*n),
+        other => Err(err_type(
+            span,
+            format!("{} phải là số nguyên, không thể dùng kiểu `{}`.", ctx, other.type_name()),
+            "Hãy truyền một giá trị số nguyên nhé!",
+        )),
+    }
+}
+
+fn as_str<'a>(val: &'a Value, span: Span, ctx: &str) -> Result<&'a str, BambooError> {
+    match val {
+        Value::String(s) => Ok(s.as_str()),
+        other => Err(err_type(
+            span,
+            format!("{} phải là chuỗi, không thể dùng kiểu `{}`.", ctx, other.type_name()),
+            "Hãy truyền một chuỗi ký tự đặt trong dấu ngoặc kép `\"...\"` nhé!",
+        )),
+    }
+}
+
+fn extract_number_list(val: &Value, span: Span, ctx: &str) -> Result<Vec<f64>, BambooError> {
+    match val {
+        Value::List(items) => {
+            let borrow = items.borrow();
+            let mut out = Vec::with_capacity(borrow.len());
+            for item in borrow.iter() {
+                out.push(as_f64(item, span, ctx)?);
+            }
+            Ok(out)
+        }
+        other => Err(err_type(
+            span,
+            format!("{} phải là DanhSách, không thể dùng `{}`.", ctx, other.type_name()),
+            "Hãy truyền vào một danh sách như `[1, 2, 3]` nhé!",
+        )),
+    }
+}
+
+fn extract_string_list(val: &Value, span: Span, ctx: &str) -> Result<Vec<String>, BambooError> {
+    match val {
+        Value::List(items) => {
+            let borrow = items.borrow();
+            Ok(borrow.iter().map(|v| v.to_display_string()).collect())
+        }
+        other => Err(err_type(
+            span,
+            format!("{} phải là DanhSách, không thể dùng `{}`.", ctx, other.type_name()),
+            "Hãy truyền vào một danh sách nhãn như `[\"Toán\", \"Văn\"]` nhé!",
+        )),
+    }
+}
+
+/// Tạo đối tượng module cho `sử_dụng BútVẽ | Toán | BiểuĐồ`.
+pub fn create_stdlib_module(name: &str, span: Span) -> Result<Value, BambooError> {
+    let mut exports = HashMap::new();
+    match name {
+        "BútVẽ" => {
+            for func in [
+                "đi",
+                "lùi",
+                "trái",
+                "phải",
+                "tròn",
+                "đến",
+                "màu",
+                "nét",
+                "nhấc",
+                "hạ",
+                "tô_màu",
+                "xóa_hết",
+            ] {
+                exports.insert(
+                    func.to_string(),
+                    Value::BuiltinFunction {
+                        name: format!("BútVẽ.{}", func),
+                    },
+                );
+            }
+        }
+        "Toán" => {
+            for func in [
+                "căn",
+                "lũy_thừa",
+                "trị_tuyệt_đối",
+                "làm_tròn",
+                "sin",
+                "cos",
+                "trung_bình",
+                "trung_vị",
+            ] {
+                exports.insert(
+                    func.to_string(),
+                    Value::BuiltinFunction {
+                        name: format!("Toán.{}", func),
+                    },
+                );
+            }
+            exports.insert("PI".to_string(), Value::Float(toan::TOAN_PI));
+        }
+        "BiểuĐồ" => {
+            for func in ["vẽ_cột", "vẽ_đường", "vẽ_tròn", "vẽ_hàm"] {
+                exports.insert(
+                    func.to_string(),
+                    Value::BuiltinFunction {
+                        name: format!("BiểuĐồ.{}", func),
+                    },
+                );
+            }
+        }
+        _ => {
+            return Err(BambooError::new(
+                ErrorKind::LoiThucThi,
+                span.line,
+                span.col,
+                format!("Không tìm thấy thư viện `{}`.", name),
+                Some("Bamboo Script hiện hỗ trợ 3 thư viện tích hợp: `BútVẽ`, `Toán`, `BiểuĐồ`.".into()),
+            ));
+        }
+    }
+
+    Ok(Value::Module {
+        name: name.to_string(),
+        exports,
+    })
+}
+
+/// Thực thi lời gọi hàm tích hợp toàn cục hoặc hàm trong `BútVẽ`/`Toán`/`BiểuĐồ`.
+pub fn call_builtin(
+    interp: &mut Interpreter,
+    name: &str,
+    pos_args: Vec<Value>,
+    kw_args: HashMap<String, Value>,
+    span: Span,
+) -> Result<Value, BambooError> {
+    match name {
+        "hiện" => {
+            let line = pos_args
+                .iter()
+                .map(|v| v.to_display_string())
+                .collect::<Vec<_>>()
+                .join(" ");
+            interp.stdout.push(line);
+            Ok(Value::Null)
+        }
+        "nhập" => {
+            if pos_args.len() > 1 {
+                return Err(err_arg_count(span, "nhập", "0 hoặc 1", pos_args.len()));
+            }
+            let prompt = pos_args
+                .first()
+                .or_else(|| kw_args.get("lời_nhắc"))
+                .map(|v| v.to_display_string())
+                .unwrap_or_default();
+            let line = interp.read_input(&prompt);
+            Ok(Value::String(line))
+        }
+        "số_nguyên" => {
+            if pos_args.len() != 1 {
+                return Err(err_arg_count(span, "số_nguyên", "1", pos_args.len()));
+            }
+            match &pos_args[0] {
+                Value::Int(n) => Ok(Value::Int(*n)),
+                Value::Float(f) => Ok(Value::Int(*f as i64)),
+                Value::Bool(b) => Ok(Value::Int(if *b { 1 } else { 0 })),
+                Value::String(s) => s.trim().parse::<i64>().map(Value::Int).map_err(|_| {
+                    err_type(
+                        span,
+                        format!("Không thể chuyển chuỗi `\"{}\"` thành số nguyên.", s),
+                        "Chuỗi truyền vào `số_nguyên()` phải chỉ chứa các chữ số (ví dụ `\"42\"`).",
+                    )
+                }),
+                other => Err(err_type(
+                    span,
+                    format!("Không thể chuyển kiểu `{}` sang số nguyên.", other.type_name()),
+                    "Hãy truyền số thực, logic hoặc chuỗi số vào `số_nguyên()`.",
+                )),
+            }
+        }
+        "số_thực" => {
+            if pos_args.len() != 1 {
+                return Err(err_arg_count(span, "số_thực", "1", pos_args.len()));
+            }
+            match &pos_args[0] {
+                Value::Int(n) => Ok(Value::Float(*n as f64)),
+                Value::Float(f) => Ok(Value::Float(*f)),
+                Value::Bool(b) => Ok(Value::Float(if *b { 1.0 } else { 0.0 })),
+                Value::String(s) => s.trim().parse::<f64>().map(Value::Float).map_err(|_| {
+                    err_type(
+                        span,
+                        format!("Không thể chuyển chuỗi `\"{}\"` thành số thực.", s),
+                        "Chuỗi truyền vào `số_thực()` phải có dạng số hợp lệ (ví dụ `\"3.14\"`).",
+                    )
+                }),
+                other => Err(err_type(
+                    span,
+                    format!("Không thể chuyển kiểu `{}` sang số thực.", other.type_name()),
+                    "Hãy truyền số hoặc chuỗi số vào `số_thực()`.",
+                )),
+            }
+        }
+        "chuỗi" => {
+            if pos_args.len() != 1 {
+                return Err(err_arg_count(span, "chuỗi", "1", pos_args.len()));
+            }
+            Ok(Value::String(pos_args[0].to_display_string()))
+        }
+        "logic" => {
+            if pos_args.len() != 1 {
+                return Err(err_arg_count(span, "logic", "1", pos_args.len()));
+            }
+            Ok(Value::Bool(pos_args[0].is_truthy()))
+        }
+        "độ_dài" => {
+            if pos_args.len() != 1 {
+                return Err(err_arg_count(span, "độ_dài", "1", pos_args.len()));
+            }
+            let len = match &pos_args[0] {
+                Value::String(s) => s.chars().count(),
+                Value::List(l) => l.borrow().len(),
+                Value::Dict(d) => d.borrow().len(),
+                other => {
+                    return Err(err_type(
+                        span,
+                        format!("Không thể đo `độ_dài` của kiểu `{}`.", other.type_name()),
+                        "`độ_dài()` chỉ dùng cho Chuỗi, DanhSách hoặc TừĐiển.",
+                    ))
+                }
+            };
+            Ok(Value::Int(len as i64))
+        }
+        "dãy_số" => {
+            let (start, end, step) = match pos_args.len() {
+                1 => (0, as_i64(&pos_args[0], span, "Tham số của `dãy_số`")?, 1),
+                2 => (
+                    as_i64(&pos_args[0], span, "Tham số `bắt_đầu`")?,
+                    as_i64(&pos_args[1], span, "Tham số `kết_thúc`")?,
+                    1,
+                ),
+                3 => (
+                    as_i64(&pos_args[0], span, "Tham số `bắt_đầu`")?,
+                    as_i64(&pos_args[1], span, "Tham số `kết_thúc`")?,
+                    as_i64(&pos_args[2], span, "Tham số `bước`")?,
+                ),
+                n => return Err(err_arg_count(span, "dãy_số", "1 đến 3", n)),
+            };
+            if step == 0 {
+                return Err(BambooError::new(
+                    ErrorKind::LoiThucThi,
+                    span.line,
+                    span.col,
+                    "Bước nhảy của `dãy_số()` không thể bằng 0.",
+                    Some("Hãy dùng bước nhảy khác 0 (ví dụ `1` hoặc `-1`) nhé!".into()),
+                ));
+            }
+            let mut res = Vec::new();
+            let mut cur = start;
+            if step > 0 {
+                while cur < end {
+                    res.push(Value::Int(cur));
+                    cur += step;
+                }
+            } else {
+                while cur > end {
+                    res.push(Value::Int(cur));
+                    cur += step;
+                }
+            }
+            Ok(Value::new_list(res))
+        }
+        "ngẫu_nhiên" => {
+            if pos_args.len() != 2 {
+                return Err(err_arg_count(span, "ngẫu_nhiên", "2", pos_args.len()));
+            }
+            let a = as_i64(&pos_args[0], span, "Cận dưới `a`")?;
+            let b = as_i64(&pos_args[1], span, "Cận trên `b`")?;
+            if a > b {
+                return Err(BambooError::new(
+                    ErrorKind::LoiThucThi,
+                    span.line,
+                    span.col,
+                    format!("Trong `ngẫu_nhiên({}, {})`, cận dưới phải nhỏ hơn hoặc bằng cận trên.", a, b),
+                    Some("Hãy đảo lại thứ tự hai số nhé!".into()),
+                ));
+            }
+            let val = interp.next_random_range(a, b);
+            Ok(Value::Int(val))
+        }
+        "tổng" => {
+            if pos_args.len() != 1 {
+                return Err(err_arg_count(span, "tổng", "1", pos_args.len()));
+            }
+            let Value::List(items) = &pos_args[0] else {
+                return Err(err_type(
+                    span,
+                    format!("`tổng()` cần một DanhSách, không phải `{}`.", pos_args[0].type_name()),
+                    "Hãy truyền một danh sách các số vào `tổng(ds)` nhé!",
+                ));
+            };
+            let borrow = items.borrow();
+            let mut int_sum: i64 = 0;
+            let mut float_sum: f64 = 0.0;
+            let mut has_float = false;
+            for item in borrow.iter() {
+                match item {
+                    Value::Int(n) => {
+                        int_sum += n;
+                        float_sum += *n as f64;
+                    }
+                    Value::Float(f) => {
+                        has_float = true;
+                        float_sum += f;
+                    }
+                    other => {
+                        return Err(err_type(
+                            span,
+                            format!("Danh sách truyền vào `tổng()` chứa phần tử `{}` không phải số.", other.type_name()),
+                            "Mọi phần tử trong danh sách đều phải là số nhé!",
+                        ));
+                    }
+                }
+            }
+            if has_float {
+                Ok(Value::Float(float_sum))
+            } else {
+                Ok(Value::Int(int_sum))
+            }
+        }
+        "lớn_nhất" | "nhỏ_nhất" => {
+            let is_max = name == "lớn_nhất";
+            let candidates: Vec<Value> = if pos_args.len() == 1 {
+                if let Value::List(l) = &pos_args[0] {
+                    l.borrow().clone()
+                } else {
+                    return Err(err_type(
+                        span,
+                        format!("`{}` cần một DanhSách hoặc nhiều đối số.", name),
+                        "Hãy truyền danh sách như `lớn_nhất([1, 5, 3])` nhé!",
+                    ));
+                }
+            } else if pos_args.len() >= 2 {
+                pos_args
+            } else {
+                return Err(err_arg_count(span, name, "ít nhất 1", 0));
+            };
+            if candidates.is_empty() {
+                return Err(BambooError::new(
+                    ErrorKind::LoiThucThi,
+                    span.line,
+                    span.col,
+                    format!("Không thể tìm `{}` của một danh sách rỗng.", name),
+                    Some("Hãy đảm bảo danh sách có ít nhất 1 phần tử nhé!".into()),
+                ));
+            }
+            let mut best = candidates[0].clone();
+            for item in candidates.into_iter().skip(1) {
+                let cmp = interp.compare_values(&item, &best, span)?;
+                if (is_max && cmp == std::cmp::Ordering::Greater)
+                    || (!is_max && cmp == std::cmp::Ordering::Less)
+                {
+                    best = item;
+                }
+            }
+            Ok(best)
+        }
+        "kiểu" => {
+            if pos_args.len() != 1 {
+                return Err(err_arg_count(span, "kiểu", "1", pos_args.len()));
+            }
+            Ok(Value::String(pos_args[0].type_name().to_string()))
+        }
+        "kế_thừa" => {
+            if !pos_args.is_empty() {
+                return Err(err_arg_count(span, "kế_thừa", "0", pos_args.len()));
+            }
+            interp.create_super_proxy(span)
+        }
+
+        // ==================== BÚT VẼ ====================
+        "BútVẽ.đi" => {
+            if pos_args.len() != 1 {
+                return Err(err_arg_count(span, "BútVẽ.đi", "1", pos_args.len()));
+            }
+            let d = as_f64(&pos_args[0], span, "Khoảng cách `đi`")?;
+            interp.turtle.forward(d);
+            Ok(Value::Null)
+        }
+        "BútVẽ.lùi" => {
+            if pos_args.len() != 1 {
+                return Err(err_arg_count(span, "BútVẽ.lùi", "1", pos_args.len()));
+            }
+            let d = as_f64(&pos_args[0], span, "Khoảng cách `lùi`")?;
+            interp.turtle.backward(d);
+            Ok(Value::Null)
+        }
+        "BútVẽ.trái" => {
+            if pos_args.len() != 1 {
+                return Err(err_arg_count(span, "BútVẽ.trái", "1", pos_args.len()));
+            }
+            let a = as_f64(&pos_args[0], span, "Góc quay `trái`")?;
+            interp.turtle.left(a);
+            Ok(Value::Null)
+        }
+        "BútVẽ.phải" => {
+            if pos_args.len() != 1 {
+                return Err(err_arg_count(span, "BútVẽ.phải", "1", pos_args.len()));
+            }
+            let a = as_f64(&pos_args[0], span, "Góc quay `phải`")?;
+            interp.turtle.right(a);
+            Ok(Value::Null)
+        }
+        "BútVẽ.tròn" => {
+            if pos_args.len() != 1 {
+                return Err(err_arg_count(span, "BútVẽ.tròn", "1", pos_args.len()));
+            }
+            let r = as_f64(&pos_args[0], span, "Bán kính `tròn`")?;
+            interp.turtle.circle(r);
+            Ok(Value::Null)
+        }
+        "BútVẽ.đến" => {
+            if pos_args.len() != 2 {
+                return Err(err_arg_count(span, "BútVẽ.đến", "2", pos_args.len()));
+            }
+            let x = as_f64(&pos_args[0], span, "Tọa độ `x`")?;
+            let y = as_f64(&pos_args[1], span, "Tọa độ `y`")?;
+            interp.turtle.goto(x, y);
+            Ok(Value::Null)
+        }
+        "BútVẽ.màu" => {
+            if pos_args.len() != 1 {
+                return Err(err_arg_count(span, "BútVẽ.màu", "1", pos_args.len()));
+            }
+            let c = as_str(&pos_args[0], span, "Tên màu")?;
+            interp.turtle.set_color(c);
+            Ok(Value::Null)
+        }
+        "BútVẽ.nét" => {
+            if pos_args.len() != 1 {
+                return Err(err_arg_count(span, "BútVẽ.nét", "1", pos_args.len()));
+            }
+            let w = as_f64(&pos_args[0], span, "Độ rộng nét")?;
+            interp.turtle.set_width(w);
+            Ok(Value::Null)
+        }
+        "BútVẽ.nhấc" => {
+            interp.turtle.pen_up();
+            Ok(Value::Null)
+        }
+        "BútVẽ.hạ" => {
+            interp.turtle.pen_down();
+            Ok(Value::Null)
+        }
+        "BútVẽ.tô_màu" => {
+            if pos_args.len() != 1 {
+                return Err(err_arg_count(span, "BútVẽ.tô_màu", "1", pos_args.len()));
+            }
+            let c = as_str(&pos_args[0], span, "Tên màu tô")?;
+            interp.turtle.fill(c);
+            Ok(Value::Null)
+        }
+        "BútVẽ.xóa_hết" => {
+            interp.turtle.clear();
+            Ok(Value::Null)
+        }
+
+        // ==================== TOÁN ====================
+        "Toán.căn" => {
+            if pos_args.len() != 1 {
+                return Err(err_arg_count(span, "Toán.căn", "1", pos_args.len()));
+            }
+            let x = as_f64(&pos_args[0], span, "Đối số của `căn`")?;
+            if x < 0.0 {
+                return Err(BambooError::new(
+                    ErrorKind::LoiThucThi,
+                    span.line,
+                    span.col,
+                    "Không thể tính căn bậc hai của số âm.",
+                    Some("Hãy truyền số lớn hơn hoặc bằng 0 vào `Toán.căn()` nhé!".into()),
+                ));
+            }
+            Ok(Value::Float(x.sqrt()))
+        }
+        "Toán.lũy_thừa" => {
+            if pos_args.len() != 2 {
+                return Err(err_arg_count(span, "Toán.lũy_thừa", "2", pos_args.len()));
+            }
+            let a = as_f64(&pos_args[0], span, "Cơ số `a`")?;
+            let b = as_f64(&pos_args[1], span, "Số mũ `b`")?;
+            Ok(Value::Float(a.powf(b)))
+        }
+        "Toán.trị_tuyệt_đối" => {
+            if pos_args.len() != 1 {
+                return Err(err_arg_count(span, "Toán.trị_tuyệt_đối", "1", pos_args.len()));
+            }
+            match &pos_args[0] {
+                Value::Int(n) => Ok(Value::Int(n.abs())),
+                Value::Float(f) => Ok(Value::Float(f.abs())),
+                other => Err(err_type(
+                    span,
+                    format!("`trị_tuyệt_đối()` cần số, không phải `{}`.", other.type_name()),
+                    "Hãy truyền vào số nguyên hoặc số thực.",
+                )),
+            }
+        }
+        "Toán.làm_tròn" => {
+            if pos_args.is_empty() || pos_args.len() > 2 {
+                return Err(err_arg_count(span, "Toán.làm_tròn", "1 hoặc 2", pos_args.len()));
+            }
+            let x = as_f64(&pos_args[0], span, "Số cần làm tròn")?;
+            let digits_val = pos_args.get(1).or_else(|| kw_args.get("chữ_số"));
+            if let Some(d_val) = digits_val {
+                let d = as_i64(d_val, span, "Số chữ số thập phân")?;
+                Ok(Value::Float(toan::round_with_digits(x, d)))
+            } else {
+                Ok(Value::Int(x.round() as i64))
+            }
+        }
+        "Toán.sin" => {
+            if pos_args.len() != 1 {
+                return Err(err_arg_count(span, "Toán.sin", "1", pos_args.len()));
+            }
+            let x = as_f64(&pos_args[0], span, "Góc radian")?;
+            Ok(Value::Float(x.sin()))
+        }
+        "Toán.cos" => {
+            if pos_args.len() != 1 {
+                return Err(err_arg_count(span, "Toán.cos", "1", pos_args.len()));
+            }
+            let x = as_f64(&pos_args[0], span, "Góc radian")?;
+            Ok(Value::Float(x.cos()))
+        }
+        "Toán.trung_bình" => {
+            if pos_args.len() != 1 {
+                return Err(err_arg_count(span, "Toán.trung_bình", "1", pos_args.len()));
+            }
+            let nums = extract_number_list(&pos_args[0], span, "Đối số của `trung_bình`")?;
+            let avg = toan::mean(&nums).ok_or_else(|| {
+                BambooError::new(
+                    ErrorKind::LoiThucThi,
+                    span.line,
+                    span.col,
+                    "Không thể tính `trung_bình` của danh sách rỗng.",
+                    Some("Hãy truyền danh sách có ít nhất 1 số nhé!".into()),
+                )
+            })?;
+            Ok(Value::Float(avg))
+        }
+        "Toán.trung_vị" => {
+            if pos_args.len() != 1 {
+                return Err(err_arg_count(span, "Toán.trung_vị", "1", pos_args.len()));
+            }
+            let nums = extract_number_list(&pos_args[0], span, "Đối số của `trung_vị`")?;
+            let med = toan::median(&nums).ok_or_else(|| {
+                BambooError::new(
+                    ErrorKind::LoiThucThi,
+                    span.line,
+                    span.col,
+                    "Không thể tính `trung_vị` của danh sách rỗng.",
+                    Some("Hãy truyền danh sách có ít nhất 1 số nhé!".into()),
+                )
+            })?;
+            Ok(Value::Float(med))
+        }
+
+        // ==================== BIỂU ĐỒ ====================
+        "BiểuĐồ.vẽ_cột" | "BiểuĐồ.vẽ_đường" | "BiểuĐồ.vẽ_tròn" => {
+            if pos_args.len() < 2 || pos_args.len() > 3 {
+                return Err(err_arg_count(span, name, "2 hoặc 3", pos_args.len()));
+            }
+            let kind = match name {
+                "BiểuĐồ.vẽ_cột" => ChartKind::Bar,
+                "BiểuĐồ.vẽ_đường" => ChartKind::Line,
+                _ => ChartKind::Pie,
+            };
+            let labels = extract_string_list(&pos_args[0], span, "Danh sách `nhãn`")?;
+            let values = extract_number_list(&pos_args[1], span, "Danh sách `giá_trị`")?;
+            let title = pos_args
+                .get(2)
+                .or_else(|| kw_args.get("tiêu_đề"))
+                .map(|v| v.to_display_string())
+                .unwrap_or_default();
+            interp.charts.push(ChartSpec {
+                kind,
+                title,
+                labels,
+                values,
+            });
+            Ok(Value::Null)
+        }
+        "BiểuĐồ.vẽ_hàm" => {
+            if pos_args.len() < 3 || pos_args.len() > 4 {
+                return Err(err_arg_count(span, "BiểuĐồ.vẽ_hàm", "3 hoặc 4", pos_args.len()));
+            }
+            let func = pos_args[0].clone();
+            let from_x = as_f64(&pos_args[1], span, "Giá trị `từ`")?;
+            let to_x = as_f64(&pos_args[2], span, "Giá trị `đến`")?;
+            let title = pos_args
+                .get(3)
+                .or_else(|| kw_args.get("tiêu_đề"))
+                .map(|v| v.to_display_string())
+                .unwrap_or_default();
+
+            let n = FUNCTION_SAMPLE_POINTS;
+            let mut labels = Vec::with_capacity(n);
+            let mut values = Vec::with_capacity(n);
+            let step = if n > 1 {
+                (to_x - from_x) / ((n - 1) as f64)
+            } else {
+                0.0
+            };
+
+            for i in 0..n {
+                let x = from_x + (i as f64) * step;
+                let y_val = interp.call_value(func.clone(), vec![Value::Float(x)], HashMap::new(), span)?;
+                let y = as_f64(&y_val, span, "Giá trị trả về của hàm vẽ")?;
+                labels.push(format!("{:.2}", x));
+                values.push(y);
+            }
+
+            interp.charts.push(ChartSpec {
+                kind: ChartKind::Function,
+                title,
+                labels,
+                values,
+            });
+            Ok(Value::Null)
+        }
+
+        _ => Err(BambooError::new(
+            ErrorKind::LoiThucThi,
+            span.line,
+            span.col,
+            format!("Hàm tích hợp `{}` chưa được hỗ trợ.", name),
+            None,
+        )),
+    }
+}
+
+/// Thực thi phương thức của `DanhSách`, `Chuỗi` và `TừĐiển`.
+pub fn call_value_method(
+    interp: &mut Interpreter,
+    receiver: &Value,
+    method: &str,
+    pos_args: Vec<Value>,
+    kw_args: HashMap<String, Value>,
+    span: Span,
+) -> Result<Value, BambooError> {
+    match receiver {
+        Value::List(list_rc) => match method {
+            "thêm" => {
+                if pos_args.len() != 1 {
+                    return Err(err_arg_count(span, "thêm", "1", pos_args.len()));
+                }
+                list_rc.borrow_mut().push(pos_args[0].clone());
+                Ok(Value::Null)
+            }
+            "chèn" => {
+                if pos_args.len() != 2 {
+                    return Err(err_arg_count(span, "chèn", "2", pos_args.len()));
+                }
+                let idx = as_i64(&pos_args[0], span, "Vị trí `chèn`")?;
+                let mut list = list_rc.borrow_mut();
+                let len = list.len() as i64;
+                let pos = if idx < 0 {
+                    (len + idx).max(0) as usize
+                } else {
+                    idx.min(len) as usize
+                };
+                list.insert(pos, pos_args[1].clone());
+                Ok(Value::Null)
+            }
+            "xóa" => {
+                if pos_args.len() != 1 {
+                    return Err(err_arg_count(span, "xóa", "1", pos_args.len()));
+                }
+                let mut list = list_rc.borrow_mut();
+                if let Some(pos) = list.iter().position(|x| x.eq_value(&pos_args[0])) {
+                    list.remove(pos);
+                    Ok(Value::Null)
+                } else {
+                    Err(BambooError::new(
+                        ErrorKind::LoiThucThi,
+                        span.line,
+                        span.col,
+                        format!("Không tìm thấy `{}` trong danh sách để xóa.", pos_args[0].to_display_string()),
+                        Some("Hãy kiểm tra lại phần tử cần xóa xem có nằm trong danh sách không nhé!".into()),
+                    ))
+                }
+            }
+            "lấy_cuối" => {
+                let mut list = list_rc.borrow_mut();
+                if list.is_empty() {
+                    return Err(BambooError::new(
+                        ErrorKind::LoiChiSo,
+                        span.line,
+                        span.col,
+                        "Không thể `lấy_cuối()` từ danh sách rỗng.",
+                        Some("Hãy kiểm tra `độ_dài(ds) > 0` trước khi lấy phần tử nhé!".into()),
+                    ));
+                }
+                if pos_args.is_empty() {
+                    Ok(list.pop().unwrap())
+                } else if pos_args.len() == 1 {
+                    let idx = as_i64(&pos_args[0], span, "Vị trí `lấy_cuối`")?;
+                    let len = list.len() as i64;
+                    let norm = if idx < 0 { len + idx } else { idx };
+                    if norm < 0 || norm >= len {
+                        return Err(BambooError::new(
+                            ErrorKind::LoiChiSo,
+                            span.line,
+                            span.col,
+                            format!("Chỉ số `{}` vượt quá phạm vi danh sách (độ dài {}).", idx, len),
+                            Some("Lưu ý: chỉ số danh sách bắt đầu từ 0 đến `độ_dài(ds) - 1`.".into()),
+                        ));
+                    }
+                    Ok(list.remove(norm as usize))
+                } else {
+                    Err(err_arg_count(span, "lấy_cuối", "0 hoặc 1", pos_args.len()))
+                }
+            }
+            "sắp_xếp" => {
+                let mut items = list_rc.borrow().clone();
+                // Kiểm tra so sánh hợp lệ trước khi sort
+                for i in 1..items.len() {
+                    interp.compare_values(&items[i - 1], &items[i], span)?;
+                }
+                items.sort_by(|a, b| {
+                    interp
+                        .compare_values(a, b, span)
+                        .unwrap_or(std::cmp::Ordering::Equal)
+                });
+                *list_rc.borrow_mut() = items;
+                Ok(Value::Null)
+            }
+            "đảo_ngược" => {
+                list_rc.borrow_mut().reverse();
+                Ok(Value::Null)
+            }
+            "đếm" => {
+                if pos_args.len() != 1 {
+                    return Err(err_arg_count(span, "đếm", "1", pos_args.len()));
+                }
+                let count = list_rc
+                    .borrow()
+                    .iter()
+                    .filter(|x| x.eq_value(&pos_args[0]))
+                    .count();
+                Ok(Value::Int(count as i64))
+            }
+            "vị_trí" => {
+                if pos_args.len() != 1 {
+                    return Err(err_arg_count(span, "vị_trí", "1", pos_args.len()));
+                }
+                if let Some(pos) = list_rc.borrow().iter().position(|x| x.eq_value(&pos_args[0])) {
+                    Ok(Value::Int(pos as i64))
+                } else {
+                    Err(BambooError::new(
+                        ErrorKind::LoiThucThi,
+                        span.line,
+                        span.col,
+                        format!("Không tìm thấy `{}` trong danh sách.", pos_args[0].to_display_string()),
+                        Some("Hãy dùng `x trong ds` để kiểm tra trước nhé!".into()),
+                    ))
+                }
+            }
+            _ => Err(BambooError::new(
+                ErrorKind::LoiThucThi,
+                span.line,
+                span.col,
+                format!("DanhSách không có phương thức `{}`.", method),
+                Some("Các phương thức của DanhSách: `thêm`, `chèn`, `xóa`, `lấy_cuối`, `sắp_xếp`, `đảo_ngược`, `đếm`, `vị_trí`.".into()),
+            )),
+        },
+        Value::String(s) => match method {
+            "chữ_hoa" => Ok(Value::String(s.to_uppercase())),
+            "chữ_thường" => Ok(Value::String(s.to_lowercase())),
+            "cắt_trống" => Ok(Value::String(s.trim().to_string())),
+            "tách" => {
+                let sep_opt = pos_args.first().or_else(|| kw_args.get("ký_tự"));
+                let parts: Vec<Value> = match sep_opt {
+                    None | Some(Value::Null) => s
+                        .split_whitespace()
+                        .map(|p| Value::String(p.to_string()))
+                        .collect(),
+                    Some(val) => {
+                        let sep = as_str(val, span, "Ký tự phân tách")?;
+                        if sep.is_empty() {
+                            return Err(BambooError::new(
+                                ErrorKind::LoiThucThi,
+                                span.line,
+                                span.col,
+                                "Ký tự phân tách trong `tách()` không được để trống.",
+                                None,
+                            ));
+                        }
+                        s.split(sep).map(|p| Value::String(p.to_string())).collect()
+                    }
+                };
+                Ok(Value::new_list(parts))
+            }
+            "thay" => {
+                if pos_args.len() != 2 {
+                    return Err(err_arg_count(span, "thay", "2", pos_args.len()));
+                }
+                let old = as_str(&pos_args[0], span, "Chuỗi cũ")?;
+                let new = as_str(&pos_args[1], span, "Chuỗi mới")?;
+                Ok(Value::String(s.replace(old, new)))
+            }
+            _ => Err(BambooError::new(
+                ErrorKind::LoiThucThi,
+                span.line,
+                span.col,
+                format!("Chuỗi không có phương thức `{}`.", method),
+                Some("Các phương thức của Chuỗi: `chữ_hoa`, `chữ_thường`, `cắt_trống`, `tách`, `thay`.".into()),
+            )),
+        },
+        Value::Dict(dict_rc) => match method {
+            "khóa" => {
+                let keys = dict_rc.borrow().iter().map(|(k, _)| k.clone()).collect();
+                Ok(Value::new_list(keys))
+            }
+            "giá_trị" => {
+                let vals = dict_rc.borrow().iter().map(|(_, v)| v.clone()).collect();
+                Ok(Value::new_list(vals))
+            }
+            "lấy" => {
+                if pos_args.is_empty() || pos_args.len() > 2 {
+                    return Err(err_arg_count(span, "lấy", "1 hoặc 2", pos_args.len()));
+                }
+                let default = pos_args.get(1).cloned().unwrap_or(Value::Null);
+                let found = dict_rc
+                    .borrow()
+                    .iter()
+                    .find(|(k, _)| k.eq_value(&pos_args[0]))
+                    .map(|(_, v)| v.clone())
+                    .unwrap_or(default);
+                Ok(found)
+            }
+            _ => Err(BambooError::new(
+                ErrorKind::LoiThucThi,
+                span.line,
+                span.col,
+                format!("TừĐiển không có phương thức `{}`.", method),
+                None,
+            )),
+        },
+        other => Err(BambooError::new(
+            ErrorKind::LoiThucThi,
+            span.line,
+            span.col,
+            format!("Kiểu `{}` không có phương thức `{}`.", other.type_name(), method),
+            None,
+        )),
+    }
+}
