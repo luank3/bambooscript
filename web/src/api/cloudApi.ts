@@ -94,6 +94,34 @@ export interface TeacherSubmissionsResponse {
   submissions: SubmissionRecord[];
 }
 
+export type GalleryCategory =
+  | "but_ve"
+  | "tro_choi"
+  | "am_thanh"
+  | "bieu_do"
+  | "khac";
+
+export interface GalleryItem {
+  id: string;
+  title: string;
+  author_name: string;
+  category: GalleryCategory;
+  description: string;
+  code: string;
+  thumbnail_data: string;
+  likes: number;
+  remixes: number;
+  created_at: number;
+}
+
+export interface GalleryListResponse {
+  items: GalleryItem[];
+  page: number;
+  page_size: number;
+  total: number;
+  has_more: boolean;
+}
+
 async function parseApiJson<T>(res: Response): Promise<T> {
   const text = await res.text();
   let data: Record<string, unknown> = {};
@@ -175,4 +203,67 @@ export async function fetchTeacherSubmissions(
     `/api/assignments/${encodeURIComponent(assignmentId)}/submissions?key=${encodeURIComponent(teacherKey)}`,
   );
   return parseApiJson<TeacherSubmissionsResponse>(res);
+}
+
+export async function fetchGallery(params: {
+  category?: string;
+  q?: string;
+  sort?: "newest" | "popular";
+  page?: number;
+}): Promise<GalleryListResponse> {
+  const sp = new URLSearchParams();
+  if (params.category && params.category !== "all") {
+    sp.set("category", params.category);
+  }
+  if (params.q && params.q.trim()) {
+    sp.set("q", params.q.trim());
+  }
+  if (params.sort) {
+    sp.set("sort", params.sort);
+  }
+  if (params.page && params.page > 1) {
+    sp.set("page", String(params.page));
+  }
+  const qs = sp.toString();
+  const res = await fetch(`/api/gallery${qs ? `?${qs}` : ""}`);
+  return parseApiJson<GalleryListResponse>(res);
+}
+
+export async function publishToGallery(payload: {
+  title: string;
+  author_name: string;
+  category: GalleryCategory;
+  description: string;
+  code: string;
+  thumbnail_data: string;
+}): Promise<{ id: string; url: string }> {
+  const res = await fetch("/api/gallery", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  return parseApiJson<{ id: string; url: string }>(res);
+}
+
+export async function fetchGalleryItem(id: string): Promise<GalleryItem> {
+  const res = await fetch(`/api/gallery/${encodeURIComponent(id)}`);
+  return parseApiJson<GalleryItem>(res);
+}
+
+export async function likeGalleryItem(
+  id: string,
+): Promise<{ likes: number }> {
+  const res = await fetch(`/api/gallery/${encodeURIComponent(id)}/like`, {
+    method: "POST",
+  });
+  return parseApiJson<{ likes: number }>(res);
+}
+
+export async function remixGalleryItem(
+  id: string,
+): Promise<{ remixes: number; code: string; title: string }> {
+  const res = await fetch(`/api/gallery/${encodeURIComponent(id)}/remix`, {
+    method: "POST",
+  });
+  return parseApiJson<{ remixes: number; code: string; title: string }>(res);
 }

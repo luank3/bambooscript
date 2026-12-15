@@ -6,6 +6,7 @@ import {
   GraduationCap,
   Home,
   School,
+  Users,
 } from "lucide-react";
 import { PlaygroundPage } from "./pages/PlaygroundPage";
 import { EXAMPLES } from "./examples/examplesData";
@@ -32,8 +33,17 @@ const TeacherDashboardPage = lazy(() =>
     default: m.TeacherDashboardPage,
   })),
 );
+const GalleryPage = lazy(() =>
+  import("./pages/GalleryPage").then((m) => ({ default: m.GalleryPage })),
+);
 
-type NavTab = "playground" | "docs" | "examples" | "exercises" | "teacher";
+type NavTab =
+  | "playground"
+  | "docs"
+  | "examples"
+  | "exercises"
+  | "gallery"
+  | "teacher";
 
 type RouteState =
   | { kind: "playground" }
@@ -42,6 +52,7 @@ type RouteState =
   | { kind: "docs"; slug: string | null }
   | { kind: "examples" }
   | { kind: "exercises"; gradeSlug: string | null; slug: string | null }
+  | { kind: "gallery"; itemId: string | null }
   | { kind: "student_assignment"; id: string }
   | { kind: "teacher" }
   | { kind: "teacher_dashboard"; id: string; key: string }
@@ -98,6 +109,14 @@ function parseLocation(): RouteState {
   const studentMatch = path.match(/^\/bai-tap\/([A-Za-z0-9_-]+)\/?$/);
   if (studentMatch) {
     return { kind: "student_assignment", id: studentMatch[1] };
+  }
+
+  if (path === "/cong-dong" || path === "/cong-dong/") {
+    return { kind: "gallery", itemId: null };
+  }
+  const galleryMatch = path.match(/^\/cong-dong\/([A-Za-z0-9_-]+)\/?$/);
+  if (galleryMatch) {
+    return { kind: "gallery", itemId: galleryMatch[1] };
   }
 
   if (path === "/giao-vien" || path === "/giao-vien/") {
@@ -168,6 +187,11 @@ export function App() {
           document.title = "Lộ trình 60 Bài tập GDPT 2018 — Bamboo Script";
         }
         break;
+      case "gallery":
+        if (!route.itemId) {
+          document.title = "Thư viện Cộng đồng — Bamboo Script";
+        }
+        break;
       case "student_assignment":
         document.title = "Làm bài tập — Bamboo Script";
         break;
@@ -235,6 +259,8 @@ export function App() {
       ? "examples"
       : route.kind === "exercises"
       ? "exercises"
+      : route.kind === "gallery"
+      ? "gallery"
       : route.kind === "teacher" || route.kind === "teacher_dashboard"
       ? "teacher"
       : null;
@@ -270,6 +296,12 @@ export function App() {
       icon: <GraduationCap className="h-4 w-4 shrink-0" />,
     },
     {
+      id: "gallery",
+      href: "/cong-dong",
+      label: "Cộng đồng",
+      icon: <Users className="h-4 w-4 shrink-0" />,
+    },
+    {
       id: "teacher",
       href: "/giao-vien",
       label: "Giáo viên",
@@ -301,7 +333,7 @@ export function App() {
           </div>
         </a>
 
-        <nav className="grid w-full grid-cols-5 gap-1 md:flex md:w-auto md:items-center md:gap-1">
+        <nav className="grid w-full grid-cols-3 sm:grid-cols-6 gap-1 md:flex md:w-auto md:items-center md:gap-1">
           {navItems.map((item) => (
             <a
               key={item.id}
@@ -355,6 +387,18 @@ export function App() {
               navigateUrl(gradeSlug ? `/bai-tap/${gradeSlug}` : "/bai-tap")
             }
             onExerciseChange={(slug) => navigateUrl(`/bai-tap/de/${slug}`)}
+          />
+        </Suspense>
+      )}
+
+      {route.kind === "gallery" && (
+        <Suspense fallback={<PageFallback />}>
+          <GalleryPage
+            initialItemId={route.itemId}
+            onItemChange={(id) =>
+              navigateUrl(id ? `/cong-dong/${id}` : "/cong-dong")
+            }
+            onRemixInPlayground={openInPlayground}
           />
         </Suspense>
       )}

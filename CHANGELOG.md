@@ -1,5 +1,17 @@
 # Lịch sử phiên bản (Changelog)
 
+## v2.0.0 — 2026-12-15
+
+Bổ sung lộ trình học tập GDPT 2018 toàn diện và **Thư viện Cộng đồng (Gallery)** trên Cloudflare D1:
+
+- **Giáo trình nền tảng nâng sâu & Lộ trình 60 bài tập GDPT 2018 (v2.0a):**
+  - Viết lại 6 chương tài liệu cơ bản (`01-co-ban.md` → `06-ham.md`) theo cấu trúc 5 phần dễ tự học cho học sinh lớp 5–6.
+  - Tổ chức lại kho bài tập thành **5 lộ trình theo khối lớp** (`Lớp 5`, `Lớp 6`, `Lớp 7`, `Lớp 8`, `Lớp 10`), mỗi khối 12 bài (tổng 60 bài) kèm thanh tiến độ riêng và deep-link `/bai-tap/lop-5` → `/bai-tap/lop-10`.
+- **Thư viện Cộng đồng / Gallery (v2.0b):**
+  - Migration D1 `migrations/0002_gallery.sql` (`gallery_items`) và 5 endpoint `/api/gallery` (lọc danh mục, tìm kiếm, sắp xếp mới nhất/yêu thích nhất, phân trang, thả tim, remix).
+  - Nút **Đăng Cộng đồng** ngay trên Playground kèm tự động chụp & nén ảnh thumbnail từ `TurtleCanvas` / `GameCanvas`.
+  - Trang Cộng đồng (`/cong-dong` & `/cong-dong/:id`) cho phép duyệt, xem mã nguồn, thả tim và bấm **Remix / Chỉnh sửa trong Playground**.
+
 ## v1.5.0 — 2026-12-15
 
 Bổ sung thư viện sáng tạo đa phương tiện và nền tảng lớp học trực tuyến trên Cloudflare Worker + D1:

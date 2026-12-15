@@ -12,6 +12,7 @@ import {
   Play,
   Share2,
   SkipBack,
+  Sparkles,
   Square,
   StepForward,
   Terminal,
@@ -33,9 +34,12 @@ import {
   formatKb,
   formatViDate,
   MAX_CODE_BYTES,
+  publishToGallery,
   saveSnippet,
   utf8ByteSize,
+  type GalleryCategory,
 } from "../api/cloudApi";
+import { capturePlaygroundThumbnail } from "../utils/captureThumbnail";
 import type {
   BambooError,
   ChartSpec,
@@ -128,6 +132,19 @@ export function PlaygroundPage({
   const [pythonCode, setPythonCode] = useState<string | null>(null);
   const [transpileError, setTranspileError] = useState<BambooError | null>(null);
   const [diagnostics, setDiagnostics] = useState<SyntaxDiagnostic[]>([]);
+
+  // Modal Đăng lên Thư viện Cộng đồng
+  const [publishOpen, setPublishOpen] = useState<boolean>(false);
+  const [publishTitle, setPublishTitle] = useState<string>("");
+  const [publishAuthor, setPublishAuthor] = useState<string>("");
+  const [publishCategory, setPublishCategory] =
+    useState<GalleryCategory>("khac");
+  const [publishDesc, setPublishDesc] = useState<string>("");
+  const [publishThumb, setPublishThumb] = useState<string>("");
+  const [publishLoading, setPublishLoading] = useState<boolean>(false);
+  const [publishError, setPublishError] = useState<string | null>(null);
+  const [publishResultUrl, setPublishResultUrl] = useState<string | null>(null);
+  const [copiedPublishLink, setCopiedPublishLink] = useState<boolean>(false);
 
   const clientRef = useRef<BambooWorkerClient | null>(null);
 
@@ -502,6 +519,57 @@ export function PlaygroundPage({
     }
   };
 
+  const detectDefaultCategory = (src: string): GalleryCategory => {
+    if (src.includes("TròChơi")) return "tro_choi";
+    if (src.includes("BútVẽ")) return "but_ve";
+    if (src.includes("ÂmThanh")) return "am_thanh";
+    if (src.includes("BiểuĐồ")) return "bieu_do";
+    return "khac";
+  };
+
+  const handleOpenPublishModal = () => {
+    setPublishCategory(detectDefaultCategory(code));
+    setPublishThumb(
+      capturePlaygroundThumbnail(drawCommands, Boolean(gameSnapshot)),
+    );
+    setPublishError(null);
+    setPublishResultUrl(null);
+    setCopiedPublishLink(false);
+    setPublishOpen(true);
+  };
+
+  const handlePublishToGallery = async () => {
+    if (codeTooLarge) {
+      setPublishError("Mã nguồn vượt quá giới hạn 50 KB.");
+      return;
+    }
+    if (!publishTitle.trim() || !publishAuthor.trim()) {
+      setPublishError("Vui lòng nhập đầy đủ Tiêu đề và Tên tác giả.");
+      return;
+    }
+    setPublishLoading(true);
+    setPublishError(null);
+    try {
+      const res = await publishToGallery({
+        title: publishTitle.trim(),
+        author_name: publishAuthor.trim(),
+        category: publishCategory,
+        description: publishDesc.trim(),
+        code,
+        thumbnail_data: publishThumb,
+      });
+      setPublishResultUrl(`${window.location.origin}${res.url}`);
+    } catch (err) {
+      setPublishError(
+        err instanceof Error
+          ? err.message
+          : "Không thể đăng lên Cộng đồng lúc này. Vui lòng thử lại.",
+      );
+    } finally {
+      setPublishLoading(false);
+    }
+  };
+
   const downloadFile = (filename: string, content: string) => {
     const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
     const url = URL.createObjectURL(blob);
@@ -638,6 +706,15 @@ export function PlaygroundPage({
             >
               ({formatKb(codeBytes)})
             </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleOpenPublishModal}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-amber-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-amber-600 shadow-xs cursor-pointer"
+          >
+            <Sparkles className="h-3.5 w-3.5" />
+            Đăng Cộng đồng
           </button>
 
           <button
@@ -1060,6 +1137,169 @@ export function PlaygroundPage({
                 className="w-full rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50 cursor-pointer"
               >
                 {shareLoading ? "Đang lưu..." : "Tạo liên kết chia sẻ (/s/...)"}
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Modal Đăng tác phẩm lên Thư viện Cộng đồng */}
+      {publishOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[1px]">
+          <div className="w-full max-w-lg max-h-[92vh] overflow-y-auto rounded-2xl bg-white p-5 shadow-xl space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="flex items-center gap-2 text-base font-bold text-slate-900">
+                <Sparkles className="h-4 w-4 text-amber-500" />
+                Đăng lên Thư viện Cộng đồng
+              </h3>
+              <button
+                type="button"
+                onClick={() => setPublishOpen(false)}
+                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            {publishThumb && (
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-semibold text-slate-700">
+                    Ảnh preview chụp tự động từ Canvas
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setPublishThumb("")}
+                    className="text-[11px] font-medium text-rose-600 hover:underline cursor-pointer"
+                  >
+                    Bỏ ảnh
+                  </button>
+                </div>
+                <div className="overflow-hidden rounded-xl border border-slate-200 bg-slate-50 flex justify-center">
+                  <img
+                    src={publishThumb}
+                    alt="Preview tác phẩm"
+                    className="max-h-44 w-auto object-contain"
+                  />
+                </div>
+              </div>
+            )}
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="space-y-1">
+                <label className="text-xs font-semibold text-slate-700">
+                  Tiêu đề tác phẩm *
+                </label>
+                <input
+                  type="text"
+                  maxLength={80}
+                  value={publishTitle}
+                  onChange={(e) => setPublishTitle(e.target.value)}
+                  placeholder="Ví dụ: Hoa hướng dương 36 cánh"
+                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-emerald-500 focus:outline-none"
+                />
+              </div>
+              <div className="space-y-1">
+                <label className="text-xs font-semibold text-slate-700">
+                  Tên tác giả *
+                </label>
+                <input
+                  type="text"
+                  maxLength={50}
+                  value={publishAuthor}
+                  onChange={(e) => setPublishAuthor(e.target.value)}
+                  placeholder="Ví dụ: Minh Khôi - Lớp 6A"
+                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-emerald-500 focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div className="space-y-1">
+              <label className="text-xs font-semibold text-slate-700">
+                Danh mục
+              </label>
+              <select
+                value={publishCategory}
+                onChange={(e) =>
+                  setPublishCategory(e.target.value as GalleryCategory)
+                }
+                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs focus:border-emerald-500 focus:outline-none"
+              >
+                <option value="but_ve">Bút Vẽ (Đồ họa Rùa)</option>
+                <option value="tro_choi">Trò Chơi (Mini-game)</option>
+                <option value="am_thanh">Âm Thanh (Nhạc &amp; Hiệu ứng)</option>
+                <option value="bieu_do">Biểu Đồ (Dữ liệu)</option>
+                <option value="khac">Khác (Thuật toán / OOP)</option>
+              </select>
+            </div>
+
+            <div className="space-y-1">
+              <div className="flex items-center justify-between text-xs">
+                <label className="font-semibold text-slate-700">
+                  Mô tả ngắn (tối đa 240 ký tự)
+                </label>
+                <span className="text-[11px] text-slate-400">
+                  {publishDesc.length}/240
+                </span>
+              </div>
+              <textarea
+                rows={2}
+                maxLength={240}
+                value={publishDesc}
+                onChange={(e) => setPublishDesc(e.target.value)}
+                placeholder="Giới thiệu cách chơi hoặc ý tưởng chương trình của bạn..."
+                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-emerald-500 focus:outline-none"
+              />
+            </div>
+
+            {publishError && (
+              <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800">
+                {publishError}
+              </div>
+            )}
+
+            {publishResultUrl ? (
+              <div className="space-y-2 rounded-xl border border-emerald-200 bg-emerald-50/70 p-3">
+                <div className="text-xs font-semibold text-emerald-900">
+                  Đã đăng lên Cộng đồng thành công!
+                </div>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="text"
+                    readOnly
+                    value={publishResultUrl}
+                    className="flex-1 rounded-lg border border-emerald-200 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-800"
+                  />
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      try {
+                        await navigator.clipboard.writeText(publishResultUrl);
+                        setCopiedPublishLink(true);
+                        setTimeout(() => setCopiedPublishLink(false), 2000);
+                      } catch {
+                        // Bỏ qua
+                      }
+                    }}
+                    className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 cursor-pointer"
+                  >
+                    {copiedPublishLink ? (
+                      <Check className="h-3.5 w-3.5" />
+                    ) : (
+                      <Share2 className="h-3.5 w-3.5" />
+                    )}
+                    {copiedPublishLink ? "Đã chép" : "Chép"}
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={handlePublishToGallery}
+                disabled={publishLoading || codeTooLarge}
+                className="w-full rounded-xl bg-amber-500 px-4 py-2.5 text-xs font-semibold text-white hover:bg-amber-600 disabled:opacity-50 cursor-pointer"
+              >
+                {publishLoading ? "Đang đăng bài..." : "Đăng lên Thư viện Cộng đồng"}
               </button>
             )}
           </div>

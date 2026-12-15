@@ -178,6 +178,7 @@ export function GameCanvas({
       <div className="relative flex flex-1 min-h-[220px] items-center justify-center rounded-xl border border-slate-200 bg-slate-950/5 p-2 overflow-hidden">
         <canvas
           ref={canvasRef}
+          data-bamboo-canvas="game"
           width={snapshot.width}
           height={snapshot.height}
           className="w-full max-w-[480px] h-auto max-h-full rounded-lg border border-slate-700 shadow-sm"

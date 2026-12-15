@@ -184,6 +184,7 @@ export function TurtleCanvas({ commands, instant = false }: TurtleCanvasProps) {
       <div className="relative flex-1 min-w-0 flex items-center justify-center rounded-xl border border-slate-200 bg-slate-50 overflow-hidden p-2">
         <canvas
           ref={canvasRef}
+          data-bamboo-canvas="turtle"
           width={560}
           height={420}
           className="w-full max-w-[560px] h-auto max-h-full rounded-lg border border-slate-200 bg-white shadow-sm"

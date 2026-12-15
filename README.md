@@ -84,9 +84,11 @@ Tệp `web/public/_headers` đã được cấu hình sẵn cho MIME type `appli
 # 1. Tạo D1 database và điền database_id vào wrangler.jsonc
 npx wrangler d1 create bambooscript-db
 
-# 2. Chạy migration lên D1 remote
+# 2. Chạy toàn bộ migrations (0001_init.sql & 0002_gallery.sql) lên D1 remote
 npx wrangler d1 migrations apply bambooscript-db --remote
 ```
+
+> **Lưu ý khi nâng cấp lên v2.0.0:** Hãy chạy lại `npx wrangler d1 migrations apply bambooscript-db --remote` để áp dụng `migrations/0002_gallery.sql` cho bảng `gallery_items` của Thư viện Cộng đồng.
 
 ## Cấu trúc Monorepo
 

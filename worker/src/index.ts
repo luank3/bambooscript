@@ -19,6 +19,16 @@ export interface Env {
 }
 
 const MAX_PAYLOAD_BYTES = 51_200; // 50 KB
+const MAX_GALLERY_THUMBNAIL_BYTES = 150_000;
+const MAX_GALLERY_BODY_BYTES = 220_000;
+const GALLERY_CATEGORIES = new Set([
+  "but_ve",
+  "tro_choi",
+  "am_thanh",
+  "bieu_do",
+  "khac",
+]);
+const GALLERY_PAGE_SIZE = 12;
 const TTL_90_DAYS = 90 * 86_400;
 const NANOID_ALPHABET =
   "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_-";
@@ -55,17 +65,20 @@ function errorResponse(message: string, status: number): Response {
   return jsonResponse({ error: message }, status);
 }
 
-async function readJsonBody(request: Request): Promise<
+async function readJsonBody(
+  request: Request,
+  maxBytes = MAX_PAYLOAD_BYTES,
+): Promise<
   | { ok: true; data: Record<string, unknown>; rawBytes: number }
   | { ok: false; response: Response }
 > {
   const rawText = await request.text();
   const rawBytes = utf8Bytes(rawText);
-  if (rawBytes > MAX_PAYLOAD_BYTES) {
+  if (rawBytes > maxBytes) {
     return {
       ok: false,
       response: errorResponse(
-        `Dữ liệu vượt quá giới hạn 50 KB (tối đa ${MAX_PAYLOAD_BYTES.toLocaleString("vi-VN")} byte).`,
+        `Dữ liệu vượt quá giới hạn cho phép (tối đa ${maxBytes.toLocaleString("vi-VN")} byte).`,
         413,
       ),
     };
@@ -91,6 +104,18 @@ async function readJsonBody(request: Request): Promise<
   }
 }
 
+interface GalleryItemRow {
+  id: string;
+  title: string;
+  author_name: string;
+  category: string;
+  description: string;
+  code: string;
+  thumbnail_data: string;
+  likes: number;
+  remixes: number;
+  created_at: number;
+}
 interface SnippetRow {
   id: string;
   title: string;
@@ -440,6 +465,205 @@ async function handleApi(request: Request, env: Env, url: URL): Promise<Response
         submissions: results,
       });
     }
+  }
+
+  // 6. GET /api/gallery?category=&q=&sort=newest|popular&page=1
+  if (method === "GET" && path === "/api/gallery") {
+    const category = (url.searchParams.get("category") ?? "").trim();
+    const q = (url.searchParams.get("q") ?? "").trim();
+    const sort = url.searchParams.get("sort") === "popular" ? "popular" : "newest";
+    const pageRaw = Number.parseInt(url.searchParams.get("page") ?? "1", 10);
+    const page = Number.isFinite(pageRaw) && pageRaw >= 1 ? pageRaw : 1;
+    const offset = (page - 1) * GALLERY_PAGE_SIZE;
+
+    const conditions: string[] = [];
+    const bindings: unknown[] = [];
+    let paramIdx = 1;
+
+    if (category && GALLERY_CATEGORIES.has(category)) {
+      conditions.push(`category = ?${paramIdx}`);
+      bindings.push(category);
+      paramIdx += 1;
+    }
+    if (q) {
+      conditions.push(`(title LIKE ?${paramIdx} OR author_name LIKE ?${paramIdx})`);
+      bindings.push(`%${q}%`);
+      paramIdx += 1;
+    }
+
+    const whereClause =
+      conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
+    const orderClause =
+      sort === "popular"
+        ? "ORDER BY likes DESC, created_at DESC"
+        : "ORDER BY created_at DESC";
+
+    const countRow = await env.DB.prepare(
+      `SELECT COUNT(*) as total FROM gallery_items ${whereClause}`,
+    )
+      .bind(...bindings)
+      .first<{ total: number }>();
+
+    const total = Number(countRow?.total ?? 0);
+
+    const { results } = await env.DB.prepare(
+      `SELECT id, title, author_name, category, description, code, thumbnail_data, likes, remixes, created_at
+       FROM gallery_items
+       ${whereClause}
+       ${orderClause}
+       LIMIT ?${paramIdx} OFFSET ?${paramIdx + 1}`,
+    )
+      .bind(...bindings, GALLERY_PAGE_SIZE, offset)
+      .all<GalleryItemRow>();
+
+    return jsonResponse({
+      items: results,
+      page,
+      page_size: GALLERY_PAGE_SIZE,
+      total,
+      has_more: offset + results.length < total,
+    });
+  }
+
+  // 7. POST /api/gallery
+  if (method === "POST" && path === "/api/gallery") {
+    const body = await readJsonBody(request, MAX_GALLERY_BODY_BYTES);
+    if (!body.ok) return body.response;
+
+    const title =
+      typeof body.data.title === "string" ? body.data.title.trim() : "";
+    const authorName =
+      typeof body.data.author_name === "string"
+        ? body.data.author_name.trim()
+        : "";
+    const category =
+      typeof body.data.category === "string" ? body.data.category.trim() : "";
+    const description =
+      typeof body.data.description === "string"
+        ? body.data.description.trim()
+        : "";
+    const code = typeof body.data.code === "string" ? body.data.code : "";
+    const thumbnailData =
+      typeof body.data.thumbnail_data === "string"
+        ? body.data.thumbnail_data.trim()
+        : "";
+
+    if (!title) {
+      return errorResponse("Vui lòng nhập tiêu đề tác phẩm.", 400);
+    }
+    if (title.length > 80) {
+      return errorResponse("Tiêu đề không được vượt quá 80 ký tự.", 400);
+    }
+    if (!authorName) {
+      return errorResponse("Vui lòng nhập tên tác giả.", 400);
+    }
+    if (authorName.length > 50) {
+      return errorResponse("Tên tác giả không được vượt quá 50 ký tự.", 400);
+    }
+    if (!GALLERY_CATEGORIES.has(category)) {
+      return errorResponse("Danh mục tác phẩm không hợp lệ.", 400);
+    }
+    if (description.length > 240) {
+      return errorResponse("Mô tả không được vượt quá 240 ký tự.", 400);
+    }
+    if (!code.trim()) {
+      return errorResponse("Mã nguồn tác phẩm không được để trống.", 400);
+    }
+    if (utf8Bytes(code) > MAX_PAYLOAD_BYTES) {
+      return errorResponse("Mã nguồn vượt quá giới hạn 50 KB.", 413);
+    }
+    if (thumbnailData) {
+      if (utf8Bytes(thumbnailData) > MAX_GALLERY_THUMBNAIL_BYTES) {
+        return errorResponse("Ảnh preview vượt quá giới hạn 150 KB.", 413);
+      }
+      if (
+        !/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(thumbnailData)
+      ) {
+        return errorResponse("Định dạng ảnh preview không hợp lệ.", 400);
+      }
+    }
+
+    const id = generateNanoId(10);
+    const createdAt = nowSeconds();
+
+    await env.DB.prepare(
+      `INSERT INTO gallery_items
+       (id, title, author_name, category, description, code, thumbnail_data, likes, remixes, created_at)
+       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, 0, 0, ?8)`,
+    )
+      .bind(
+        id,
+        title,
+        authorName,
+        category,
+        description,
+        code,
+        thumbnailData,
+        createdAt,
+      )
+      .run();
+
+    return jsonResponse({ id, url: `/cong-dong/${id}` }, 201);
+  }
+
+  // 8. GET /api/gallery/:id
+  const galleryItemMatch = path.match(/^\/api\/gallery\/([A-Za-z0-9_-]{4,32})$/);
+  if (method === "GET" && galleryItemMatch) {
+    const id = galleryItemMatch[1];
+    const row = await env.DB.prepare(
+      `SELECT id, title, author_name, category, description, code, thumbnail_data, likes, remixes, created_at
+       FROM gallery_items WHERE id = ?1`,
+    )
+      .bind(id)
+      .first<GalleryItemRow>();
+    if (!row) {
+      return errorResponse("Không tìm thấy tác phẩm này trong Cộng đồng.", 404);
+    }
+    return jsonResponse(row);
+  }
+
+  // 9. POST /api/gallery/:id/like
+  const galleryLikeMatch = path.match(
+    /^\/api\/gallery\/([A-Za-z0-9_-]{4,32})\/like$/,
+  );
+  if (method === "POST" && galleryLikeMatch) {
+    const id = galleryLikeMatch[1];
+    const row = await env.DB.prepare(
+      `UPDATE gallery_items
+       SET likes = likes + 1
+       WHERE id = ?1
+       RETURNING likes`,
+    )
+      .bind(id)
+      .first<{ likes: number }>();
+    if (!row) {
+      return errorResponse("Không tìm thấy tác phẩm để thả tim.", 404);
+    }
+    return jsonResponse({ likes: Number(row.likes) });
+  }
+
+  // 10. POST /api/gallery/:id/remix
+  const galleryRemixMatch = path.match(
+    /^\/api\/gallery\/([A-Za-z0-9_-]{4,32})\/remix$/,
+  );
+  if (method === "POST" && galleryRemixMatch) {
+    const id = galleryRemixMatch[1];
+    const row = await env.DB.prepare(
+      `UPDATE gallery_items
+       SET remixes = remixes + 1
+       WHERE id = ?1
+       RETURNING remixes, code, title`,
+    )
+      .bind(id)
+      .first<{ remixes: number; code: string; title: string }>();
+    if (!row) {
+      return errorResponse("Không tìm thấy tác phẩm để Remix.", 404);
+    }
+    return jsonResponse({
+      remixes: Number(row.remixes),
+      code: row.code,
+      title: row.title,
+    });
   }
 
   return errorResponse("Đường dẫn API không tồn tại.", 404);
