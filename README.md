@@ -76,7 +76,17 @@ Kết nối trực tiếp GitHub repository trên Cloudflare Pages với cấu h
 | **Root directory** | `/` (để trống) |
 | **Environment variable** | `NODE_VERSION = 22` |
 
-Tệp `web/public/_redirects` và `web/public/_headers` đã được cấu hình sẵn cho SPA routing và MIME type `application/wasm`.
+Tệp `web/public/_headers` đã được cấu hình sẵn cho MIME type `application/wasm`, và `wrangler.jsonc` cấu hình sẵn Workers Static Assets + D1 Database.
+
+### Cấu hình Cloudflare D1 (Lưu & Chia sẻ code + Chế độ Giáo viên)
+
+```bash
+# 1. Tạo D1 database và điền database_id vào wrangler.jsonc
+npx wrangler d1 create bambooscript-db
+
+# 2. Chạy migration lên D1 remote
+npx wrangler d1 migrations apply bambooscript-db --remote
+```
 
 ## Cấu trúc Monorepo
 
@@ -87,11 +97,13 @@ bamboo-script/
 │   ├── bamboo-wasm/      # Bindings wasm-bindgen cho Web Worker
 │   └── bamboo-cli/       # CLI: bamboo run / bamboo to-py
 ├── content/
-│   ├── docs/             # Giáo trình Markdown 11 chương
-│   ├── examples/         # 10 tệp ví dụ .bs mẫu
+│   ├── docs/             # Giáo trình Markdown 13 chương
+│   ├── examples/         # 12 tệp ví dụ .bs mẫu
 │   └── exercises/        # 12 đề bài tập JSON kèm test case chấm tự động
+├── migrations/           # Migration SQL cho Cloudflare D1
 ├── scripts/
 │   └── build-pages.sh    # Script build tự động cho Cloudflare Pages
+├── worker/               # Cloudflare Worker API (/api/snippets, /api/assignments)
 └── web/                  # Ứng dụng web React + TypeScript + Tailwind + CodeMirror 6
 ```
 

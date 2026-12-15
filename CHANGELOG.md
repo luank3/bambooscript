@@ -1,5 +1,18 @@
 # Lịch sử phiên bản (Changelog)
 
+## v1.5.0 — 2026-12-15
+
+Bổ sung thư viện sáng tạo đa phương tiện và nền tảng lớp học trực tuyến trên Cloudflare Worker + D1:
+
+- **Thư viện `ÂmThanh` & `TròChơi` (v1.5a):**
+  - `ÂmThanh`: Tổng hợp âm thanh Web Audio API với 5 nhạc cụ (`piano`, `sin`, `vuông`, `tam_giác`, `răng_cưa`), `phát_nốt`, `phát_tần_số`, `nghỉ` và 4 hiệu ứng game (`ăn_điểm`, `nhảy`, `thắng`, `thua`).
+  - `TròChơi`: Làm mini-game 2D với `tạo_màn_hình`, `tạo_nhân_vật` (`NhânVật` có `.di_chuyển()`, `.x`, `.y`, `.biểu_tượng` emoji), `phím_đang_bấm` (bàn phím + D-pad cảm ứng), `va_chạm` AABB, `vòng_lặp` và `BambooGameSession` chạy trong Web Worker.
+  - Bổ sung 2 ví dụ (`11_giai_dieu_vui.bs`, `12_game_hung_sao.bs`) và Chương 12–13 trong giáo trình.
+- **Cloudflare Worker + D1 Database (v1.5b):**
+  - Schema D1 (`migrations/0001_init.sql`) và Worker API (`worker/src/index.ts`) kèm Cron tự dọn bản ghi hết hạn sau 90 ngày.
+  - **Lưu & Chia sẻ code bằng NanoID:** Giới hạn 50 KB, hết hạn 90 ngày, mở trực tiếp qua `/s/:id`.
+  - **Chế độ Giáo viên:** Tạo đề bài kèm test case công khai/ẩn (`TeacherPage`), học sinh làm bài & chấm tự động tại `/bai-tap/:id` (`StudentAssignmentPage`), giáo viên xem bảng điểm, xem mã bài làm và xuất `.csv` tại `/giao-vien/:id?key=...` (`TeacherDashboardPage`).
+
 ## v1.1.0 — 2026-12-15
 
 Bản nâng cấp trải nghiệm học tập tương tác cho **Bamboo Script**:

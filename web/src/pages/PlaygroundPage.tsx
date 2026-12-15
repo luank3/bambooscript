@@ -28,6 +28,14 @@ import { PythonDiffPane } from "../components/PythonDiffPane";
 import { EXAMPLES } from "../examples/examplesData";
 import { soundPlayer } from "../audio/soundPlayer";
 import { BambooWorkerClient } from "../worker/bambooClient";
+import {
+  fetchSnippet,
+  formatKb,
+  formatViDate,
+  MAX_CODE_BYTES,
+  saveSnippet,
+  utf8ByteSize,
+} from "../api/cloudApi";
 import type {
   BambooError,
   ChartSpec,
@@ -41,35 +49,8 @@ import type {
 
 const STORAGE_KEY = "bamboo_playground_code_v1";
 
-function encodeUtf8Base64(text: string): string {
-  const bytes = new TextEncoder().encode(text);
-  let bin = "";
-  for (const b of bytes) {
-    bin += String.fromCharCode(b);
-  }
-  return btoa(bin);
-}
-
-function decodeUtf8Base64(b64: string): string | null {
-  try {
-    const bin = atob(b64);
-    const bytes = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; i++) {
-      bytes[i] = bin.charCodeAt(i);
-    }
-    return new TextDecoder().decode(bytes);
-  } catch {
-    return null;
-  }
-}
-
 function getInitialCode(): string {
   if (typeof window !== "undefined") {
-    const hash = window.location.hash;
-    if (hash.startsWith("#code=")) {
-      const decoded = decodeUtf8Base64(decodeURIComponent(hash.slice(6)));
-      if (decoded !== null) return decoded;
-    }
     const saved = window.localStorage.getItem(STORAGE_KEY);
     if (saved !== null && saved.trim().length > 0) {
       return saved;
@@ -87,11 +68,13 @@ type ResultTab = "console" | "turtle" | "charts" | "game";
 interface PlaygroundPageProps {
   externalCode?: string | null;
   onExternalCodeConsumed?: () => void;
+  snippetId?: string | null;
 }
 
 export function PlaygroundPage({
   externalCode,
   onExternalCodeConsumed,
+  snippetId = null,
 }: PlaygroundPageProps) {
   const [code, setCode] = useState<string>(getInitialCode);
   const [inputsText, setInputsText] = useState<string>("");
@@ -102,6 +85,19 @@ export function PlaygroundPage({
   const [hasRun, setHasRun] = useState<boolean>(false);
   const [copiedLink, setCopiedLink] = useState<boolean>(false);
   const [muted, setMuted] = useState<boolean>(false);
+
+  // Lưu & Chia sẻ NanoID modal
+  const [shareOpen, setShareOpen] = useState<boolean>(false);
+  const [shareTitle, setShareTitle] = useState<string>("");
+  const [shareLoading, setShareLoading] = useState<boolean>(false);
+  const [shareUrl, setShareUrl] = useState<string | null>(null);
+  const [shareExpiresAt, setShareExpiresAt] = useState<number | null>(null);
+  const [shareError, setShareError] = useState<string | null>(null);
+  const [loadedSnippetBanner, setLoadedSnippetBanner] = useState<{
+    title: string;
+    expiresAt: number;
+  } | null>(null);
+  const [snippetLoadError, setSnippetLoadError] = useState<string | null>(null);
   const mutedRef = useRef<boolean>(false);
   mutedRef.current = muted;
 
@@ -153,9 +149,39 @@ export function PlaygroundPage({
       setWaitingPrompt(null);
       setIsStepMode(false);
       setAutoPlay(false);
+      setLoadedSnippetBanner(null);
+      setSnippetLoadError(null);
       onExternalCodeConsumed?.();
     }
   }, [externalCode, onExternalCodeConsumed]);
+
+  // Nạp mã khi truy cập /s/:id
+  useEffect(() => {
+    if (!snippetId) return;
+    let cancelled = false;
+    setSnippetLoadError(null);
+    fetchSnippet(snippetId)
+      .then((snip) => {
+        if (cancelled) return;
+        setCode(snip.code);
+        setLoadedSnippetBanner({
+          title: snip.title,
+          expiresAt: snip.expires_at,
+        });
+        setRunError(null);
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        setSnippetLoadError(
+          err instanceof Error
+            ? err.message
+            : "Không thể tải liên kết chia sẻ.",
+        );
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [snippetId]);
 
   // Tự lưu localStorage
   useEffect(() => {
@@ -432,16 +458,47 @@ export function PlaygroundPage({
     }
   };
 
-  const handleShare = async () => {
-    const encoded = encodeURIComponent(encodeUtf8Base64(code));
-    const url = `${window.location.origin}${window.location.pathname}#code=${encoded}`;
-    window.history.replaceState(null, "", `#code=${encoded}`);
+  const codeBytes = useMemo(() => utf8ByteSize(code), [code]);
+  const codeTooLarge = codeBytes > MAX_CODE_BYTES;
+
+  const handleOpenShareModal = () => {
+    setShareUrl(null);
+    setShareExpiresAt(null);
+    setShareError(null);
+    setCopiedLink(false);
+    setShareOpen(true);
+  };
+
+  const handleCreateCloudShare = async () => {
+    if (codeTooLarge) {
+      setShareError("Mã nguồn vượt quá giới hạn 50 KB.");
+      return;
+    }
+    setShareLoading(true);
+    setShareError(null);
+    try {
+      const res = await saveSnippet(code, shareTitle || "Đoạn mã Bamboo Script");
+      const fullUrl = `${window.location.origin}${res.url}`;
+      setShareUrl(fullUrl);
+      setShareExpiresAt(res.expires_at);
+    } catch (err) {
+      setShareError(
+        err instanceof Error
+          ? err.message
+          : "Không kết nối được máy chủ lưu trữ. Vui lòng thử lại sau.",
+      );
+    } finally {
+      setShareLoading(false);
+    }
+  };
+
+  const handleCopyShareUrl = async (url: string) => {
     try {
       await navigator.clipboard.writeText(url);
       setCopiedLink(true);
       setTimeout(() => setCopiedLink(false), 2000);
     } catch {
-      // Fallback: URL đã cập nhật trên thanh địa chỉ
+      // Bỏ qua
     }
   };
 
@@ -569,15 +626,18 @@ export function PlaygroundPage({
 
           <button
             type="button"
-            onClick={handleShare}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
+            onClick={handleOpenShareModal}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-1.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 cursor-pointer"
           >
-            {copiedLink ? (
-              <Check className="h-3.5 w-3.5 text-emerald-600" />
-            ) : (
-              <Share2 className="h-3.5 w-3.5" />
-            )}
-            {copiedLink ? "Đã chép liên kết!" : "Chia sẻ"}
+            <Share2 className="h-3.5 w-3.5" />
+            Lưu &amp; Chia sẻ
+            <span
+              className={`hidden sm:inline text-[10px] ${
+                codeTooLarge ? "text-rose-600 font-bold" : "text-emerald-700"
+              }`}
+            >
+              ({formatKb(codeBytes)})
+            </span>
           </button>
 
           <button
@@ -600,6 +660,23 @@ export function PlaygroundPage({
           </button>
         </div>
       </div>
+
+      {/* Banner thông tin snippet khi mở từ /s/:id */}
+      {loadedSnippetBanner && (
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-emerald-200 bg-emerald-50 px-4 py-1.5 text-xs text-emerald-900">
+          <span>
+            Đang xem đoạn mã chia sẻ: <strong>{loadedSnippetBanner.title}</strong>
+          </span>
+          <span className="text-emerald-700">
+            Hết hạn ngày {formatViDate(loadedSnippetBanner.expiresAt)}
+          </span>
+        </div>
+      )}
+      {snippetLoadError && (
+        <div className="border-b border-rose-200 bg-rose-50 px-4 py-2 text-xs font-medium text-rose-800">
+          {snippetLoadError}
+        </div>
+      )}
 
       {/* Thanh điều khiển chế độ Chạy từng bước */}
       {isStepMode && currentFrame && (
@@ -895,6 +972,99 @@ export function PlaygroundPage({
           </div>
         </div>
       </div>
+
+      {/* Modal Lưu & Chia sẻ NanoID */}
+      {shareOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-[1px]">
+          <div className="w-full max-w-md rounded-2xl border border-emerald-200 bg-white p-5 shadow-xl space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-bold text-slate-900">
+                Lưu &amp; Chia sẻ đoạn mã
+              </h3>
+              <button
+                type="button"
+                onClick={() => setShareOpen(false)}
+                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="space-y-2">
+              <div className="flex items-center justify-between text-xs">
+                <label className="font-semibold text-slate-700">
+                  Tiêu đề đoạn mã (tùy chọn)
+                </label>
+                <span
+                  className={
+                    codeTooLarge
+                      ? "font-semibold text-rose-600"
+                      : "text-slate-500"
+                  }
+                >
+                  {formatKb(codeBytes)} / 50.0 KB
+                </span>
+              </div>
+              <input
+                type="text"
+                value={shareTitle}
+                onChange={(e) => setShareTitle(e.target.value)}
+                placeholder="Ví dụ: Vẽ bông hoa 6 cánh"
+                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
+              />
+            </div>
+
+            {shareError && (
+              <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+                {shareError}
+              </div>
+            )}
+
+            {shareUrl ? (
+              <div className="space-y-2 rounded-xl border border-emerald-200 bg-emerald-50/70 p-3">
+                <div className="text-xs font-semibold text-emerald-900">
+                  Liên kết chia sẻ của bạn:
+                </div>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="text"
+                    readOnly
+                    value={shareUrl}
+                    className="flex-1 rounded-lg border border-emerald-200 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-800"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => handleCopyShareUrl(shareUrl)}
+                    className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 cursor-pointer"
+                  >
+                    {copiedLink ? (
+                      <Check className="h-3.5 w-3.5" />
+                    ) : (
+                      <Share2 className="h-3.5 w-3.5" />
+                    )}
+                    {copiedLink ? "Đã chép" : "Chép"}
+                  </button>
+                </div>
+                {shareExpiresAt && (
+                  <p className="text-[11px] text-emerald-700">
+                    Tự động xóa sau 90 ngày (hết hạn:{" "}
+                    {formatViDate(shareExpiresAt)}).
+                  </p>
+                )}
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={handleCreateCloudShare}
+                disabled={shareLoading || codeTooLarge}
+                className="w-full rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50 cursor-pointer"
+              >
+                {shareLoading ? "Đang lưu..." : "Tạo liên kết chia sẻ (/s/...)"}
+              </button>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
