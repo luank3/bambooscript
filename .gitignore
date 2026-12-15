@@ -1,5 +1,24 @@
+# Rust & Cargo
 /target/
 *.rs.bk
-.DS_Store
+
+# Web & Node
+web/node_modules/
 node_modules/
+web/dist/
 dist/
+web/src/wasm/
+web/tsconfig.tsbuildinfo
+
+# Environment & Secrets
+.env
+.env.*
+
+# OS & IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
