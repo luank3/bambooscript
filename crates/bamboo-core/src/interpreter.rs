@@ -303,11 +303,15 @@ impl Interpreter {
             );
         }
 
+        #[cfg(not(target_arch = "wasm32"))]
         let seed = std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
             .map(|d| d.as_nanos() as u64)
             .unwrap_or(0x9E37_79B9_7F4A_7C15)
             | 1;
+
+        #[cfg(target_arch = "wasm32")]
+        let seed = 0x9E37_79B9_7F4A_7C15u64;
 
         Self {
             global_env,
@@ -326,6 +330,10 @@ impl Interpreter {
     pub fn with_input_reader(mut self, reader: Box<dyn FnMut(&str) -> String>) -> Self {
         self.input_reader = Some(reader);
         self
+    }
+
+    pub fn set_seed(&mut self, seed: u64) {
+        self.rng_state = seed | 1;
     }
 
     pub fn read_input(&mut self, prompt: &str) -> String {
