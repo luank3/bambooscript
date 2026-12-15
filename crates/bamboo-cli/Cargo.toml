@@ -1,0 +1,13 @@
+[package]
+name = "bamboo-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "CLI runner and transpiler for Bamboo Script"
+
+[[bin]]
+name = "bamboo"
+path = "src/main.rs"
+
+[dependencies]
+bamboo-core = { path = "../bamboo-core" }
