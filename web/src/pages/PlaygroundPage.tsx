@@ -319,8 +319,8 @@ export function PlaygroundPage({
         >
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-emerald-50/60 px-3 py-1.5 text-xs font-medium text-emerald-900">
             <span className="truncate">
-              <span className="sm:hidden">Soạn thảo (.bs)</span>
-              <span className="hidden sm:inline">Trình soạn thảo Bamboo Script (.bs)</span>
+              <span className="sm:hidden">Soạn thảo</span>
+              <span className="hidden sm:inline">Trình soạn thảo Bamboo Script</span>
             </span>
             {diagnostics.length > 0 ? (
               <span className="shrink-0 text-rose-600 font-semibold">
