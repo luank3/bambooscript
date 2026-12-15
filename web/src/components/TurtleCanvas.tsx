@@ -4,9 +4,10 @@ import type { DrawCommand } from "../types/bamboo";
 
 interface TurtleCanvasProps {
   commands: DrawCommand[];
+  instant?: boolean;
 }
 
-export function TurtleCanvas({ commands }: TurtleCanvasProps) {
+export function TurtleCanvas({ commands, instant = false }: TurtleCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [speed, setSpeed] = useState<number>(60); // 1 (chậm) -> 100 (tức thì)
   const [replayTick, setReplayTick] = useState(0);
@@ -102,7 +103,7 @@ export function TurtleCanvas({ commands }: TurtleCanvasProps) {
       }
     };
 
-    if (commands.length === 0 || speed >= 98) {
+    if (commands.length === 0 || instant || speed >= 98) {
       drawUpTo(commands.length);
       return;
     }
@@ -129,7 +130,7 @@ export function TurtleCanvas({ commands }: TurtleCanvasProps) {
 
     rafId = requestAnimationFrame(step);
     return () => cancelAnimationFrame(rafId);
-  }, [commands, speed, replayTick]);
+  }, [commands, speed, replayTick, instant]);
 
   const handleDownloadPng = () => {
     const canvas = canvasRef.current;

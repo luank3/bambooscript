@@ -1,6 +1,14 @@
 import { useEffect, useRef } from "react";
-import { EditorState } from "@codemirror/state";
-import { EditorView, keymap, lineNumbers, highlightActiveLine, highlightActiveLineGutter } from "@codemirror/view";
+import { EditorState, StateEffect, StateField } from "@codemirror/state";
+import {
+  Decoration,
+  EditorView,
+  highlightActiveLine,
+  highlightActiveLineGutter,
+  keymap,
+  lineNumbers,
+  type DecorationSet,
+} from "@codemirror/view";
 import { defaultKeymap, history, historyKeymap } from "@codemirror/commands";
 import { HighlightStyle, syntaxHighlighting, bracketMatching } from "@codemirror/language";
 import { linter, setDiagnostics, type Diagnostic } from "@codemirror/lint";
@@ -13,7 +21,31 @@ interface BambooEditorProps {
   value: string;
   onChange: (next: string) => void;
   diagnostics: SyntaxDiagnostic[];
+  activeLine?: number | null;
 }
+
+const setActiveStepLineEffect = StateEffect.define<number | null>();
+
+const activeStepLineField = StateField.define<DecorationSet>({
+  create() {
+    return Decoration.none;
+  },
+  update(decos, tr) {
+    for (const effect of tr.effects) {
+      if (effect.is(setActiveStepLineEffect)) {
+        if (effect.value === null || effect.value < 1 || effect.value > tr.state.doc.lines) {
+          return Decoration.none;
+        }
+        const line = tr.state.doc.line(effect.value);
+        return Decoration.set([
+          Decoration.line({ class: "cm-bamboo-active-step" }).range(line.from),
+        ]);
+      }
+    }
+    return decos.map(tr.changes);
+  },
+  provide: (f) => EditorView.decorations.from(f),
+});
 
 const bambooHighlightStyle = HighlightStyle.define([
   { tag: tags.keyword, color: "#047857", fontWeight: "600" },
@@ -51,6 +83,10 @@ const bambooTheme = EditorView.theme({
   },
   ".cm-activeLine": {
     backgroundColor: "#f0fdf480",
+  },
+  ".cm-bamboo-active-step": {
+    backgroundColor: "#fef08a99",
+    boxShadow: "inset 3px 0 0 #059669",
   },
   "&.cm-focused": {
     outline: "none",
@@ -90,7 +126,12 @@ function insertSpacesForTab(view: EditorView): boolean {
   return true;
 }
 
-export function BambooEditor({ value, onChange, diagnostics }: BambooEditorProps) {
+export function BambooEditor({
+  value,
+  onChange,
+  diagnostics,
+  activeLine = null,
+}: BambooEditorProps) {
   const hostRef = useRef<HTMLDivElement | null>(null);
   const viewRef = useRef<EditorView | null>(null);
   const onChangeRef = useRef(onChange);
@@ -111,6 +152,7 @@ export function BambooEditor({ value, onChange, diagnostics }: BambooEditorProps
         syntaxHighlighting(bambooHighlightStyle),
         bambooTheme,
         bambooAutocomplete,
+        activeStepLineField,
         linter(null),
         keymap.of([
           { key: "Enter", run: insertNewlineWithBambooIndent },
@@ -174,6 +216,24 @@ export function BambooEditor({ value, onChange, diagnostics }: BambooEditorProps
 
     view.dispatch(setDiagnostics(view.state, cmDiags));
   }, [diagnostics]);
+
+  // Tô sáng & cuộn tới dòng đang chạy trong chế độ Từng bước
+  useEffect(() => {
+    const view = viewRef.current;
+    if (!view) return;
+    if (activeLine === null || activeLine === undefined) {
+      view.dispatch({ effects: setActiveStepLineEffect.of(null) });
+      return;
+    }
+    const clamped = Math.min(Math.max(1, activeLine), view.state.doc.lines);
+    const lineObj = view.state.doc.line(clamped);
+    view.dispatch({
+      effects: [
+        setActiveStepLineEffect.of(clamped),
+        EditorView.scrollIntoView(lineObj.from, { y: "center" }),
+      ],
+    });
+  }, [activeLine]);
 
   return <div ref={hostRef} className="h-full w-full min-w-0 max-w-full overflow-hidden" />;
 }

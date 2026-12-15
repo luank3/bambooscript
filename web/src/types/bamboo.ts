@@ -69,3 +69,33 @@ export interface CheckSyntaxResult {
   ok: boolean;
   diagnostics: SyntaxDiagnostic[];
 }
+
+export interface TraceVar {
+  name: string;
+  value: string;
+  type_name: string;
+}
+
+export interface TraceFrame {
+  step: number;
+  line: number;
+  call_stack: string[];
+  variables: TraceVar[];
+  stdout_count: number;
+  draw_count: number;
+}
+
+export type SessionStatus = "completed" | "waiting_input" | "error";
+
+export interface SessionResult {
+  status: SessionStatus;
+  input_prompt: string | null;
+  input_line: number | null;
+  stdout: string[];
+  draw_commands: DrawCommand[];
+  charts: ChartSpec[];
+  trace: TraceFrame[];
+  python_code: string | null;
+  error: BambooError | null;
+  stats: RunStats;
+}

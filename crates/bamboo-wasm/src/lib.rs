@@ -1,7 +1,8 @@
 //! Lớp vỏ wasm-bindgen cho Bamboo Script xuất API JSON cho Web Worker.
 
 use bamboo_core::{
-    parse, to_python, BambooError, ChartSpec, DrawCommand, Interpreter, DEFAULT_MAX_STEPS,
+    parse, run_session, to_python, BambooError, ChartSpec, DrawCommand, Interpreter, RunStatus,
+    TraceFrame, TraceVar, DEFAULT_MAX_STEPS,
 };
 use serde::Serialize;
 use wasm_bindgen::prelude::*;
@@ -162,6 +163,60 @@ struct RunResponseJson {
 }
 
 #[derive(Serialize)]
+struct TraceVarJson {
+    name: String,
+    value: String,
+    type_name: String,
+}
+
+impl From<&TraceVar> for TraceVarJson {
+    fn from(v: &TraceVar) -> Self {
+        Self {
+            name: v.name.clone(),
+            value: v.value.clone(),
+            type_name: v.type_name.clone(),
+        }
+    }
+}
+
+#[derive(Serialize)]
+struct TraceFrameJson {
+    step: usize,
+    line: usize,
+    call_stack: Vec<String>,
+    variables: Vec<TraceVarJson>,
+    stdout_count: usize,
+    draw_count: usize,
+}
+
+impl From<&TraceFrame> for TraceFrameJson {
+    fn from(f: &TraceFrame) -> Self {
+        Self {
+            step: f.step,
+            line: f.line,
+            call_stack: f.call_stack.clone(),
+            variables: f.variables.iter().map(TraceVarJson::from).collect(),
+            stdout_count: f.stdout_count,
+            draw_count: f.draw_count,
+        }
+    }
+}
+
+#[derive(Serialize)]
+struct SessionResponseJson {
+    status: &'static str,
+    input_prompt: Option<String>,
+    input_line: Option<usize>,
+    stdout: Vec<String>,
+    draw_commands: Vec<DrawCommandJson>,
+    charts: Vec<ChartJson>,
+    trace: Vec<TraceFrameJson>,
+    python_code: Option<String>,
+    error: Option<ErrorJson>,
+    stats: StatsJson,
+}
+
+#[derive(Serialize)]
 struct TranspileResponseJson {
     ok: bool,
     python_code: Option<String>,
@@ -279,6 +334,107 @@ pub fn run_bamboo(source: &str, inputs_json: &str, max_steps: usize) -> String {
                 steps: interp.steps,
                 duration_ms: (now_ms() - start).max(0.0),
             },
+        },
+    };
+
+    serde_json::to_string(&resp).unwrap_or_else(|_| "{}".to_string())
+}
+
+/// Chạy phiên tương tác (hỗ trợ tạm dừng chờ `nhập()`, seed cố định và ghi `trace` từng bước).
+#[wasm_bindgen]
+pub fn run_bamboo_session(
+    source: &str,
+    inputs_json: &str,
+    seed: u64,
+    max_steps: usize,
+    record_trace: bool,
+) -> String {
+    let start = now_ms();
+
+    let inputs: Vec<String> = if inputs_json.trim().is_empty() {
+        Vec::new()
+    } else {
+        match serde_json::from_str(inputs_json) {
+            Ok(v) => v,
+            Err(e) => {
+                let resp = SessionResponseJson {
+                    status: "error",
+                    input_prompt: None,
+                    input_line: None,
+                    stdout: Vec::new(),
+                    draw_commands: Vec::new(),
+                    charts: Vec::new(),
+                    trace: Vec::new(),
+                    python_code: None,
+                    error: Some(ErrorJson {
+                        loai_loi: "LỗiĐầuVào".to_string(),
+                        dong: 1,
+                        cot: 1,
+                        thong_bao: format!("Dữ liệu đầu vào JSON không hợp lệ: {}", e),
+                        goi_y: Some("Hãy truyền mảng JSON các chuỗi, ví dụ `[\"An\", \"12\"]`.".into()),
+                    }),
+                    stats: StatsJson {
+                        steps: 0,
+                        duration_ms: (now_ms() - start).max(0.0),
+                    },
+                };
+                return serde_json::to_string(&resp).unwrap_or_else(|_| "{}".to_string());
+            }
+        }
+    };
+
+    let effective_max_steps = if max_steps == 0 {
+        DEFAULT_MAX_STEPS
+    } else {
+        max_steps
+    };
+    let effective_seed = if seed == 0 {
+        #[cfg(target_arch = "wasm32")]
+        {
+            js_random_seed() as u64
+        }
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            0x9E37_79B9_7F4A_7C15u64
+        }
+    } else {
+        seed
+    };
+
+    let python_code = to_python(source).ok();
+    let res = run_session(
+        source,
+        inputs,
+        Some(effective_seed),
+        effective_max_steps,
+        true,
+        record_trace,
+    );
+
+    let (status, input_prompt, input_line, error) = match &res.status {
+        RunStatus::Completed => ("completed", None, None, None),
+        RunStatus::WaitingInput { prompt, line } => (
+            "waiting_input",
+            Some(prompt.clone()),
+            Some(*line),
+            None,
+        ),
+        RunStatus::Error(err) => ("error", None, None, Some(ErrorJson::from(err))),
+    };
+
+    let resp = SessionResponseJson {
+        status,
+        input_prompt,
+        input_line,
+        stdout: res.stdout,
+        draw_commands: res.draw_commands.iter().map(DrawCommandJson::from).collect(),
+        charts: res.charts.iter().map(ChartJson::from).collect(),
+        trace: res.trace.iter().map(TraceFrameJson::from).collect(),
+        python_code,
+        error,
+        stats: StatsJson {
+            steps: res.steps,
+            duration_ms: (now_ms() - start).max(0.0),
         },
     };
 
@@ -418,5 +574,25 @@ BiểuĐồ.vẽ_cột([\"Toán\"], [9.0], tiêu_đề=\"Bảng điểm\")
         assert_eq!(diags[0]["line"], 1);
         assert_eq!(diags[0]["severity"], "error");
         assert_eq!(diags[0]["loai_loi"], "LỗiCúPháp");
+    }
+
+    #[test]
+    fn test_wasm_run_bamboo_session_waiting_input_and_trace() {
+        let src = "\
+tên = nhập(\"Nhập tên: \")
+hiện(\"Chào {tên}\")
+";
+        let s1 = run_bamboo_session(src, "[]", 99, 100_000, true);
+        let v1: JsonValue = serde_json::from_str(&s1).unwrap();
+        assert_eq!(v1["status"], "waiting_input");
+        assert_eq!(v1["input_prompt"], "Nhập tên: ");
+        assert_eq!(v1["input_line"], 1);
+        assert!(!v1["trace"].as_array().unwrap().is_empty());
+
+        let s2 = run_bamboo_session(src, r#"["Bình"]"#, 99, 100_000, true);
+        let v2: JsonValue = serde_json::from_str(&s2).unwrap();
+        assert_eq!(v2["status"], "completed");
+        assert_eq!(v2["stdout"][0], "Chào Bình");
+        assert!(v2["trace"].as_array().unwrap().len() >= 2);
     }
 }

@@ -1,6 +1,7 @@
 import init, {
   check_syntax,
   run_bamboo,
+  run_bamboo_session,
   transpile_to_python,
 } from "../wasm/bamboo_wasm";
 
@@ -11,6 +12,15 @@ type WorkerRequest =
       source: string;
       inputs: string[];
       maxSteps: number;
+    }
+  | {
+      id: number;
+      type: "run_session";
+      source: string;
+      inputs: string[];
+      seed: number;
+      maxSteps: number;
+      recordTrace: boolean;
     }
   | { id: number; type: "transpile"; source: string }
   | { id: number; type: "check"; source: string };
@@ -35,6 +45,15 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
         req.maxSteps,
       );
       self.postMessage({ id: req.id, type: "run", json });
+    } else if (req.type === "run_session") {
+      const json = run_bamboo_session(
+        req.source,
+        JSON.stringify(req.inputs),
+        BigInt(Math.max(1, Math.floor(req.seed))),
+        req.maxSteps,
+        req.recordTrace,
+      );
+      self.postMessage({ id: req.id, type: "run_session", json });
     } else if (req.type === "transpile") {
       const json = transpile_to_python(req.source);
       self.postMessage({ id: req.id, type: "transpile", json });

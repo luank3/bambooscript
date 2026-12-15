@@ -1,11 +1,26 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { BookOpen, Code, FolderCode, GraduationCap } from "lucide-react";
 import { PlaygroundPage } from "./pages/PlaygroundPage";
-import { DocsPage } from "./pages/DocsPage";
-import { ExamplesPage } from "./pages/ExamplesPage";
-import { ExercisesPage } from "./pages/ExercisesPage";
+
+const DocsPage = lazy(() =>
+  import("./pages/DocsPage").then((m) => ({ default: m.DocsPage })),
+);
+const ExamplesPage = lazy(() =>
+  import("./pages/ExamplesPage").then((m) => ({ default: m.ExamplesPage })),
+);
+const ExercisesPage = lazy(() =>
+  import("./pages/ExercisesPage").then((m) => ({ default: m.ExercisesPage })),
+);
 
 type NavTab = "playground" | "docs" | "examples" | "exercises";
+
+function PageFallback() {
+  return (
+    <div className="flex flex-1 items-center justify-center p-8 text-xs font-medium text-emerald-700">
+      Đang tải nội dung...
+    </div>
+  );
+}
 
 export function App() {
   const [nav, setNav] = useState<NavTab>("playground");
@@ -68,13 +83,25 @@ export function App() {
           onExternalCodeConsumed={() => setExternalCode(null)}
         />
       )}
-      {nav === "docs" && <DocsPage onOpenInPlayground={openInPlayground} />}
-      {nav === "examples" && <ExamplesPage onOpenInPlayground={openInPlayground} />}
-      {nav === "exercises" && <ExercisesPage />}
+      {nav === "docs" && (
+        <Suspense fallback={<PageFallback />}>
+          <DocsPage onOpenInPlayground={openInPlayground} />
+        </Suspense>
+      )}
+      {nav === "examples" && (
+        <Suspense fallback={<PageFallback />}>
+          <ExamplesPage onOpenInPlayground={openInPlayground} />
+        </Suspense>
+      )}
+      {nav === "exercises" && (
+        <Suspense fallback={<PageFallback />}>
+          <ExercisesPage />
+        </Suspense>
+      )}
 
       {/* Footer bản quyền */}
       <footer className="border-t border-emerald-200/80 bg-white/90 px-3 py-1.5 text-center text-[11px] text-slate-600">
-        © 2026 <span className="font-semibold text-emerald-800">luank3</span> • Bamboo Script — Ngôn ngữ lập trình tiếng Việt
+        © 2026 <span className="font-semibold text-emerald-800">luank3</span> • Bamboo Script (.bs) — Ngôn ngữ lập trình tiếng Việt
       </footer>
     </div>
   );

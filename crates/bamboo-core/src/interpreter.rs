@@ -2,7 +2,7 @@
 
 use std::cell::RefCell;
 use std::cmp::Ordering;
-use std::collections::{HashMap, VecDeque};
+use std::collections::{BTreeMap, HashMap, VecDeque};
 use std::rc::Rc;
 
 use crate::ast::{
@@ -16,6 +16,59 @@ use crate::stdlib::{ChartSpec, DrawCommand, TurtleState};
 
 /// Giới hạn số bước thực thi mặc định (chống vòng lặp vô hạn).
 pub const DEFAULT_MAX_STEPS: usize = 100_000;
+
+/// Giới hạn số khung hình trace cho chế độ chạy từng bước.
+pub const MAX_TRACE_FRAMES: usize = 2_000;
+
+/// Thông tin một biến tại thời điểm chụp trace.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TraceVar {
+    pub name: String,
+    pub value: String,
+    pub type_name: String,
+}
+
+/// Khung hình thực thi tại một câu lệnh trong chế độ chạy từng bước.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TraceFrame {
+    pub step: usize,
+    pub line: usize,
+    pub call_stack: Vec<String>,
+    pub variables: Vec<TraceVar>,
+    pub stdout_count: usize,
+    pub draw_count: usize,
+}
+
+/// Trạng thái kết thúc của một phiên chạy tương tác.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum RunStatus {
+    Completed,
+    WaitingInput { prompt: String, line: usize },
+    Error(BambooError),
+}
+
+/// Kết quả đầy đủ của một phiên chạy tương tác / từng bước.
+#[derive(Debug, Clone)]
+pub struct RunSessionResult {
+    pub status: RunStatus,
+    pub stdout: Vec<String>,
+    pub draw_commands: Vec<DrawCommand>,
+    pub charts: Vec<ChartSpec>,
+    pub trace: Vec<TraceFrame>,
+    pub steps: usize,
+}
+
+/// Tín hiệu ngắt nội bộ: lỗi hoặc tạm dừng chờ `nhập()`.
+pub(crate) enum ExecInterrupt {
+    Error(BambooError),
+    WaitInput { prompt: String, line: usize },
+}
+
+impl From<BambooError> for ExecInterrupt {
+    fn from(err: BambooError) -> Self {
+        ExecInterrupt::Error(err)
+    }
+}
 
 /// Giá trị động của Bamboo Script.
 #[derive(Debug, Clone)]
@@ -219,6 +272,22 @@ impl Env {
             p.borrow().collect_names(out);
         }
     }
+
+    pub fn collect_user_vars(&self, out: &mut BTreeMap<String, (String, String)>) {
+        if let Some(ref p) = self.parent {
+            p.borrow().collect_user_vars(out);
+        }
+        for (k, v) in &self.vars {
+            if matches!(v, Value::BuiltinFunction { .. }) && GLOBAL_BUILTINS.contains(&k.as_str())
+            {
+                continue;
+            }
+            out.insert(
+                k.clone(),
+                (v.to_display_string(), v.type_name().to_string()),
+            );
+        }
+    }
 }
 
 /// Tín hiệu điều khiển luồng khi thực thi câu lệnh.
@@ -286,6 +355,10 @@ pub struct Interpreter {
     pub charts: Vec<ChartSpec>,
     pub steps: usize,
     pub max_steps: usize,
+    pub interactive_input: bool,
+    pub record_trace: bool,
+    pub trace: Vec<TraceFrame>,
+    call_stack: Vec<String>,
     rng_state: u64,
     super_stack: Vec<SuperContext>,
     input_reader: Option<Box<dyn FnMut(&str) -> String>>,
@@ -321,6 +394,10 @@ impl Interpreter {
             charts: Vec::new(),
             steps: 0,
             max_steps,
+            interactive_input: false,
+            record_trace: false,
+            trace: Vec::new(),
+            call_stack: Vec::new(),
             rng_state: seed,
             super_stack: Vec::new(),
             input_reader: None,
@@ -343,6 +420,25 @@ impl Interpreter {
             reader(prompt)
         } else {
             String::new()
+        }
+    }
+
+    pub(crate) fn read_input_interactive(
+        &mut self,
+        prompt: &str,
+        span: Span,
+    ) -> Result<String, ExecInterrupt> {
+        if let Some(line) = self.inputs.pop_front() {
+            Ok(line)
+        } else if let Some(ref mut reader) = self.input_reader {
+            Ok(reader(prompt))
+        } else if self.interactive_input {
+            Err(ExecInterrupt::WaitInput {
+                prompt: prompt.to_string(),
+                line: span.line,
+            })
+        } else {
+            Ok(String::new())
         }
     }
 
@@ -374,6 +470,43 @@ impl Interpreter {
     }
 
     pub fn execute_program(&mut self, program: &Program) -> Result<RunResult, BambooError> {
+        match self.execute_program_internal(program) {
+            Ok(()) => Ok(RunResult {
+                stdout: self.stdout.clone(),
+                draw_commands: self.turtle.commands.clone(),
+                charts: self.charts.clone(),
+                steps: self.steps,
+            }),
+            Err(ExecInterrupt::Error(err)) => Err(err),
+            Err(ExecInterrupt::WaitInput { line, .. }) => Err(BambooError::new(
+                ErrorKind::LoiThucThi,
+                line,
+                1,
+                "Chương trình đang chờ nhập dữ liệu.",
+                None,
+            )),
+        }
+    }
+
+    pub fn execute_session(&mut self, program: &Program) -> RunSessionResult {
+        let status = match self.execute_program_internal(program) {
+            Ok(()) => RunStatus::Completed,
+            Err(ExecInterrupt::WaitInput { prompt, line }) => {
+                RunStatus::WaitingInput { prompt, line }
+            }
+            Err(ExecInterrupt::Error(err)) => RunStatus::Error(err),
+        };
+        RunSessionResult {
+            status,
+            stdout: self.stdout.clone(),
+            draw_commands: self.turtle.commands.clone(),
+            charts: self.charts.clone(),
+            trace: self.trace.clone(),
+            steps: self.steps,
+        }
+    }
+
+    fn execute_program_internal(&mut self, program: &Program) -> Result<(), ExecInterrupt> {
         let env = Rc::clone(&self.global_env);
         for stmt in &program.statements {
             match self.exec_stmt(stmt, &env)? {
@@ -384,7 +517,8 @@ impl Interpreter {
                         stmt.span.col,
                         "Lệnh `dừng` chỉ được dùng bên trong vòng lặp.",
                         "Hãy đặt `dừng` bên trong `lặp`, `khi` hoặc `mỗi` nhé!",
-                    ));
+                    )
+                    .into());
                 }
                 FlowSignal::Continue => {
                     return Err(BambooError::syntax(
@@ -392,7 +526,8 @@ impl Interpreter {
                         stmt.span.col,
                         "Lệnh `bỏ_qua` chỉ được dùng bên trong vòng lặp.",
                         "Hãy đặt `bỏ_qua` bên trong `lặp`, `khi` hoặc `mỗi` nhé!",
-                    ));
+                    )
+                    .into());
                 }
                 FlowSignal::Return(_) => {
                     return Err(BambooError::syntax(
@@ -400,24 +535,19 @@ impl Interpreter {
                         stmt.span.col,
                         "Lệnh `trả_về` chỉ được dùng bên trong `hàm`.",
                         "Hãy đặt `trả_về` bên trong thân hàm nhé!",
-                    ));
+                    )
+                    .into());
                 }
             }
         }
-
-        Ok(RunResult {
-            stdout: self.stdout.clone(),
-            draw_commands: self.turtle.commands.clone(),
-            charts: self.charts.clone(),
-            steps: self.steps,
-        })
+        Ok(())
     }
 
     fn exec_block(
         &mut self,
         stmts: &[Stmt],
         env: &Rc<RefCell<Env>>,
-    ) -> Result<FlowSignal, BambooError> {
+    ) -> Result<FlowSignal, ExecInterrupt> {
         for stmt in stmts {
             let sig = self.exec_stmt(stmt, env)?;
             if !matches!(sig, FlowSignal::None) {
@@ -427,8 +557,33 @@ impl Interpreter {
         Ok(FlowSignal::None)
     }
 
-    fn exec_stmt(&mut self, stmt: &Stmt, env: &Rc<RefCell<Env>>) -> Result<FlowSignal, BambooError> {
+    fn record_trace_frame(&mut self, line: usize, env: &Rc<RefCell<Env>>) {
+        if !self.record_trace || self.trace.len() >= MAX_TRACE_FRAMES {
+            return;
+        }
+        let mut vars_map = BTreeMap::new();
+        env.borrow().collect_user_vars(&mut vars_map);
+        let variables = vars_map
+            .into_iter()
+            .map(|(name, (value, type_name))| TraceVar {
+                name,
+                value,
+                type_name,
+            })
+            .collect();
+        self.trace.push(TraceFrame {
+            step: self.steps,
+            line,
+            call_stack: self.call_stack.clone(),
+            variables,
+            stdout_count: self.stdout.len(),
+            draw_count: self.turtle.commands.len(),
+        });
+    }
+
+    fn exec_stmt(&mut self, stmt: &Stmt, env: &Rc<RefCell<Env>>) -> Result<FlowSignal, ExecInterrupt> {
         self.tick_step(stmt.span)?;
+        self.record_trace_frame(stmt.span.line, env);
         match &stmt.kind {
             StmtKind::Expr(expr) => {
                 self.eval_expr(expr, env)?;
@@ -470,7 +625,8 @@ impl Interpreter {
                             count_val.type_name()
                         ),
                         Some("Hãy dùng một số nguyên, ví dụ `lặp 4 lần:` nhé!".into()),
-                    ));
+                    )
+                    .into());
                 };
                 for _ in 0..n.max(0) {
                     self.tick_step(stmt.span)?;
@@ -510,7 +666,8 @@ impl Interpreter {
                             stmt.span.col,
                             format!("Không thể lặp qua kiểu `{}`.", other.type_name()),
                             Some("Vòng lặp `mỗi ... trong ...:` chỉ lặp qua DanhSách, Chuỗi hoặc TừĐiển.".into()),
-                        ));
+                        )
+                        .into());
                     }
                 };
 
@@ -558,7 +715,8 @@ impl Interpreter {
                                 stmt.span.col,
                                 format!("`{}` không phải là một Lớp để kế thừa (kiểu `{}`).", parent_name, other.type_name()),
                                 None,
-                            ));
+                            )
+                            .into());
                         }
                     }
                 } else {
@@ -584,7 +742,8 @@ impl Interpreter {
                             s.span.col,
                             "Bên trong `lớp` chỉ hỗ trợ định nghĩa phương thức bằng `hàm`.",
                             "Hãy khai báo thuộc tính trong `hàm khởi_tạo(đối_tượng, ...):` nhé!",
-                        ));
+                        )
+                        .into());
                     }
                 }
 
@@ -645,7 +804,8 @@ impl Interpreter {
                                 stmt.span.col,
                                 format!("Thư viện `{}` không có thành phần `{}`.", module, name),
                                 None,
-                            ));
+                            )
+                            .into());
                         }
                     }
                 }
@@ -657,10 +817,13 @@ impl Interpreter {
                 catch_body,
             } => match self.exec_block(try_body, env) {
                 Ok(sig) => Ok(sig),
-                Err(err) => {
+                Err(ExecInterrupt::WaitInput { prompt, line }) => {
+                    Err(ExecInterrupt::WaitInput { prompt, line })
+                }
+                Err(ExecInterrupt::Error(err)) => {
                     // Không cho phép `thử/nếu_lỗi` nuốt lỗi vượt giới hạn bước
                     if err.loai_loi == ErrorKind::LoiVuotGioiHanBuoc {
-                        return Err(err);
+                        return Err(ExecInterrupt::Error(err));
                     }
                     if let Some(var_name) = error_var {
                         env.borrow_mut()
@@ -679,7 +842,7 @@ impl Interpreter {
         rhs: Value,
         env: &Rc<RefCell<Env>>,
         span: Span,
-    ) -> Result<(), BambooError> {
+    ) -> Result<(), ExecInterrupt> {
         match target {
             AssignTarget::Ident(name) => {
                 let final_val = if op == AssignOp::Assign {
@@ -703,7 +866,8 @@ impl Interpreter {
                                 span.col,
                                 format!("Chỉ số danh sách phải là số nguyên, không phải `{}`.", idx_val.type_name()),
                                 None,
-                            ));
+                            )
+                            .into());
                         };
                         let mut list = list_rc.borrow_mut();
                         let len = list.len() as i64;
@@ -715,7 +879,8 @@ impl Interpreter {
                                 span.col,
                                 format!("Chỉ số `{}` vượt quá phạm vi danh sách (độ dài {}).", idx, len),
                                 Some("Lưu ý: chỉ số bắt đầu từ `0` đến `độ_dài(ds) - 1`.".into()),
-                            ));
+                            )
+                            .into());
                         }
                         let new_val = if op == AssignOp::Assign {
                             rhs
@@ -743,7 +908,8 @@ impl Interpreter {
                                 span.col,
                                 format!("Không tìm thấy khóa `{}` trong từ điển.", idx_val.to_display_string()),
                                 None,
-                            ));
+                            )
+                            .into());
                         }
                         Ok(())
                     }
@@ -753,7 +919,8 @@ impl Interpreter {
                         span.col,
                         format!("Không thể gán theo chỉ số cho kiểu `{}`.", other.type_name()),
                         None,
-                    )),
+                    )
+                    .into()),
                 }
             }
             AssignTarget::Attr { object, attr } => {
@@ -765,7 +932,8 @@ impl Interpreter {
                         span.col,
                         format!("Không thể gán thuộc tính `{}` cho kiểu `{}`.", attr, obj_val.type_name()),
                         None,
-                    ));
+                    )
+                    .into());
                 };
                 let new_val = if op == AssignOp::Assign {
                     rhs
@@ -847,7 +1015,7 @@ impl Interpreter {
         ))
     }
 
-    fn eval_expr(&mut self, expr: &Expr, env: &Rc<RefCell<Env>>) -> Result<Value, BambooError> {
+    fn eval_expr(&mut self, expr: &Expr, env: &Rc<RefCell<Env>>) -> Result<Value, ExecInterrupt> {
         match &expr.kind {
             ExprKind::Int(n) => Ok(Value::Int(*n)),
             ExprKind::Float(f) => Ok(Value::Float(*f)),
@@ -867,7 +1035,7 @@ impl Interpreter {
                 }
                 Ok(Value::String(out))
             }
-            ExprKind::Ident(name) => self.lookup_var(name, env, expr.span),
+            ExprKind::Ident(name) => self.lookup_var(name, env, expr.span).map_err(Into::into),
             ExprKind::List(items) => {
                 let mut vals = Vec::with_capacity(items.len());
                 for item in items {
@@ -900,7 +1068,8 @@ impl Interpreter {
                             expr.span.col,
                             format!("Không thể đổi dấu `-` cho kiểu `{}`.", other.type_name()),
                             None,
-                        )),
+                        )
+                        .into()),
                     },
                     UnaryOp::Pos => match val {
                         Value::Int(_) | Value::Float(_) => Ok(val),
@@ -910,7 +1079,8 @@ impl Interpreter {
                             expr.span.col,
                             format!("Không thể dùng dấu `+` trước kiểu `{}`.", other.type_name()),
                             None,
-                        )),
+                        )
+                        .into()),
                     },
                     UnaryOp::Not => Ok(Value::Bool(!val.is_truthy())),
                 }
@@ -934,17 +1104,17 @@ impl Interpreter {
 
                 let lv = self.eval_expr(left, env)?;
                 let rv = self.eval_expr(right, env)?;
-                self.eval_binary(lv, *op, rv, expr.span)
+                self.eval_binary(lv, *op, rv, expr.span).map_err(Into::into)
             }
             ExprKind::Call { callee, args } => {
                 let callee_val = self.eval_expr(callee, env)?;
                 let (pos_args, kw_args) = self.eval_call_args(args, env)?;
-                self.call_value(callee_val, pos_args, kw_args, expr.span)
+                self.call_value_internal(callee_val, pos_args, kw_args, expr.span)
             }
             ExprKind::Index { object, index } => {
                 let obj = self.eval_expr(object, env)?;
                 let idx = self.eval_expr(index, env)?;
-                self.eval_index(obj, idx, expr.span)
+                self.eval_index(obj, idx, expr.span).map_err(Into::into)
             }
             ExprKind::Slice {
                 object,
@@ -957,10 +1127,11 @@ impl Interpreter {
                 let end_v = end.as_ref().map(|e| self.eval_expr(e, env)).transpose()?;
                 let step_v = step.as_ref().map(|e| self.eval_expr(e, env)).transpose()?;
                 self.eval_slice(obj, start_v, end_v, step_v, expr.span)
+                    .map_err(Into::into)
             }
             ExprKind::Attr { object, attr } => {
                 let obj = self.eval_expr(object, env)?;
-                self.eval_attr(obj, attr, expr.span)
+                self.eval_attr(obj, attr, expr.span).map_err(Into::into)
             }
         }
     }
@@ -969,7 +1140,7 @@ impl Interpreter {
         &mut self,
         args: &[CallArg],
         env: &Rc<RefCell<Env>>,
-    ) -> Result<(Vec<Value>, HashMap<String, Value>), BambooError> {
+    ) -> Result<(Vec<Value>, HashMap<String, Value>), ExecInterrupt> {
         let mut pos = Vec::new();
         let mut kw = HashMap::new();
         for arg in args {
@@ -990,6 +1161,26 @@ impl Interpreter {
         kw_args: HashMap<String, Value>,
         span: Span,
     ) -> Result<Value, BambooError> {
+        self.call_value_internal(callee, pos_args, kw_args, span)
+            .map_err(|e| match e {
+                ExecInterrupt::Error(err) => err,
+                ExecInterrupt::WaitInput { line, .. } => BambooError::new(
+                    ErrorKind::LoiThucThi,
+                    line,
+                    1,
+                    "Chương trình đang chờ nhập dữ liệu.",
+                    None,
+                ),
+            })
+    }
+
+    pub(crate) fn call_value_internal(
+        &mut self,
+        callee: Value,
+        pos_args: Vec<Value>,
+        kw_args: HashMap<String, Value>,
+        span: Span,
+    ) -> Result<Value, ExecInterrupt> {
         self.tick_step(span)?;
         match callee {
             Value::BuiltinFunction { name } => call_builtin(self, &name, pos_args, kw_args, span),
@@ -1037,7 +1228,8 @@ impl Interpreter {
                     });
                     self.call_user_func(&func, all_pos, kw_args, super_ctx, span)
                 }
-                other => call_value_method(self, &other, &method, pos_args, kw_args, span),
+                other => call_value_method(self, &other, &method, pos_args, kw_args, span)
+                    .map_err(Into::into),
             },
             Value::Class(class) => {
                 let inst = Rc::new(RefCell::new(InstanceData {
@@ -1060,7 +1252,8 @@ impl Interpreter {
                         span.col,
                         format!("Lớp `{}` chưa có hàm `khởi_tạo` nên không nhận đối số khi tạo mới.", class.name),
                         Some("Hãy định nghĩa `hàm khởi_tạo(đối_tượng, ...):` trong lớp nhé!".into()),
-                    ));
+                    )
+                    .into());
                 }
                 Ok(Value::Instance(inst))
             }
@@ -1070,7 +1263,8 @@ impl Interpreter {
                 span.col,
                 format!("Không thể gọi giá trị kiểu `{}` như một hàm.", other.type_name()),
                 None,
-            )),
+            )
+            .into()),
         }
     }
 
@@ -1081,7 +1275,7 @@ impl Interpreter {
         mut kw_args: HashMap<String, Value>,
         super_ctx: Option<SuperContext>,
         span: Span,
-    ) -> Result<Value, BambooError> {
+    ) -> Result<Value, ExecInterrupt> {
         let fn_env = Rc::new(RefCell::new(Env::new(Some(Rc::clone(&func.closure)))));
 
         let mut pos_idx = 0usize;
@@ -1100,7 +1294,8 @@ impl Interpreter {
                         span.col,
                         format!("Tham số `{}` của hàm `{}` bị truyền lặp lại.", param.name, func.name),
                         None,
-                    ));
+                    )
+                    .into());
                 }
                 fn_env
                     .borrow_mut()
@@ -1120,7 +1315,8 @@ impl Interpreter {
                     span.col,
                     format!("Hàm `{}` thiếu đối số bắt buộc `{}`.", func.name, param.name),
                     Some("Hãy truyền đủ các tham số khi gọi hàm nhé!".into()),
-                ));
+                )
+                .into());
             }
         }
 
@@ -1131,7 +1327,8 @@ impl Interpreter {
                 span.col,
                 format!("Hàm `{}` nhận quá nhiều đối số ({} thừa).", func.name, pos_args.len() - pos_idx),
                 None,
-            ));
+            )
+            .into());
         }
 
         if let Some((unknown_kw, _)) = kw_args.into_iter().next() {
@@ -1141,7 +1338,8 @@ impl Interpreter {
                 span.col,
                 format!("Hàm `{}` không có tham số tên `{}`.", func.name, unknown_kw),
                 None,
-            ));
+            )
+            .into());
         }
 
         let pushed_super = if let Some(ctx) = super_ctx {
@@ -1151,7 +1349,9 @@ impl Interpreter {
             false
         };
 
+        self.call_stack.push(func.name.clone());
         let res = self.exec_block(&func.body, &fn_env);
+        self.call_stack.pop();
 
         if pushed_super {
             self.super_stack.pop();
@@ -1165,7 +1365,8 @@ impl Interpreter {
                 span.col,
                 "Không thể dùng `dừng` hoặc `bỏ_qua` ngoài vòng lặp.",
                 "Hãy kiểm tra lại các câu lệnh trong thân hàm nhé!",
-            )),
+            )
+            .into()),
         }
     }
 
@@ -1740,4 +1941,35 @@ pub fn run(source: &str, inputs: Vec<String>, max_steps: usize) -> Result<RunRes
     let program = parse(source)?;
     let mut interp = Interpreter::new(inputs, max_steps);
     interp.execute_program(&program)
+}
+
+/// Chạy một phiên tương tác hoặc ghi lại trace từng bước.
+pub fn run_session(
+    source: &str,
+    inputs: Vec<String>,
+    seed: Option<u64>,
+    max_steps: usize,
+    interactive_input: bool,
+    record_trace: bool,
+) -> RunSessionResult {
+    let program = match parse(source) {
+        Ok(p) => p,
+        Err(err) => {
+            return RunSessionResult {
+                status: RunStatus::Error(err),
+                stdout: Vec::new(),
+                draw_commands: Vec::new(),
+                charts: Vec::new(),
+                trace: Vec::new(),
+                steps: 0,
+            };
+        }
+    };
+    let mut interp = Interpreter::new(inputs, max_steps);
+    if let Some(s) = seed {
+        interp.set_seed(s);
+    }
+    interp.interactive_input = interactive_input;
+    interp.record_trace = record_trace;
+    interp.execute_session(&program)
 }

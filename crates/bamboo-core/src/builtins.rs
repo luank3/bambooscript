@@ -3,7 +3,7 @@
 use std::collections::HashMap;
 
 use crate::error::{BambooError, ErrorKind, Span};
-use crate::interpreter::{Interpreter, Value};
+use crate::interpreter::{ExecInterrupt, Interpreter, Value};
 use crate::stdlib::{toan, ChartKind, ChartSpec, FUNCTION_SAMPLE_POINTS};
 
 /// Danh sách tên hàm toàn cục tích hợp sẵn.
@@ -179,7 +179,76 @@ pub fn create_stdlib_module(name: &str, span: Span) -> Result<Value, BambooError
 }
 
 /// Thực thi lời gọi hàm tích hợp toàn cục hoặc hàm trong `BútVẽ`/`Toán`/`BiểuĐồ`.
-pub fn call_builtin(
+pub(crate) fn call_builtin(
+    interp: &mut Interpreter,
+    name: &str,
+    pos_args: Vec<Value>,
+    kw_args: HashMap<String, Value>,
+    span: Span,
+) -> Result<Value, ExecInterrupt> {
+    match name {
+        "nhập" => {
+            if pos_args.len() > 1 {
+                return Err(err_arg_count(span, "nhập", "0 hoặc 1", pos_args.len()).into());
+            }
+            let prompt = pos_args
+                .first()
+                .or_else(|| kw_args.get("lời_nhắc"))
+                .map(|v| v.to_display_string())
+                .unwrap_or_default();
+            let line = interp.read_input_interactive(&prompt, span)?;
+            Ok(Value::String(line))
+        }
+        "BiểuĐồ.vẽ_hàm" => {
+            if pos_args.len() < 3 || pos_args.len() > 4 {
+                return Err(
+                    err_arg_count(span, "BiểuĐồ.vẽ_hàm", "3 hoặc 4", pos_args.len()).into(),
+                );
+            }
+            let func = pos_args[0].clone();
+            let from_x = as_f64(&pos_args[1], span, "Giá trị `từ`")?;
+            let to_x = as_f64(&pos_args[2], span, "Giá trị `đến`")?;
+            let title = pos_args
+                .get(3)
+                .or_else(|| kw_args.get("tiêu_đề"))
+                .map(|v| v.to_display_string())
+                .unwrap_or_default();
+
+            let n = FUNCTION_SAMPLE_POINTS;
+            let mut labels = Vec::with_capacity(n);
+            let mut values = Vec::with_capacity(n);
+            let step = if n > 1 {
+                (to_x - from_x) / ((n - 1) as f64)
+            } else {
+                0.0
+            };
+
+            for i in 0..n {
+                let x = from_x + (i as f64) * step;
+                let y_val = interp.call_value_internal(
+                    func.clone(),
+                    vec![Value::Float(x)],
+                    HashMap::new(),
+                    span,
+                )?;
+                let y = as_f64(&y_val, span, "Giá trị trả về của hàm vẽ")?;
+                labels.push(format!("{:.2}", x));
+                values.push(y);
+            }
+
+            interp.charts.push(ChartSpec {
+                kind: ChartKind::Function,
+                title,
+                labels,
+                values,
+            });
+            Ok(Value::Null)
+        }
+        _ => call_builtin_sync(interp, name, pos_args, kw_args, span).map_err(ExecInterrupt::Error),
+    }
+}
+
+fn call_builtin_sync(
     interp: &mut Interpreter,
     name: &str,
     pos_args: Vec<Value>,
@@ -195,18 +264,6 @@ pub fn call_builtin(
                 .join(" ");
             interp.stdout.push(line);
             Ok(Value::Null)
-        }
-        "nhập" => {
-            if pos_args.len() > 1 {
-                return Err(err_arg_count(span, "nhập", "0 hoặc 1", pos_args.len()));
-            }
-            let prompt = pos_args
-                .first()
-                .or_else(|| kw_args.get("lời_nhắc"))
-                .map(|v| v.to_display_string())
-                .unwrap_or_default();
-            let line = interp.read_input(&prompt);
-            Ok(Value::String(line))
         }
         "số_nguyên" => {
             if pos_args.len() != 1 {
@@ -640,45 +697,6 @@ pub fn call_builtin(
             });
             Ok(Value::Null)
         }
-        "BiểuĐồ.vẽ_hàm" => {
-            if pos_args.len() < 3 || pos_args.len() > 4 {
-                return Err(err_arg_count(span, "BiểuĐồ.vẽ_hàm", "3 hoặc 4", pos_args.len()));
-            }
-            let func = pos_args[0].clone();
-            let from_x = as_f64(&pos_args[1], span, "Giá trị `từ`")?;
-            let to_x = as_f64(&pos_args[2], span, "Giá trị `đến`")?;
-            let title = pos_args
-                .get(3)
-                .or_else(|| kw_args.get("tiêu_đề"))
-                .map(|v| v.to_display_string())
-                .unwrap_or_default();
-
-            let n = FUNCTION_SAMPLE_POINTS;
-            let mut labels = Vec::with_capacity(n);
-            let mut values = Vec::with_capacity(n);
-            let step = if n > 1 {
-                (to_x - from_x) / ((n - 1) as f64)
-            } else {
-                0.0
-            };
-
-            for i in 0..n {
-                let x = from_x + (i as f64) * step;
-                let y_val = interp.call_value(func.clone(), vec![Value::Float(x)], HashMap::new(), span)?;
-                let y = as_f64(&y_val, span, "Giá trị trả về của hàm vẽ")?;
-                labels.push(format!("{:.2}", x));
-                values.push(y);
-            }
-
-            interp.charts.push(ChartSpec {
-                kind: ChartKind::Function,
-                title,
-                labels,
-                values,
-            });
-            Ok(Value::Null)
-        }
-
         _ => Err(BambooError::new(
             ErrorKind::LoiThucThi,
             span.line,

@@ -10,7 +10,10 @@ pub mod stdlib;
 pub mod transpiler;
 
 pub use error::{BambooError, ErrorKind, Span};
-pub use interpreter::{run, Interpreter, RunResult, Value, DEFAULT_MAX_STEPS};
+pub use interpreter::{
+    run, run_session, Interpreter, RunResult, RunSessionResult, RunStatus, TraceFrame, TraceVar,
+    Value, DEFAULT_MAX_STEPS, MAX_TRACE_FRAMES,
+};
 pub use lexer::tokenize;
 pub use parser::parse;
 pub use stdlib::{ChartKind, ChartSpec, DrawCommand};

@@ -2,7 +2,9 @@ use std::fs;
 use std::path::PathBuf;
 use std::process::Command;
 
-use bamboo_core::{run, to_python, ChartKind, DrawCommand, ErrorKind, DEFAULT_MAX_STEPS};
+use bamboo_core::{
+    run, run_session, to_python, ChartKind, DrawCommand, ErrorKind, RunStatus, DEFAULT_MAX_STEPS,
+};
 
 #[test]
 fn test_scope_closure_and_recursion() {
@@ -294,4 +296,97 @@ fn test_all_10_examples_run_and_match_python3() {
             );
         }
     }
+}
+
+#[test]
+fn test_session_interactive_input_suspend_resume_and_fixed_seed() {
+    let src = "\
+bí_mật = ngẫu_nhiên(1, 100)
+hiện(\"Bắt đầu\")
+tên = nhập(\"Tên của bạn: \")
+tuổi = số_nguyên(nhập(\"Tuổi: \"))
+hiện(\"Chào {tên}, {tuổi} tuổi, số bí mật {bí_mật}\")
+";
+    let seed = 424242u64;
+
+    // Lần 1: chưa có input -> tạm dừng ở dòng 3 với prompt "Tên của bạn: "
+    let s1 = run_session(src, vec![], Some(seed), DEFAULT_MAX_STEPS, true, false);
+    assert_eq!(
+        s1.status,
+        RunStatus::WaitingInput {
+            prompt: "Tên của bạn: ".into(),
+            line: 3
+        }
+    );
+    assert_eq!(s1.stdout, vec!["Bắt đầu"]);
+
+    // Lần 2: cung cấp tên -> tạm dừng ở dòng 4 với prompt "Tuổi: "
+    let s2 = run_session(
+        src,
+        vec!["An".into()],
+        Some(seed),
+        DEFAULT_MAX_STEPS,
+        true,
+        false,
+    );
+    assert_eq!(
+        s2.status,
+        RunStatus::WaitingInput {
+            prompt: "Tuổi: ".into(),
+            line: 4
+        }
+    );
+
+    // Lần 3: cung cấp đủ cả 2 input -> hoàn tất với cùng số bí mật
+    let s3 = run_session(
+        src,
+        vec!["An".into(), "12".into()],
+        Some(seed),
+        DEFAULT_MAX_STEPS,
+        true,
+        false,
+    );
+    assert_eq!(s3.status, RunStatus::Completed);
+    assert_eq!(s3.stdout.len(), 2);
+    assert!(s3.stdout[1].starts_with("Chào An, 12 tuổi, số bí mật "));
+
+    // Chạy lại với cùng seed phải cho ra đúng số bí mật giống hệt
+    let s3_again = run_session(
+        src,
+        vec!["An".into(), "12".into()],
+        Some(seed),
+        DEFAULT_MAX_STEPS,
+        true,
+        false,
+    );
+    assert_eq!(s3.stdout, s3_again.stdout);
+}
+
+#[test]
+fn test_session_record_trace_frames() {
+    let src = "\
+sử_dụng BútVẽ
+hàm cộng(a, b):
+    trả_về a + b
+x = cộng(2, 3)
+hiện(x)
+BútVẽ.đi(50)
+";
+    let res = run_session(src, vec![], Some(1), DEFAULT_MAX_STEPS, false, true);
+    assert_eq!(res.status, RunStatus::Completed);
+    assert!(!res.trace.is_empty());
+
+    // Kiểm tra có frame bên trong hàm `cộng` với call_stack = ["cộng"]
+    let in_func = res
+        .trace
+        .iter()
+        .find(|f| f.call_stack == vec!["cộng".to_string()])
+        .expect("Phải có trace frame trong hàm cộng");
+    assert_eq!(in_func.line, 3);
+    assert!(in_func.variables.iter().any(|v| v.name == "a" && v.value == "2"));
+
+    // Frame dòng 6 (BútVẽ.đi) có stdout_count == 1 (sau hiện(x)) và draw_count == 0 (trước khi vẽ)
+    let before_draw = res.trace.iter().find(|f| f.line == 6).unwrap();
+    assert_eq!(before_draw.stdout_count, 1);
+    assert_eq!(before_draw.draw_count, 0);
 }

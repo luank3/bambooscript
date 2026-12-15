@@ -1,6 +1,7 @@
 import type {
   CheckSyntaxResult,
   RunResult,
+  SessionResult,
   TranspileResult,
 } from "../types/bamboo";
 
@@ -62,6 +63,24 @@ export class BambooWorkerClient {
   ): Promise<RunResult> {
     const json = await this.call({ type: "run", source, inputs, maxSteps });
     return JSON.parse(json) as RunResult;
+  }
+
+  async runSession(
+    source: string,
+    inputs: string[],
+    seed: number,
+    maxSteps = 100_000,
+    recordTrace = false,
+  ): Promise<SessionResult> {
+    const json = await this.call({
+      type: "run_session",
+      source,
+      inputs,
+      seed,
+      maxSteps,
+      recordTrace,
+    });
+    return JSON.parse(json) as SessionResult;
   }
 
   async transpile(source: string): Promise<TranspileResult> {
