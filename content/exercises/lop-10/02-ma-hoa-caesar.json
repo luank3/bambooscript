@@ -1,0 +1,32 @@
+{
+  "id": "lop10-02-ma-hoa-caesar",
+  "tiêu_đề": "Mã hóa Caesar",
+  "khối_lớp": "Lớp 10",
+  "thứ_tự": 2,
+  "chủ_đề": "Xử lý chuỗi nâng cao",
+  "độ_khó": "Trung bình",
+  "mô_tả": "Dòng 1 nhập bản rõ (gồm chữ cái tiếng Anh không dấu và ký tự khác). Dòng 2 nhập khóa dịch chuyển nguyên `k` (`k >= 0`).\nHãy mã hóa Caesar bằng cách dịch mỗi chữ cái `a-z` hoặc `A-Z` tiến `k` vị trí trong bảng chữ cái (quay vòng sau `z`/`Z`), giữ nguyên các ký tự không phải chữ cái.",
+  "mã_khởi_đầu": "văn_bản = nhập()\nk = số_nguyên(nhập())\nbảng_thường = \"abcdefghijklmnopqrstuvwxyz\"\nbảng_hoa = \"ABCDEFGHIJKLMNOPQRSTUVWXYZ\"\n",
+  "gợi_ý": [
+    "Với mỗi ký tự `ch`, kiểm tra `ch trong bảng_thường` (hoặc `bảng_hoa`).",
+    "Tìm vị trí `idx` của `ch` trong bảng, vị trí mới là `(idx + k) % 26`."
+  ],
+  "lời_giải_mẫu": "văn_bản = nhập()\nk = số_nguyên(nhập())\nbảng_thường = \"abcdefghijklmnopqrstuvwxyz\"\nbảng_hoa = \"ABCDEFGHIJKLMNOPQRSTUVWXYZ\"\n\nhàm tìm_vị_trí(bảng, ch):\n    mỗi i trong dãy_số(0, độ_dài(bảng)):\n        nếu bảng[i] == ch:\n            trả_về i\n    trả_về -1\n\nkết_quả = \"\"\nmỗi ch trong văn_bản:\n    vt1 = tìm_vị_trí(bảng_thường, ch)\n    nếu vt1 != -1:\n        kết_quả += bảng_thường[(vt1 + k) % 26]\n    không_thì:\n        vt2 = tìm_vị_trí(bảng_hoa, ch)\n        nếu vt2 != -1:\n            kết_quả += bảng_hoa[(vt2 + k) % 26]\n        không_thì:\n            kết_quả += ch\nhiện(kết_quả)\n",
+  "test_cases": [
+    {
+      "inputs": ["Hello, World!", "3"],
+      "expected_stdout": ["Khoor, Zruog!"],
+      "hidden": false
+    },
+    {
+      "inputs": ["xyz", "3"],
+      "expected_stdout": ["abc"],
+      "hidden": false
+    },
+    {
+      "inputs": ["Bamboo 2026", "5"],
+      "expected_stdout": ["Gfrgtt 2026"],
+      "hidden": true
+    }
+  ]
+}

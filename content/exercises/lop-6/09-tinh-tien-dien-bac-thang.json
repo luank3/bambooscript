@@ -1,0 +1,32 @@
+{
+  "id": "lop6-09-tinh-tien-dien-bac-thang",
+  "tiêu_đề": "Tính tiền điện bậc thang",
+  "khối_lớp": "Lớp 6",
+  "thứ_tự": 9,
+  "chủ_đề": "Thuật toán thực tế",
+  "độ_khó": "Trung bình",
+  "mô_tả": "Nhập số điện tiêu thụ `kwh` (số nguyên không âm). Tính tiền điện theo 3 bậc:\n- 50 kWh đầu tiên: `1800` đồng/kWh\n- Từ kWh thứ 51 đến 100: `2000` đồng/kWh\n- Từ kWh thứ 101 trở lên: `2500` đồng/kWh\nIn ra tổng số tiền (số nguyên).",
+  "mã_khởi_đầu": "kwh = số_nguyên(nhập())\n",
+  "gợi_ý": [
+    "Chia làm 3 trường hợp: `kwh <= 50`, `kwh <= 100`, và `kwh > 100`.",
+    "Nếu `kwh > 100`: tiền = `50 * 1800 + 50 * 2000 + (kwh - 100) * 2500`."
+  ],
+  "lời_giải_mẫu": "kwh = số_nguyên(nhập())\ntiền = 0\nnếu kwh <= 50:\n    tiền = kwh * 1800\nhoặc_nếu kwh <= 100:\n    tiền = 50 * 1800 + (kwh - 50) * 2000\nkhông_thì:\n    tiền = 50 * 1800 + 50 * 2000 + (kwh - 100) * 2500\nhiện(tiền)\n",
+  "test_cases": [
+    {
+      "inputs": ["40"],
+      "expected_stdout": ["72000"],
+      "hidden": false
+    },
+    {
+      "inputs": ["80"],
+      "expected_stdout": ["150000"],
+      "hidden": false
+    },
+    {
+      "inputs": ["120"],
+      "expected_stdout": ["240000"],
+      "hidden": true
+    }
+  ]
+}

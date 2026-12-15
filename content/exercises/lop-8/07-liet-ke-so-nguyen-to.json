@@ -1,0 +1,32 @@
+{
+  "id": "lop8-07-liet-ke-so-nguyen-to",
+  "tiêu_đề": "Liệt kê số nguyên tố đến N",
+  "khối_lớp": "Lớp 8",
+  "thứ_tự": 7,
+  "chủ_đề": "Số học",
+  "độ_khó": "Trung bình",
+  "mô_tả": "Nhập số nguyên `n` (`n >= 2`). Hãy viết hàm kiểm tra nguyên tố và in ra tất cả các số nguyên tố từ `2` đến `n` trên một dòng, cách nhau bởi dấu cách.",
+  "mã_khởi_đầu": "n = số_nguyên(nhập())\n",
+  "gợi_ý": [
+    "Tách phần kiểm tra thành hàm `là_nguyên_tố(k)`.",
+    "Duyệt `k` từ `2` đến `n`, nếu `là_nguyên_tố(k)` đúng thì thêm `chuỗi(k)` vào danh sách kết quả."
+  ],
+  "lời_giải_mẫu": "hàm là_nguyên_tố(k):\n    nếu k < 2:\n        trả_về sai\n    i = 2\n    khi i * i <= k:\n        nếu k % i == 0:\n            trả_về sai\n        i += 1\n    trả_về đúng\n\nn = số_nguyên(nhập())\nđáp_án = []\nmỗi k trong dãy_số(2, n + 1):\n    nếu là_nguyên_tố(k):\n        đáp_án.thêm(chuỗi(k))\ndòng_ra = \"\"\nmỗi i trong dãy_số(0, độ_dài(đáp_án)):\n    nếu i > 0:\n        dòng_ra += \" \"\n    dòng_ra += đáp_án[i]\nhiện(dòng_ra)\n",
+  "test_cases": [
+    {
+      "inputs": ["10"],
+      "expected_stdout": ["2 3 5 7"],
+      "hidden": false
+    },
+    {
+      "inputs": ["2"],
+      "expected_stdout": ["2"],
+      "hidden": false
+    },
+    {
+      "inputs": ["20"],
+      "expected_stdout": ["2 3 5 7 11 13 17 19"],
+      "hidden": true
+    }
+  ]
+}

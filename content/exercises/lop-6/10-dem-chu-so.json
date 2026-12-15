@@ -1,0 +1,32 @@
+{
+  "id": "lop6-10-dem-chu-so",
+  "tiêu_đề": "Đếm số chữ số",
+  "khối_lớp": "Lớp 6",
+  "thứ_tự": 10,
+  "chủ_đề": "Vòng lặp khi",
+  "độ_khó": "Trung bình",
+  "mô_tả": "Nhập một số nguyên không âm `n`. Dùng vòng lặp `khi` để đếm xem `n` có bao nhiêu chữ số và in ra kết quả.",
+  "mã_khởi_đầu": "n = số_nguyên(nhập())\n",
+  "gợi_ý": [
+    "Nếu `n == 0` thì `n` có `1` chữ số.",
+    "Với `n > 0`, lặp `khi n > 0:`: tăng biến đếm thêm 1 và chia nguyên `n = n // 10`."
+  ],
+  "lời_giải_mẫu": "n = số_nguyên(nhập())\nnếu n == 0:\n    hiện(1)\nkhông_thì:\n    đếm = 0\n    khi n > 0:\n        đếm += 1\n        n = n // 10\n    hiện(đếm)\n",
+  "test_cases": [
+    {
+      "inputs": ["2026"],
+      "expected_stdout": ["4"],
+      "hidden": false
+    },
+    {
+      "inputs": ["0"],
+      "expected_stdout": ["1"],
+      "hidden": false
+    },
+    {
+      "inputs": ["9876543"],
+      "expected_stdout": ["7"],
+      "hidden": true
+    }
+  ]
+}

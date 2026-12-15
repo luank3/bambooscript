@@ -1,0 +1,32 @@
+{
+  "id": "lop6-12-dao-nguoc-so",
+  "tiêu_đề": "Đảo ngược chữ số",
+  "khối_lớp": "Lớp 6",
+  "thứ_tự": 12,
+  "chủ_đề": "Vòng lặp khi",
+  "độ_khó": "Khó",
+  "mô_tả": "Nhập một số nguyên dương `n`. Hãy tạo và in ra số đảo ngược các chữ số của `n` (ví dụ `1234` thành `4321`, `120` thành `21`).",
+  "mã_khởi_đầu": "n = số_nguyên(nhập())\nđảo = 0\n",
+  "gợi_ý": [
+    "Trong vòng lặp `khi n > 0:`, lấy chữ số cuối `chữ = n % 10`.",
+    "Cập nhật `đảo = đảo * 10 + chữ`, rồi `n = n // 10`."
+  ],
+  "lời_giải_mẫu": "n = số_nguyên(nhập())\nđảo = 0\nkhi n > 0:\n    chữ = n % 10\n    đảo = đảo * 10 + chữ\n    n = n // 10\nhiện(đảo)\n",
+  "test_cases": [
+    {
+      "inputs": ["1234"],
+      "expected_stdout": ["4321"],
+      "hidden": false
+    },
+    {
+      "inputs": ["120"],
+      "expected_stdout": ["21"],
+      "hidden": false
+    },
+    {
+      "inputs": ["9007"],
+      "expected_stdout": ["7009"],
+      "hidden": true
+    }
+  ]
+}

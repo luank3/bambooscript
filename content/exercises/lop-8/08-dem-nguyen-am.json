@@ -1,0 +1,32 @@
+{
+  "id": "lop8-08-dem-nguyen-am",
+  "tiêu_đề": "Đếm nguyên âm trong chuỗi",
+  "khối_lớp": "Lớp 8",
+  "thứ_tự": 8,
+  "chủ_đề": "Hàm & Chuỗi",
+  "độ_khó": "Dễ",
+  "mô_tả": "Viết hàm `đếm_nguyên_âm(chuỗi_vào)` đếm xem có bao nhiêu chữ cái nguyên âm (`a`, `e`, `i`, `o`, `u`, không phân biệt hoa thường) trong chuỗi. Nhập một chuỗi và in ra số lượng nguyên âm.",
+  "mã_khởi_đầu": "hàm đếm_nguyên_âm(s):\n    # Viết hàm đếm nguyên âm\n\ns = nhập()\nhiện(đếm_nguyên_âm(s))\n",
+  "gợi_ý": [
+    "Chuyển chuỗi sang chữ thường bằng `s.chữ_thường()`.",
+    "Duyệt từng ký tự `ch` trong chuỗi và kiểm tra `ch trong \"aeiou\"`."
+  ],
+  "lời_giải_mẫu": "hàm đếm_nguyên_âm(s):\n    đếm = 0\n    mỗi ch trong s.chữ_thường():\n        nếu ch trong \"aeiou\":\n            đếm += 1\n    trả_về đếm\n\ns = nhập()\nhiện(đếm_nguyên_âm(s))\n",
+  "test_cases": [
+    {
+      "inputs": ["Bamboo Script"],
+      "expected_stdout": ["4"],
+      "hidden": false
+    },
+    {
+      "inputs": ["AEIOU xyz"],
+      "expected_stdout": ["5"],
+      "hidden": false
+    },
+    {
+      "inputs": ["bcdfg"],
+      "expected_stdout": ["0"],
+      "hidden": true
+    }
+  ]
+}

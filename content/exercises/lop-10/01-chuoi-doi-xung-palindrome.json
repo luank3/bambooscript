@@ -1,0 +1,32 @@
+{
+  "id": "lop10-01-chuoi-doi-xung-palindrome",
+  "tiêu_đề": "Kiểm tra chuỗi đối xứng (Palindrome)",
+  "khối_lớp": "Lớp 10",
+  "thứ_tự": 1,
+  "chủ_đề": "Xử lý chuỗi nâng cao",
+  "độ_khó": "Dễ",
+  "mô_tả": "Nhập một chuỗi ký tự. Hãy bỏ qua dấu cách và không phân biệt chữ hoa/thường để kiểm tra xem chuỗi đó có đối xứng (đọc xuôi hay ngược đều giống nhau) hay không. In ra `Đối xứng` hoặc `Không đối xứng`.",
+  "mã_khởi_đầu": "s = nhập()\n",
+  "gợi_ý": [
+    "Chuẩn hóa chuỗi bằng `s = s.thay(\" \", \"\").chữ_thường()`.",
+    "Dùng hai chỉ số `trái = 0`, `phải = độ_dài(s) - 1` chạy vào giữa để so sánh `s[trái] != s[phải]`."
+  ],
+  "lời_giải_mẫu": "s = nhập().thay(\" \", \"\").chữ_thường()\ntrái = 0\nphải = độ_dài(s) - 1\nđối_xứng = đúng\nkhi trái < phải:\n    nếu s[trái] != s[phải]:\n        đối_xứng = sai\n        dừng\n    trái += 1\n    phải -= 1\nnếu đối_xứng:\n    hiện(\"Đối xứng\")\nkhông_thì:\n    hiện(\"Không đối xứng\")\n",
+  "test_cases": [
+    {
+      "inputs": ["Madam"],
+      "expected_stdout": ["Đối xứng"],
+      "hidden": false
+    },
+    {
+      "inputs": ["nurses run"],
+      "expected_stdout": ["Đối xứng"],
+      "hidden": false
+    },
+    {
+      "inputs": ["Bamboo"],
+      "expected_stdout": ["Không đối xứng"],
+      "hidden": true
+    }
+  ]
+}

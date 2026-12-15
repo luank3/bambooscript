@@ -1,0 +1,37 @@
+{
+  "id": "lop6-06-kiem-tra-nam-nhuan",
+  "tiêu_đề": "Kiểm tra năm nhuận",
+  "khối_lớp": "Lớp 6",
+  "thứ_tự": 6,
+  "chủ_đề": "Cấu trúc rẽ nhánh",
+  "độ_khó": "Trung bình",
+  "mô_tả": "Nhập một số nguyên dương là `năm`. Kiểm tra xem đó có phải năm nhuận hay không:\n- Năm nhuận là năm chia hết cho `400`, HOẶC (chia hết cho `4` VÀ không chia hết cho `100`).\nIn ra `Năm nhuận` hoặc `Không phải năm nhuận`.",
+  "mã_khởi_đầu": "năm = số_nguyên(nhập())\n",
+  "gợi_ý": [
+    "Điều kiện năm nhuận: `(năm % 400 == 0) hoặc (năm % 4 == 0 và năm % 100 != 0)`.",
+    "Chú ý ngoặc đơn để kết hợp `và` / `hoặc` rõ ràng."
+  ],
+  "lời_giải_mẫu": "năm = số_nguyên(nhập())\nnếu (năm % 400 == 0) hoặc (năm % 4 == 0 và năm % 100 != 0):\n    hiện(\"Năm nhuận\")\nkhông_thì:\n    hiện(\"Không phải năm nhuận\")\n",
+  "test_cases": [
+    {
+      "inputs": ["2024"],
+      "expected_stdout": ["Năm nhuận"],
+      "hidden": false
+    },
+    {
+      "inputs": ["1900"],
+      "expected_stdout": ["Không phải năm nhuận"],
+      "hidden": false
+    },
+    {
+      "inputs": ["2000"],
+      "expected_stdout": ["Năm nhuận"],
+      "hidden": true
+    },
+    {
+      "inputs": ["2023"],
+      "expected_stdout": ["Không phải năm nhuận"],
+      "hidden": true
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "id": "lop7-01-tong-danh-sach",
+  "tiêu_đề": "Tính tổng danh sách số",
+  "khối_lớp": "Lớp 7",
+  "thứ_tự": 1,
+  "chủ_đề": "Danh sách cơ bản",
+  "độ_khó": "Dễ",
+  "mô_tả": "Nhập vào một dòng gồm các số nguyên cách nhau bởi dấu cách. Hãy tính và in ra tổng các số trong danh sách đó.",
+  "mã_khởi_đầu": "dòng = nhập()\ncác_từ = dòng.tách()\n",
+  "gợi_ý": [
+    "Dùng `dòng.tách()` để tách thành danh sách chuỗi, rồi đổi từng phần tử sang `số_nguyên(...)`.",
+    "Cộng dồn từng số vào biến `tổng_cộng = 0`."
+  ],
+  "lời_giải_mẫu": "dòng = nhập()\ntổng_cộng = 0\nmỗi x trong dòng.tách():\n    tổng_cộng += số_nguyên(x)\nhiện(tổng_cộng)\n",
+  "test_cases": [
+    {
+      "inputs": ["1 2 3 4 5"],
+      "expected_stdout": ["15"],
+      "hidden": false
+    },
+    {
+      "inputs": ["10 -3 8 5"],
+      "expected_stdout": ["20"],
+      "hidden": false
+    },
+    {
+      "inputs": ["42"],
+      "expected_stdout": ["42"],
+      "hidden": true
+    }
+  ]
+}

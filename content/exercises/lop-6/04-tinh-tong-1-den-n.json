@@ -1,0 +1,32 @@
+{
+  "id": "lop6-04-tinh-tong-1-den-n",
+  "tiêu_đề": "Tính tổng từ 1 đến N",
+  "khối_lớp": "Lớp 6",
+  "thứ_tự": 4,
+  "chủ_đề": "Vòng lặp",
+  "độ_khó": "Dễ",
+  "mô_tả": "Nhập số nguyên dương `n`. Tính và in ra tổng `S = 1 + 2 + ... + n`.",
+  "mã_khởi_đầu": "n = số_nguyên(nhập())\ns = 0\n",
+  "gợi_ý": [
+    "Dùng `mỗi i trong dãy_số(1, n + 1):` và cộng dồn `s += i`.",
+    "Sau khi vòng lặp kết thúc, dùng `hiện(s)`."
+  ],
+  "lời_giải_mẫu": "n = số_nguyên(nhập())\ns = 0\nmỗi i trong dãy_số(1, n + 1):\n    s += i\nhiện(s)\n",
+  "test_cases": [
+    {
+      "inputs": ["5"],
+      "expected_stdout": ["15"],
+      "hidden": false
+    },
+    {
+      "inputs": ["10"],
+      "expected_stdout": ["55"],
+      "hidden": false
+    },
+    {
+      "inputs": ["100"],
+      "expected_stdout": ["5050"],
+      "hidden": true
+    }
+  ]
+}

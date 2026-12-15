@@ -1,0 +1,26 @@
+{
+  "id": "lop5-08-ve-hinh-chu-nhat",
+  "tiêu_đề": "Vẽ hình chữ nhật",
+  "khối_lớp": "Lớp 5",
+  "thứ_tự": 8,
+  "chủ_đề": "BútVẽ cơ bản",
+  "độ_khó": "Dễ",
+  "mô_tả": "Sử dụng thư viện `BútVẽ` để vẽ một hình chữ nhật màu `\"xanh dương\"` có chiều dài `160` và chiều rộng `80`.",
+  "mã_khởi_đầu": "sử_dụng BútVẽ\nBútVẽ.màu(\"xanh dương\")\n",
+  "gợi_ý": [
+    "Hình chữ nhật gồm 2 cặp cạnh dài - rộng lặp lại 2 lần.",
+    "Trong `lặp 2 lần:`, vẽ cạnh 160 -> quay phải 90 -> vẽ cạnh 80 -> quay phải 90."
+  ],
+  "lời_giải_mẫu": "sử_dụng BútVẽ\nBútVẽ.màu(\"xanh dương\")\nlặp 2 lần:\n    BútVẽ.đi(160)\n    BútVẽ.phải(90)\n    BútVẽ.đi(80)\n    BútVẽ.phải(90)\n",
+  "test_cases": [
+    {
+      "inputs": [],
+      "expected_stdout": [],
+      "expected_draw": {
+        "exact_lines": 4,
+        "color": "#2563eb"
+      },
+      "hidden": false
+    }
+  ]
+}

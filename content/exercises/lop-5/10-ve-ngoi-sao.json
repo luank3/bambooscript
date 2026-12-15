@@ -1,0 +1,26 @@
+{
+  "id": "lop5-10-ve-ngoi-sao",
+  "tiêu_đề": "Vẽ ngôi sao 5 cánh",
+  "khối_lớp": "Lớp 5",
+  "thứ_tự": 10,
+  "chủ_đề": "BútVẽ & Vòng lặp",
+  "độ_khó": "Trung bình",
+  "mô_tả": "Sử dụng thư viện `BútVẽ` để vẽ ngôi sao 5 cánh màu `\"vàng\"` với mỗi nét dài `150`.",
+  "mã_khởi_đầu": "sử_dụng BútVẽ\nBútVẽ.màu(\"vàng\")\n",
+  "gợi_ý": [
+    "Ngôi sao 5 cánh được tạo bởi 5 đoạn thẳng liên tiếp.",
+    "Sau mỗi đoạn `BútVẽ.đi(150)`, quay góc `144` độ (`BútVẽ.phải(144)`)."
+  ],
+  "lời_giải_mẫu": "sử_dụng BútVẽ\nBútVẽ.màu(\"vàng\")\nlặp 5 lần:\n    BútVẽ.đi(150)\n    BútVẽ.phải(144)\n",
+  "test_cases": [
+    {
+      "inputs": [],
+      "expected_stdout": [],
+      "expected_draw": {
+        "exact_lines": 5,
+        "color": "#eab308"
+      },
+      "hidden": false
+    }
+  ]
+}

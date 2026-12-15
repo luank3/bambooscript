@@ -1,0 +1,32 @@
+{
+  "id": "lop8-09-tu-dien-tra-gia",
+  "tiêu_đề": "Tra giá hàng hóa bằng Từ điển",
+  "khối_lớp": "Lớp 8",
+  "thứ_tự": 9,
+  "chủ_đề": "Từ điển",
+  "độ_khó": "Trung bình",
+  "mô_tả": "Cho sẵn Từ điển giá văn phòng phẩm:\n`{\"bút\": 5000, \"vở\": 12000, \"thước\": 8000, \"tẩy\": 4000}`.\nDòng 1 nhập tên món đồ, dòng 2 nhập số lượng (số nguyên). Nếu món có trong bảng giá, in ra tổng tiền; ngược lại in `Không có sản phẩm`.",
+  "mã_khởi_đầu": "bảng_giá = {\"bút\": 5000, \"vở\": 12000, \"thước\": 8000, \"tẩy\": 4000}\ntên_món = nhập().cắt_trống().chữ_thường()\nsố_lượng = số_nguyên(nhập())\n",
+  "gợi_ý": [
+    "Kiểm tra món có trong từ điển bằng `nếu tên_món trong bảng_giá:`.",
+    "Tổng tiền bằng `bảng_giá[tên_món] * số_lượng`."
+  ],
+  "lời_giải_mẫu": "bảng_giá = {\"bút\": 5000, \"vở\": 12000, \"thước\": 8000, \"tẩy\": 4000}\ntên_món = nhập().cắt_trống().chữ_thường()\nsố_lượng = số_nguyên(nhập())\nnếu tên_món trong bảng_giá:\n    hiện(bảng_giá[tên_món] * số_lượng)\nkhông_thì:\n    hiện(\"Không có sản phẩm\")\n",
+  "test_cases": [
+    {
+      "inputs": ["vở", "3"],
+      "expected_stdout": ["36000"],
+      "hidden": false
+    },
+    {
+      "inputs": ["cặp", "1"],
+      "expected_stdout": ["Không có sản phẩm"],
+      "hidden": false
+    },
+    {
+      "inputs": ["BÚT", "5"],
+      "expected_stdout": ["25000"],
+      "hidden": true
+    }
+  ]
+}

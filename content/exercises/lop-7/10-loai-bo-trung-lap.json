@@ -1,0 +1,32 @@
+{
+  "id": "lop7-10-loai-bo-trung-lap",
+  "tiêu_đề": "Loại bỏ phần tử trùng lặp",
+  "khối_lớp": "Lớp 7",
+  "thứ_tự": 10,
+  "chủ_đề": "Danh sách nâng cao",
+  "độ_khó": "Khó",
+  "mô_tả": "Nhập một dòng gồm các số nguyên cách nhau bởi dấu cách. Hãy loại bỏ các số bị trùng lặp sao cho mỗi số chỉ xuất hiện một lần theo đúng thứ tự xuất hiện đầu tiên, rồi in cách nhau bởi dấu cách.",
+  "mã_khởi_đầu": "ds = []\nmỗi x trong nhập().tách():\n    ds.thêm(số_nguyên(x))\n",
+  "gợi_ý": [
+    "Tạo danh sách rỗng `duy_nhất = []`.",
+    "Với mỗi số `v` trong `ds`, nếu `không (v trong duy_nhất):` thì `duy_nhất.thêm(v)`."
+  ],
+  "lời_giải_mẫu": "ds = []\nmỗi x trong nhập().tách():\n    ds.thêm(số_nguyên(x))\nduy_nhất = []\nmỗi v trong ds:\n    nếu không (v trong duy_nhất):\n        duy_nhất.thêm(v)\ndòng_ra = \"\"\nmỗi i trong dãy_số(0, độ_dài(duy_nhất)):\n    nếu i > 0:\n        dòng_ra += \" \"\n    dòng_ra += chuỗi(duy_nhất[i])\nhiện(dòng_ra)\n",
+  "test_cases": [
+    {
+      "inputs": ["4 2 4 5 2 1 5"],
+      "expected_stdout": ["4 2 5 1"],
+      "hidden": false
+    },
+    {
+      "inputs": ["7 7 7"],
+      "expected_stdout": ["7"],
+      "hidden": false
+    },
+    {
+      "inputs": ["1 2 3 2 1 4"],
+      "expected_stdout": ["1 2 3 4"],
+      "hidden": true
+    }
+  ]
+}

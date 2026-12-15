@@ -1,0 +1,32 @@
+{
+  "id": "lop7-03-tim-lon-nhat-nho-nhat",
+  "tiêu_đề": "Tìm giá trị lớn nhất và nhỏ nhất",
+  "khối_lớp": "Lớp 7",
+  "thứ_tự": 3,
+  "chủ_đề": "Danh sách cơ bản",
+  "độ_khó": "Dễ",
+  "mô_tả": "Nhập một dòng gồm các số nguyên cách nhau bởi dấu cách. In ra 2 dòng:\n- Dòng 1: `Lớn nhất: <giá_trị>`\n- Dòng 2: `Nhỏ nhất: <giá_trị>`",
+  "mã_khởi_đầu": "ds = []\nmỗi x trong nhập().tách():\n    ds.thêm(số_nguyên(x))\n",
+  "gợi_ý": [
+    "Khởi tạo `ln = ds[0]` và `nn = ds[0]`.",
+    "Duyệt qua từng phần tử `v` trong `ds`: nếu `v > ln` thì `ln = v`, nếu `v < nn` thì `nn = v`."
+  ],
+  "lời_giải_mẫu": "ds = []\nmỗi x trong nhập().tách():\n    ds.thêm(số_nguyên(x))\nln = ds[0]\nnn = ds[0]\nmỗi v trong ds:\n    nếu v > ln:\n        ln = v\n    nếu v < nn:\n        nn = v\nhiện(\"Lớn nhất: {ln}\")\nhiện(\"Nhỏ nhất: {nn}\")\n",
+  "test_cases": [
+    {
+      "inputs": ["5 12 3 9 7"],
+      "expected_stdout": ["Lớn nhất: 12", "Nhỏ nhất: 3"],
+      "hidden": false
+    },
+    {
+      "inputs": ["-4 -1 -9 -2"],
+      "expected_stdout": ["Lớn nhất: -1", "Nhỏ nhất: -9"],
+      "hidden": false
+    },
+    {
+      "inputs": ["100"],
+      "expected_stdout": ["Lớn nhất: 100", "Nhỏ nhất: 100"],
+      "hidden": true
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "id": "lop6-11-tong-chu-so",
+  "tiêu_đề": "Tổng các chữ số",
+  "khối_lớp": "Lớp 6",
+  "thứ_tự": 11,
+  "chủ_đề": "Vòng lặp khi",
+  "độ_khó": "Khó",
+  "mô_tả": "Nhập số nguyên dương `n`. Tính và in ra tổng các chữ số của `n` (ví dụ `1234` có tổng `1 + 2 + 3 + 4 = 10`).",
+  "mã_khởi_đầu": "n = số_nguyên(nhập())\ns = 0\n",
+  "gợi_ý": [
+    "Lấy chữ số hàng đơn vị bằng `n % 10`, cộng vào `s`.",
+    "Bỏ chữ số hàng đơn vị bằng `n = n // 10` cho đến khi `n == 0`."
+  ],
+  "lời_giải_mẫu": "n = số_nguyên(nhập())\ns = 0\nkhi n > 0:\n    s += n % 10\n    n = n // 10\nhiện(s)\n",
+  "test_cases": [
+    {
+      "inputs": ["1234"],
+      "expected_stdout": ["10"],
+      "hidden": false
+    },
+    {
+      "inputs": ["909"],
+      "expected_stdout": ["18"],
+      "hidden": false
+    },
+    {
+      "inputs": ["5"],
+      "expected_stdout": ["5"],
+      "hidden": true
+    }
+  ]
+}

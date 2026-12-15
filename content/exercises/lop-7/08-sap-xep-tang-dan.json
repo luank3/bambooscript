@@ -1,0 +1,32 @@
+{
+  "id": "lop7-08-sap-xep-tang-dan",
+  "tiêu_đề": "Sắp xếp danh sách tăng dần",
+  "khối_lớp": "Lớp 7",
+  "thứ_tự": 8,
+  "chủ_đề": "Sắp xếp",
+  "độ_khó": "Trung bình",
+  "mô_tả": "Nhập một dòng gồm các số nguyên cách nhau bởi dấu cách. Hãy sắp xếp danh sách theo thứ tự tăng dần và in trên một dòng cách nhau bởi dấu cách.",
+  "mã_khởi_đầu": "ds = []\nmỗi x trong nhập().tách():\n    ds.thêm(số_nguyên(x))\n",
+  "gợi_ý": [
+    "Có thể tự cài thuật toán sắp xếp chọn (Selection Sort) bằng 2 vòng lặp lồng nhau.",
+    "Hoặc dùng phương thức `ds.sắp_xếp()`, sau đó nối các phần tử thành chuỗi để in."
+  ],
+  "lời_giải_mẫu": "ds = []\nmỗi x trong nhập().tách():\n    ds.thêm(số_nguyên(x))\nn = độ_dài(ds)\nmỗi i trong dãy_số(0, n):\n    mỗi j trong dãy_số(i + 1, n):\n        nếu ds[j] < ds[i]:\n            tạm = ds[i]\n            ds[i] = ds[j]\n            ds[j] = tạm\ndòng_ra = \"\"\nmỗi i trong dãy_số(0, n):\n    nếu i > 0:\n        dòng_ra += \" \"\n    dòng_ra += chuỗi(ds[i])\nhiện(dòng_ra)\n",
+  "test_cases": [
+    {
+      "inputs": ["5 1 4 2 8"],
+      "expected_stdout": ["1 2 4 5 8"],
+      "hidden": false
+    },
+    {
+      "inputs": ["10 -3 0 7 -1"],
+      "expected_stdout": ["-3 -1 0 7 10"],
+      "hidden": false
+    },
+    {
+      "inputs": ["3 3 1 2"],
+      "expected_stdout": ["1 2 3 3"],
+      "hidden": true
+    }
+  ]
+}

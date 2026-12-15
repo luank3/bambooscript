@@ -1,0 +1,32 @@
+{
+  "id": "lop10-06-tim-kiem-nhi-phan",
+  "tiêu_đề": "Tìm kiếm nhị phân (Binary Search)",
+  "khối_lớp": "Lớp 10",
+  "thứ_tự": 6,
+  "chủ_đề": "Thuật toán tìm kiếm",
+  "độ_khó": "Trung bình",
+  "mô_tả": "Dòng 1 nhập danh sách số nguyên **đã sắp xếp tăng dần**, cách nhau bởi dấu cách. Dòng 2 nhập số nguyên `x` cần tìm.\nCài đặt thuật toán tìm kiếm nhị phân để tìm vị trí (chỉ số từ `0`) của `x`. Nếu không có, in `-1`.",
+  "mã_khởi_đầu": "ds = []\nmỗi s trong nhập().tách():\n    ds.thêm(số_nguyên(s))\nx = số_nguyên(nhập())\n",
+  "gợi_ý": [
+    "Đặt `trái = 0`, `phải = độ_dài(ds) - 1`.",
+    "Trong `khi trái <= phải:`: tính `giữa = (trái + phải) // 2`. Nếu `ds[giữa] == x` thì trả về `giữa`; nếu `ds[giữa] < x` thì `trái = giữa + 1`, ngược lại `phải = giữa - 1`."
+  ],
+  "lời_giải_mẫu": "hàm tìm_nhị_phân(ds, x):\n    trái = 0\n    phải = độ_dài(ds) - 1\n    khi trái <= phải:\n        giữa = (trái + phải) // 2\n        nếu ds[giữa] == x:\n            trả_về giữa\n        hoặc_nếu ds[giữa] < x:\n            trái = giữa + 1\n        không_thì:\n            phải = giữa - 1\n    trả_về -1\n\nds = []\nmỗi s trong nhập().tách():\n    ds.thêm(số_nguyên(s))\nx = số_nguyên(nhập())\nhiện(tìm_nhị_phân(ds, x))\n",
+  "test_cases": [
+    {
+      "inputs": ["2 5 8 12 16 23 38 56", "23"],
+      "expected_stdout": ["5"],
+      "hidden": false
+    },
+    {
+      "inputs": ["1 3 5 7 9", "4"],
+      "expected_stdout": ["-1"],
+      "hidden": false
+    },
+    {
+      "inputs": ["10 20 30", "10"],
+      "expected_stdout": ["0"],
+      "hidden": true
+    }
+  ]
+}

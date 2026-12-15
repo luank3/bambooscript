@@ -1,0 +1,32 @@
+{
+  "id": "lop5-05-dem-tu-1-den-n",
+  "tiêu_đề": "Đếm từ 1 đến N",
+  "khối_lớp": "Lớp 5",
+  "thứ_tự": 5,
+  "chủ_đề": "Vòng lặp cơ bản",
+  "độ_khó": "Dễ",
+  "mô_tả": "Nhập một số nguyên dương `n`. Hãy in ra các số từ `1` đến `n`, mỗi số trên một dòng.",
+  "mã_khởi_đầu": "n = số_nguyên(nhập())\n",
+  "gợi_ý": [
+    "Dùng vòng lặp `mỗi i trong dãy_số(1, n + 1):`.",
+    "Hoặc dùng biến đếm `đếm = 1` kết hợp với `lặp n lần:` và tăng `đếm += 1`."
+  ],
+  "lời_giải_mẫu": "n = số_nguyên(nhập())\nmỗi i trong dãy_số(1, n + 1):\n    hiện(i)\n",
+  "test_cases": [
+    {
+      "inputs": ["3"],
+      "expected_stdout": ["1", "2", "3"],
+      "hidden": false
+    },
+    {
+      "inputs": ["5"],
+      "expected_stdout": ["1", "2", "3", "4", "5"],
+      "hidden": false
+    },
+    {
+      "inputs": ["1"],
+      "expected_stdout": ["1"],
+      "hidden": true
+    }
+  ]
+}

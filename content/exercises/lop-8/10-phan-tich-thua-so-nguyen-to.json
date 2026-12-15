@@ -1,0 +1,32 @@
+{
+  "id": "lop8-10-phan-tich-thua-so-nguyen-to",
+  "tiêu_đề": "Phân tích thừa số nguyên tố",
+  "khối_lớp": "Lớp 8",
+  "thứ_tự": 10,
+  "chủ_đề": "Số học",
+  "độ_khó": "Khó",
+  "mô_tả": "Nhập số nguyên `n` (`n >= 2`). Hãy phân tích `n` thành tích các thừa số nguyên tố theo thứ tự không giảm và in theo định dạng `a x b x ...` (ví dụ `60` -> `2 x 2 x 3 x 5`).",
+  "mã_khởi_đầu": "n = số_nguyên(nhập())\n",
+  "gợi_ý": [
+    "Bắt đầu với `d = 2`. Trong khi `n > 1`: nếu `n % d == 0`, lưu `d` vào danh sách và chia `n = n // d`; ngược lại tăng `d += 1`.",
+    "Nối các thừa số bằng chuỗi `\" x \"`."
+  ],
+  "lời_giải_mẫu": "n = số_nguyên(nhập())\nthừa_số = []\nd = 2\nkhi n > 1:\n    khi n % d == 0:\n        thừa_số.thêm(chuỗi(d))\n        n = n // d\n    d += 1\ndòng_ra = \"\"\nmỗi i trong dãy_số(0, độ_dài(thừa_số)):\n    nếu i > 0:\n        dòng_ra += \" x \"\n    dòng_ra += thừa_số[i]\nhiện(dòng_ra)\n",
+  "test_cases": [
+    {
+      "inputs": ["60"],
+      "expected_stdout": ["2 x 2 x 3 x 5"],
+      "hidden": false
+    },
+    {
+      "inputs": ["13"],
+      "expected_stdout": ["13"],
+      "hidden": false
+    },
+    {
+      "inputs": ["360"],
+      "expected_stdout": ["2 x 2 x 2 x 3 x 3 x 5"],
+      "hidden": true
+    }
+  ]
+}

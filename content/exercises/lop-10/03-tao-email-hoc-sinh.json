@@ -1,0 +1,32 @@
+{
+  "id": "lop10-03-tao-email-hoc-sinh",
+  "tiêu_đề": "Tạo email tự động từ họ tên",
+  "khối_lớp": "Lớp 10",
+  "thứ_tự": 3,
+  "chủ_đề": "Xử lý chuỗi nâng cao",
+  "độ_khó": "Trung bình",
+  "mô_tả": "Nhập họ tên đầy đủ không dấu (có thể thừa khoảng trắng, viết hoa/thường lộn xộn). Hãy tạo địa chỉ email theo quy tắc: `<tên>.<chữ_đầu_họ_và_đệm>@truong.edu.vn` ở dạng chữ thường.\nVí dụ: `\"  Nguyen   Van An \"` -> `an.nv@truong.edu.vn`.",
+  "mã_khởi_đầu": "họ_tên = nhập()\n",
+  "gợi_ý": [
+    "Chuyển về chữ thường và tách từ: `ds = họ_tên.chữ_thường().tách()`.",
+    "Từ cuối cùng `ds[độ_dài(ds) - 1]` là tên; ghép ký tự đầu `[0]` của các từ đứng trước thành chữ viết tắt."
+  ],
+  "lời_giải_mẫu": "họ_tên = nhập()\nds = họ_tên.chữ_thường().tách()\nn = độ_dài(ds)\ntên = ds[n - 1]\nviết_tắt = \"\"\nmỗi i trong dãy_số(0, n - 1):\n    viết_tắt += ds[i][0]\nhiện(\"{tên}.{viết_tắt}@truong.edu.vn\")\n",
+  "test_cases": [
+    {
+      "inputs": ["  Nguyen   Van An "],
+      "expected_stdout": ["an.nv@truong.edu.vn"],
+      "hidden": false
+    },
+    {
+      "inputs": ["Tran Thi Binh"],
+      "expected_stdout": ["binh.tt@truong.edu.vn"],
+      "hidden": false
+    },
+    {
+      "inputs": ["Le Minh"],
+      "expected_stdout": ["minh.l@truong.edu.vn"],
+      "hidden": true
+    }
+  ]
+}

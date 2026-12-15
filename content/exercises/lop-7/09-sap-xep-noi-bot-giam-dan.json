@@ -1,0 +1,32 @@
+{
+  "id": "lop7-09-sap-xep-noi-bot-giam-dan",
+  "tiêu_đề": "Sắp xếp nổi bọt giảm dần",
+  "khối_lớp": "Lớp 7",
+  "thứ_tự": 9,
+  "chủ_đề": "Sắp xếp",
+  "độ_khó": "Trung bình",
+  "mô_tả": "Nhập một dòng gồm các số nguyên cách nhau bởi dấu cách. Cài đặt thuật toán sắp xếp nổi bọt (Bubble Sort) để sắp xếp danh sách theo thứ tự **giảm dần** và in trên một dòng cách nhau bởi dấu cách.",
+  "mã_khởi_đầu": "ds = []\nmỗi x trong nhập().tách():\n    ds.thêm(số_nguyên(x))\n",
+  "gợi_ý": [
+    "So sánh hai phần tử kề nhau `ds[j]` và `ds[j + 1]`.",
+    "Nếu `ds[j] < ds[j + 1]` thì đổi chỗ hai phần tử đó."
+  ],
+  "lời_giải_mẫu": "ds = []\nmỗi x trong nhập().tách():\n    ds.thêm(số_nguyên(x))\nn = độ_dài(ds)\nmỗi i trong dãy_số(0, n):\n    mỗi j trong dãy_số(0, n - 1 - i):\n        nếu ds[j] < ds[j + 1]:\n            tạm = ds[j]\n            ds[j] = ds[j + 1]\n            ds[j + 1] = tạm\ndòng_ra = \"\"\nmỗi i trong dãy_số(0, n):\n    nếu i > 0:\n        dòng_ra += \" \"\n    dòng_ra += chuỗi(ds[i])\nhiện(dòng_ra)\n",
+  "test_cases": [
+    {
+      "inputs": ["3 9 1 5 7"],
+      "expected_stdout": ["9 7 5 3 1"],
+      "hidden": false
+    },
+    {
+      "inputs": ["-2 4 0 4"],
+      "expected_stdout": ["4 4 0 -2"],
+      "hidden": false
+    },
+    {
+      "inputs": ["1 2 3"],
+      "expected_stdout": ["3 2 1"],
+      "hidden": true
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "id": "lop10-12-oop-hinh-hoc-ke-thua",
+  "tiêu_đề": "Kế thừa Hình học (OOP nâng cao)",
+  "khối_lớp": "Lớp 10",
+  "thứ_tự": 12,
+  "chủ_đề": "Lập trình hướng đối tượng",
+  "độ_khó": "Khó",
+  "mô_tả": "Xây dựng lớp cha `HìnhHọc(tên)` và lớp con `HìnhChữNhật(HìnhHọc)` sử dụng `kế_thừa().khởi_tạo(\"Hình chữ nhật\")` với hai thuộc tính `rộng`, `cao`.\nCài đặt phương thức `diện_tích()` và `chu_vi()` trả về giá trị làm tròn 2 chữ số.\nNhập `rộng` và `cao` (số thực trên 2 dòng), in ra `<tên>: S=<diện_tích>, P=<chu_vi>`.",
+  "mã_khởi_đầu": "sử_dụng Toán\n\nlớp HìnhHọc:\n    hàm khởi_tạo(chính_mình, tên):\n        chính_mình.tên = tên\n\nlớp HìnhChữNhật(HìnhHọc):\n    # Gọi kế_thừa().khởi_tạo(\"Hình chữ nhật\")\n",
+  "gợi_ý": [
+    "Trong `HìnhChữNhật.khởi_tạo(chính_mình, rộng, cao)`, gọi `kế_thừa().khởi_tạo(\"Hình chữ nhật\")` rồi lưu `chính_mình.rộng = rộng`, `chính_mình.cao = cao`.",
+    "Dùng `Toán.làm_tròn(..., 2)` cho cả `diện_tích()` và `chu_vi()`."
+  ],
+  "lời_giải_mẫu": "sử_dụng Toán\n\nlớp HìnhHọc:\n    hàm khởi_tạo(chính_mình, tên):\n        chính_mình.tên = tên\n\nlớp HìnhChữNhật(HìnhHọc):\n    hàm khởi_tạo(chính_mình, rộng, cao):\n        kế_thừa().khởi_tạo(\"Hình chữ nhật\")\n        chính_mình.rộng = rộng\n        chính_mình.cao = cao\n\n    hàm diện_tích(chính_mình):\n        trả_về Toán.làm_tròn(chính_mình.rộng * chính_mình.cao, 2)\n\n    hàm chu_vi(chính_mình):\n        trả_về Toán.làm_tròn((chính_mình.rộng + chính_mình.cao) * 2, 2)\n\nr = số_thực(nhập())\nc = số_thực(nhập())\nhcn = HìnhChữNhật(r, c)\ns = hcn.diện_tích()\np = hcn.chu_vi()\nhiện(\"{hcn.tên}: S={s}, P={p}\")\n",
+  "test_cases": [
+    {
+      "inputs": ["4", "5"],
+      "expected_stdout": ["Hình chữ nhật: S=20.0, P=18.0"],
+      "hidden": false
+    },
+    {
+      "inputs": ["2.5", "3.2"],
+      "expected_stdout": ["Hình chữ nhật: S=8.0, P=11.4"],
+      "hidden": false
+    },
+    {
+      "inputs": ["6", "6"],
+      "expected_stdout": ["Hình chữ nhật: S=36.0, P=24.0"],
+      "hidden": true
+    }
+  ]
+}

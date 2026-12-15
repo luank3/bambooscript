@@ -1,0 +1,32 @@
+{
+  "id": "lop8-03-uoc-chung-lon-nhat",
+  "tiêu_đề": "Ước chung lớn nhất (Euclid)",
+  "khối_lớp": "Lớp 8",
+  "thứ_tự": 3,
+  "chủ_đề": "Số học",
+  "độ_khó": "Trung bình",
+  "mô_tả": "Viết hàm `ucln(a, b)` sử dụng thuật toán Euclid để tìm ước chung lớn nhất của hai số nguyên dương `a` và `b`. Nhập `a`, `b` (mỗi số 1 dòng) và in ra kết quả.",
+  "mã_khởi_đầu": "hàm ucln(a, b):\n    # Thuật toán Euclid\n\na = số_nguyên(nhập())\nb = số_nguyên(nhập())\nhiện(ucln(a, b))\n",
+  "gợi_ý": [
+    "Lặp `khi b != 0:`: tính `r = a % b`, gán `a = b`, `b = r`.",
+    "Khi `b == 0` thì `trả_về a`."
+  ],
+  "lời_giải_mẫu": "hàm ucln(a, b):\n    khi b != 0:\n        r = a % b\n        a = b\n        b = r\n    trả_về a\n\na = số_nguyên(nhập())\nb = số_nguyên(nhập())\nhiện(ucln(a, b))\n",
+  "test_cases": [
+    {
+      "inputs": ["24", "36"],
+      "expected_stdout": ["12"],
+      "hidden": false
+    },
+    {
+      "inputs": ["17", "5"],
+      "expected_stdout": ["1"],
+      "hidden": false
+    },
+    {
+      "inputs": ["100", "25"],
+      "expected_stdout": ["25"],
+      "hidden": true
+    }
+  ]
+}

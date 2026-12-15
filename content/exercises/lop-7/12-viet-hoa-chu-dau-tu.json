@@ -1,0 +1,32 @@
+{
+  "id": "lop7-12-viet-hoa-chu-dau-tu",
+  "tiêu_đề": "Chuẩn hóa viết hoa chữ đầu mỗi từ",
+  "khối_lớp": "Lớp 7",
+  "thứ_tự": 12,
+  "chủ_đề": "Xử lý chuỗi",
+  "độ_khó": "Khó",
+  "mô_tả": "Nhập một chuỗi họ tên chưa chuẩn hóa (có thể thừa dấu cách hoặc viết hoa/thường lộn xộn). Hãy loại bỏ dấu cách thừa giữa các từ và viết hoa chữ cái đầu của mỗi từ, các chữ cái sau viết thường (ví dụ `\"  nGuyễn   văn aN \"` thành `\"Nguyễn Văn An\"`).",
+  "mã_khởi_đầu": "tên = nhập()\n",
+  "gợi_ý": [
+    "Dùng `tên.tách()` để tách ra danh sách các từ sạch.",
+    "Với mỗi từ `w`: đổi toàn bộ về chữ thường `w = w.chữ_thường()`, lấy ký tự đầu `w[0].chữ_hoa()` ghép với phần còn lại của `w`."
+  ],
+  "lời_giải_mẫu": "tên = nhập()\ncác_từ = tên.tách()\nkết_quả = []\nmỗi w trong các_từ:\n    w_thường = w.chữ_thường()\n    từ_mới = w_thường[0].chữ_hoa()\n    mỗi j trong dãy_số(1, độ_dài(w_thường)):\n        từ_mới += w_thường[j]\n    kết_quả.thêm(từ_mới)\ndòng_ra = \"\"\nmỗi i trong dãy_số(0, độ_dài(kết_quả)):\n    nếu i > 0:\n        dòng_ra += \" \"\n    dòng_ra += kết_quả[i]\nhiện(dòng_ra)\n",
+  "test_cases": [
+    {
+      "inputs": ["  nGuyễn   văn aN "],
+      "expected_stdout": ["Nguyễn Văn An"],
+      "hidden": false
+    },
+    {
+      "inputs": ["TRẦN   THỊ   bình"],
+      "expected_stdout": ["Trần Thị Bình"],
+      "hidden": false
+    },
+    {
+      "inputs": ["lê minh"],
+      "expected_stdout": ["Lê Minh"],
+      "hidden": true
+    }
+  ]
+}

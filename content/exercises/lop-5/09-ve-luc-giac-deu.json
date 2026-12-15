@@ -1,0 +1,26 @@
+{
+  "id": "lop5-09-ve-luc-giac-deu",
+  "tiêu_đề": "Vẽ lục giác đều",
+  "khối_lớp": "Lớp 5",
+  "thứ_tự": 9,
+  "chủ_đề": "BútVẽ & Vòng lặp",
+  "độ_khó": "Trung bình",
+  "mô_tả": "Sử dụng thư viện `BútVẽ` để vẽ một hình lục giác đều (6 cạnh) có màu `\"tím\"` và độ dài mỗi cạnh là `80`.",
+  "mã_khởi_đầu": "sử_dụng BútVẽ\nBútVẽ.màu(\"tím\")\n",
+  "gợi_ý": [
+    "Lục giác đều có 6 cạnh, mỗi góc quay ngoài bằng `360 / 6 = 60` độ.",
+    "Dùng `lặp 6 lần:` với `BútVẽ.đi(80)` và `BútVẽ.phải(60)`."
+  ],
+  "lời_giải_mẫu": "sử_dụng BútVẽ\nBútVẽ.màu(\"tím\")\nlặp 6 lần:\n    BútVẽ.đi(80)\n    BútVẽ.phải(60)\n",
+  "test_cases": [
+    {
+      "inputs": [],
+      "expected_stdout": [],
+      "expected_draw": {
+        "exact_lines": 6,
+        "color": "#9333ea"
+      },
+      "hidden": false
+    }
+  ]
+}

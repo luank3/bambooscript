@@ -1,0 +1,32 @@
+{
+  "id": "lop10-04-tan-suat-tu",
+  "tiêu_đề": "Thống kê tần suất từ bằng Từ điển",
+  "khối_lớp": "Lớp 10",
+  "thứ_tự": 4,
+  "chủ_đề": "Cấu trúc dữ liệu",
+  "độ_khó": "Trung bình",
+  "mô_tả": "Nhập một câu văn bản (các từ cách nhau bởi dấu cách, không có dấu câu). Hãy đếm số lần xuất hiện của mỗi từ (không phân biệt hoa thường), sau đó in ra từng cặp `<từ>: <số_lần>` theo thứ tự bảng chữ cái của từ.",
+  "mã_khởi_đầu": "câu = nhập().chữ_thường()\nđếm = {}\n",
+  "gợi_ý": [
+    "Với mỗi `mục` trong `câu.tách()`: nếu `mục trong đếm` thì `đếm[mục] += 1`, ngược lại `đếm[mục] = 1`.",
+    "Lấy danh sách các khóa `khóa_ds = đếm.khóa()`, gọi `khóa_ds.sắp_xếp()` rồi duyệt in ra."
+  ],
+  "lời_giải_mẫu": "câu = nhập().chữ_thường()\nđếm = {}\nmỗi mục trong câu.tách():\n    nếu mục trong đếm:\n        đếm[mục] += 1\n    không_thì:\n        đếm[mục] = 1\nkhóa_ds = đếm.khóa()\nkhóa_ds.sắp_xếp()\nmỗi k trong khóa_ds:\n    sl = đếm[k]\n    hiện(\"{k}: {sl}\")\n",
+  "test_cases": [
+    {
+      "inputs": ["tao cam tao chuoi cam tao"],
+      "expected_stdout": ["cam: 2", "chuoi: 1", "tao: 3"],
+      "hidden": false
+    },
+    {
+      "inputs": ["Code code python Code"],
+      "expected_stdout": ["code: 3", "python: 1"],
+      "hidden": false
+    },
+    {
+      "inputs": ["mot hai ba"],
+      "expected_stdout": ["ba: 1", "hai: 1", "mot: 1"],
+      "hidden": true
+    }
+  ]
+}

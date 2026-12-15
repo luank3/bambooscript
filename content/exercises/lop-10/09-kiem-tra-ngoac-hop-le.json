@@ -1,0 +1,32 @@
+{
+  "id": "lop10-09-kiem-tra-ngoac-hop-le",
+  "tiêu_đề": "Kiểm tra dấu ngoặc hợp lệ (Ngăn xếp)",
+  "khối_lớp": "Lớp 10",
+  "thứ_tự": 9,
+  "chủ_đề": "Cấu trúc dữ liệu",
+  "độ_khó": "Khó",
+  "mô_tả": "Nhập một chuỗi chỉ gồm các dấu ngoặc `(`, `)`, `[`, `]`, `{`, `}`. Sử dụng danh sách như một Ngăn xếp (Stack) để kiểm tra chuỗi ngoặc có đóng mở đúng cặp và đúng thứ tự không. In ra `Hợp lệ` hoặc `Không hợp lệ`.",
+  "mã_khởi_đầu": "s = nhập().cắt_trống()\nngăn_xếp = []\n",
+  "gợi_ý": [
+    "Khi gặp ngoặc mở `(`, `[`, `{`: thêm vào `ngăn_xếp` bằng `ngăn_xếp.thêm(ch)`.",
+    "Khi gặp ngoặc đóng: nếu `ngăn_xếp` rỗng thì sai; ngược lại lấy phần tử đỉnh `ngăn_xếp.lấy_cuối()` và kiểm tra có khớp cặp không."
+  ],
+  "lời_giải_mẫu": "s = nhập().cắt_trống()\nngăn_xếp = []\nkhớp = {\")\": \"(\", \"]\": \"[\", \"}}\": \"{{\"}\nhợp_lệ = đúng\nmỗi ch trong s:\n    nếu ch trong \"([{{\":\n        ngăn_xếp.thêm(ch)\n    hoặc_nếu ch trong khớp:\n        nếu độ_dài(ngăn_xếp) == 0:\n            hợp_lệ = sai\n            dừng\n        đỉnh = ngăn_xếp.lấy_cuối()\n        nếu đỉnh != khớp[ch]:\n            hợp_lệ = sai\n            dừng\nnếu hợp_lệ và độ_dài(ngăn_xếp) == 0:\n    hiện(\"Hợp lệ\")\nkhông_thì:\n    hiện(\"Không hợp lệ\")\n",
+  "test_cases": [
+    {
+      "inputs": ["({[]})"],
+      "expected_stdout": ["Hợp lệ"],
+      "hidden": false
+    },
+    {
+      "inputs": ["([)]"],
+      "expected_stdout": ["Không hợp lệ"],
+      "hidden": false
+    },
+    {
+      "inputs": ["((("],
+      "expected_stdout": ["Không hợp lệ"],
+      "hidden": true
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "id": "lop7-11-dem-tu-trong-cau",
+  "tiêu_đề": "Đếm số từ trong câu",
+  "khối_lớp": "Lớp 7",
+  "thứ_tự": 11,
+  "chủ_đề": "Xử lý chuỗi",
+  "độ_khó": "Dễ",
+  "mô_tả": "Nhập một câu văn bản. Hãy đếm xem trong câu có bao nhiêu từ (các từ ngăn cách nhau bởi khoảng trắng) và in ra số lượng từ.",
+  "mã_khởi_đầu": "câu = nhập()\n",
+  "gợi_ý": [
+    "Dùng phương thức `câu.tách()` để tách câu thành danh sách các từ.",
+    "Dùng `độ_dài(...)` để lấy số lượng từ."
+  ],
+  "lời_giải_mẫu": "câu = nhập()\ncác_từ = câu.tách()\nhiện(độ_dài(các_từ))\n",
+  "test_cases": [
+    {
+      "inputs": ["Học lập trình cùng Bamboo Script"],
+      "expected_stdout": ["6"],
+      "hidden": false
+    },
+    {
+      "inputs": ["  Xin   chào  "],
+      "expected_stdout": ["2"],
+      "hidden": false
+    },
+    {
+      "inputs": ["TinHoc"],
+      "expected_stdout": ["1"],
+      "hidden": true
+    }
+  ]
+}

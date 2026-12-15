@@ -1,0 +1,32 @@
+{
+  "id": "lop5-01-loi-chao-than-thien",
+  "tiêu_đề": "Lời chào thân thiện",
+  "khối_lớp": "Lớp 5",
+  "thứ_tự": 1,
+  "chủ_đề": "Khởi đầu",
+  "độ_khó": "Dễ",
+  "mô_tả": "Viết chương trình đọc tên của một bạn nhỏ bằng lệnh `nhập()`, sau đó in ra lời chào theo đúng mẫu: `Xin chào <tên>, chào mừng đến với Bamboo Script!`",
+  "mã_khởi_đầu": "tên = nhập()\n# Viết lệnh hiện lời chào bên dưới\n",
+  "gợi_ý": [
+    "Dùng chuỗi nội suy: `hiện(\"Xin chào {tên}, chào mừng đến với Bamboo Script!\")`.",
+    "Chú ý dấu phẩy, khoảng trắng và dấu chấm than ở cuối câu."
+  ],
+  "lời_giải_mẫu": "tên = nhập()\nhiện(\"Xin chào {tên}, chào mừng đến với Bamboo Script!\")\n",
+  "test_cases": [
+    {
+      "inputs": ["Minh"],
+      "expected_stdout": ["Xin chào Minh, chào mừng đến với Bamboo Script!"],
+      "hidden": false
+    },
+    {
+      "inputs": ["Lan Anh"],
+      "expected_stdout": ["Xin chào Lan Anh, chào mừng đến với Bamboo Script!"],
+      "hidden": false
+    },
+    {
+      "inputs": ["Hùng"],
+      "expected_stdout": ["Xin chào Hùng, chào mừng đến với Bamboo Script!"],
+      "hidden": true
+    }
+  ]
+}

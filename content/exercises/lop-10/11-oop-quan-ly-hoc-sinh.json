@@ -1,0 +1,32 @@
+{
+  "id": "lop10-11-oop-quan-ly-hoc-sinh",
+  "tiêu_đề": "Lớp Học sinh & Tính điểm trung bình (OOP)",
+  "khối_lớp": "Lớp 10",
+  "thứ_tự": 11,
+  "chủ_đề": "Lập trình hướng đối tượng",
+  "độ_khó": "Trung bình",
+  "mô_tả": "Xây dựng `lớp HọcSinh` có thuộc tính `tên` và danh sách `điểm`. Cài đặt phương thức `tính_tb(chính_mình)` trả về điểm trung bình làm tròn 2 chữ số (`Toán.làm_tròn(..., 2)`) và phương thức `xếp_loại(chính_mình)` (`>= 8.0`: `Giỏi`, `>= 6.5`: `Khá`, còn lại: `Đạt`).\nDòng 1 nhập tên học sinh, dòng 2 nhập các điểm cách nhau bởi dấu cách. In ra `<tên> - TB: <tb> - <xếp_loại>`.",
+  "mã_khởi_đầu": "sử_dụng Toán\n\nlớp HọcSinh:\n    hàm khởi_tạo(chính_mình, tên, ds_điểm):\n        chính_mình.tên = tên\n        chính_mình.điểm = ds_điểm\n",
+  "gợi_ý": [
+    "Trong `tính_tb`, dùng `Toán.làm_tròn(tổng(chính_mình.điểm) / độ_dài(chính_mình.điểm), 2)`.",
+    "Trong `xếp_loại`, gọi `tb = chính_mình.tính_tb()` để so sánh với 8.0 và 6.5."
+  ],
+  "lời_giải_mẫu": "sử_dụng Toán\n\nlớp HọcSinh:\n    hàm khởi_tạo(chính_mình, tên, ds_điểm):\n        chính_mình.tên = tên\n        chính_mình.điểm = ds_điểm\n\n    hàm tính_tb(chính_mình):\n        trả_về Toán.làm_tròn(tổng(chính_mình.điểm) / độ_dài(chính_mình.điểm), 2)\n\n    hàm xếp_loại(chính_mình):\n        tb = chính_mình.tính_tb()\n        nếu tb >= 8.0:\n            trả_về \"Giỏi\"\n        hoặc_nếu tb >= 6.5:\n            trả_về \"Khá\"\n        trả_về \"Đạt\"\n\ntên = nhập()\nds = []\nmỗi x trong nhập().tách():\n    ds.thêm(số_thực(x))\nhs = HọcSinh(tên, ds)\ntb = hs.tính_tb()\nxl = hs.xếp_loại()\nhiện(\"{hs.tên} - TB: {tb} - {xl}\")\n",
+  "test_cases": [
+    {
+      "inputs": ["Ngọc Anh", "9 8.5 8"],
+      "expected_stdout": ["Ngọc Anh - TB: 8.5 - Giỏi"],
+      "hidden": false
+    },
+    {
+      "inputs": ["Hải Đăng", "7 6.5 7.5"],
+      "expected_stdout": ["Hải Đăng - TB: 7.0 - Khá"],
+      "hidden": false
+    },
+    {
+      "inputs": ["Tuấn", "5 6 5.5"],
+      "expected_stdout": ["Tuấn - TB: 5.5 - Đạt"],
+      "hidden": true
+    }
+  ]
+}

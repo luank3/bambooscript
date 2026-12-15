@@ -1,0 +1,32 @@
+{
+  "id": "lop10-05-ma-tran-duong-cheo-chinh",
+  "tiêu_đề": "Tổng ma trận và đường chéo chính",
+  "khối_lớp": "Lớp 10",
+  "thứ_tự": 5,
+  "chủ_đề": "Danh sách 2 chiều",
+  "độ_khó": "Trung bình",
+  "mô_tả": "Dòng 1 nhập kích thước `n` của ma trận vuông `n x n`. `n` dòng tiếp theo, mỗi dòng chứa `n` số nguyên cách nhau bởi dấu cách.\nIn ra 2 dòng:\n- `Tổng ma trận: <tổng>`\n- `Tổng đường chéo chính: <tổng_chéo>`",
+  "mã_khởi_đầu": "n = số_nguyên(nhập())\nma_trận = []\n",
+  "gợi_ý": [
+    "Đọc `n` dòng, mỗi dòng tách các số thành một danh sách `hàng` và thêm vào `ma_trận`.",
+    "Phần tử nằm trên đường chéo chính khi chỉ số hàng `i` bằng chỉ số cột `j` (`ma_trận[i][i]`)."
+  ],
+  "lời_giải_mẫu": "n = số_nguyên(nhập())\nma_trận = []\nmỗi i trong dãy_số(0, n):\n    hàng = []\n    mỗi x trong nhập().tách():\n        hàng.thêm(số_nguyên(x))\n    ma_trận.thêm(hàng)\n\ntổng_toàn = 0\ntổng_chéo = 0\nmỗi i trong dãy_số(0, n):\n    tổng_chéo += ma_trận[i][i]\n    mỗi j trong dãy_số(0, n):\n        tổng_toàn += ma_trận[i][j]\n\nhiện(\"Tổng ma trận: {tổng_toàn}\")\nhiện(\"Tổng đường chéo chính: {tổng_chéo}\")\n",
+  "test_cases": [
+    {
+      "inputs": ["3", "1 2 3", "4 5 6", "7 8 9"],
+      "expected_stdout": ["Tổng ma trận: 45", "Tổng đường chéo chính: 15"],
+      "hidden": false
+    },
+    {
+      "inputs": ["2", "10 20", "30 40"],
+      "expected_stdout": ["Tổng ma trận: 100", "Tổng đường chéo chính: 50"],
+      "hidden": false
+    },
+    {
+      "inputs": ["1", "7"],
+      "expected_stdout": ["Tổng ma trận: 7", "Tổng đường chéo chính: 7"],
+      "hidden": true
+    }
+  ]
+}

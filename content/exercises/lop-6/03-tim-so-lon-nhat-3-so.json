@@ -1,0 +1,32 @@
+{
+  "id": "lop6-03-tim-so-lon-nhat-3-so",
+  "tiêu_đề": "Tìm số lớn nhất trong 3 số",
+  "khối_lớp": "Lớp 6",
+  "thứ_tự": 3,
+  "chủ_đề": "Cấu trúc rẽ nhánh",
+  "độ_khó": "Dễ",
+  "mô_tả": "Nhập 3 số nguyên `a`, `b`, `c` trên 3 dòng. Tìm và in ra số lớn nhất trong 3 số đó.",
+  "mã_khởi_đầu": "a = số_nguyên(nhập())\nb = số_nguyên(nhập())\nc = số_nguyên(nhập())\n",
+  "gợi_ý": [
+    "Giả sử `ln = a`. Nếu `b > ln` thì gán `ln = b`. Nếu `c > ln` thì gán `ln = c`.",
+    "Hoặc dùng `lớn_nhất([a, b, c])` để kiểm tra lại kết quả."
+  ],
+  "lời_giải_mẫu": "a = số_nguyên(nhập())\nb = số_nguyên(nhập())\nc = số_nguyên(nhập())\nln = a\nnếu b > ln:\n    ln = b\nnếu c > ln:\n    ln = c\nhiện(ln)\n",
+  "test_cases": [
+    {
+      "inputs": ["4", "9", "2"],
+      "expected_stdout": ["9"],
+      "hidden": false
+    },
+    {
+      "inputs": ["-5", "-1", "-10"],
+      "expected_stdout": ["-1"],
+      "hidden": false
+    },
+    {
+      "inputs": ["7", "7", "3"],
+      "expected_stdout": ["7"],
+      "hidden": true
+    }
+  ]
+}

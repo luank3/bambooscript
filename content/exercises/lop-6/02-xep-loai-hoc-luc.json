@@ -1,0 +1,37 @@
+{
+  "id": "lop6-02-xep-loai-hoc-luc",
+  "tiêu_đề": "Xếp loại học lực",
+  "khối_lớp": "Lớp 6",
+  "thứ_tự": 2,
+  "chủ_đề": "Cấu trúc rẽ nhánh",
+  "độ_khó": "Dễ",
+  "mô_tả": "Nhập điểm trung bình `d` (số thực từ 0 đến 10). In ra xếp loại:\n- `d >= 8.0`: `Giỏi`\n- `d >= 6.5`: `Khá`\n- `d >= 5.0`: `Trung bình`\n- Còn lại: `Yếu`",
+  "mã_khởi_đầu": "d = số_thực(nhập())\n",
+  "gợi_ý": [
+    "Dùng chuỗi `nếu ...:`, `hoặc_nếu ...:`, `không_thì:`.",
+    "Kiểm tra từ mức điểm cao xuống thấp để tránh bị lọt nhầm nhánh."
+  ],
+  "lời_giải_mẫu": "d = số_thực(nhập())\nnếu d >= 8.0:\n    hiện(\"Giỏi\")\nhoặc_nếu d >= 6.5:\n    hiện(\"Khá\")\nhoặc_nếu d >= 5.0:\n    hiện(\"Trung bình\")\nkhông_thì:\n    hiện(\"Yếu\")\n",
+  "test_cases": [
+    {
+      "inputs": ["8.5"],
+      "expected_stdout": ["Giỏi"],
+      "hidden": false
+    },
+    {
+      "inputs": ["6.5"],
+      "expected_stdout": ["Khá"],
+      "hidden": false
+    },
+    {
+      "inputs": ["5.4"],
+      "expected_stdout": ["Trung bình"],
+      "hidden": true
+    },
+    {
+      "inputs": ["4.2"],
+      "expected_stdout": ["Yếu"],
+      "hidden": true
+    }
+  ]
+}

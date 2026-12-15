@@ -1,0 +1,32 @@
+{
+  "id": "lop7-06-tim-kiem-tuan-tu",
+  "tiêu_đề": "Tìm kiếm tuần tự",
+  "khối_lớp": "Lớp 7",
+  "thứ_tự": 6,
+  "chủ_đề": "Tìm kiếm",
+  "độ_khó": "Trung bình",
+  "mô_tả": "Dòng 1 nhập danh sách số nguyên cách nhau bởi dấu cách. Dòng 2 nhập số nguyên `x` cần tìm.\nIn ra vị trí (chỉ số tính từ `0`) đầu tiên của `x` trong danh sách. Nếu không tìm thấy, in `-1`.",
+  "mã_khởi_đầu": "ds = []\nmỗi s trong nhập().tách():\n    ds.thêm(số_nguyên(s))\nx = số_nguyên(nhập())\n",
+  "gợi_ý": [
+    "Dùng biến `vị_trí = -1`.",
+    "Duyệt `i` từ `0` đến `độ_dài(ds) - 1`: nếu `ds[i] == x` thì gán `vị_trí = i` và `dừng`."
+  ],
+  "lời_giải_mẫu": "ds = []\nmỗi s trong nhập().tách():\n    ds.thêm(số_nguyên(s))\nx = số_nguyên(nhập())\nvị_trí = -1\nmỗi i trong dãy_số(0, độ_dài(ds)):\n    nếu ds[i] == x:\n        vị_trí = i\n        dừng\nhiện(vị_trí)\n",
+  "test_cases": [
+    {
+      "inputs": ["10 25 30 25 40", "25"],
+      "expected_stdout": ["1"],
+      "hidden": false
+    },
+    {
+      "inputs": ["1 2 3 4", "9"],
+      "expected_stdout": ["-1"],
+      "hidden": false
+    },
+    {
+      "inputs": ["7 8 9", "7"],
+      "expected_stdout": ["0"],
+      "hidden": true
+    }
+  ]
+}

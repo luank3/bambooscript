@@ -1,0 +1,26 @@
+{
+  "id": "lop5-12-ve-bong-hoa",
+  "tiêu_đề": "Vẽ bông hoa 6 cánh tròn",
+  "khối_lớp": "Lớp 5",
+  "thứ_tự": 12,
+  "chủ_đề": "BútVẽ nghệ thuật",
+  "độ_khó": "Khó",
+  "mô_tả": "Sử dụng `BútVẽ` để vẽ một bông hoa 6 cánh màu `\"hồng\"` bằng cách lặp 6 lần: mỗi lần vẽ một hình tròn bán kính `50` rồi xoay góc `60` độ.",
+  "mã_khởi_đầu": "sử_dụng BútVẽ\nBútVẽ.màu(\"hồng\")\n",
+  "gợi_ý": [
+    "Dùng lệnh `BútVẽ.tròn(50)` để vẽ một cánh hoa hình tròn.",
+    "Sau mỗi lần vẽ hình tròn, dùng `BútVẽ.phải(60)` rồi lặp lại 6 lần."
+  ],
+  "lời_giải_mẫu": "sử_dụng BútVẽ\nBútVẽ.màu(\"hồng\")\nlặp 6 lần:\n    BútVẽ.tròn(50)\n    BútVẽ.phải(60)\n",
+  "test_cases": [
+    {
+      "inputs": [],
+      "expected_stdout": [],
+      "expected_draw": {
+        "min_circles": 6,
+        "color": "#ec4899"
+      },
+      "hidden": false
+    }
+  ]
+}

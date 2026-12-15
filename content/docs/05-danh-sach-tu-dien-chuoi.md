@@ -1,44 +1,66 @@
 # Chương 5: Danh sách, Từ điển và Thao tác chuỗi
 
-## 1. Danh sách (`DanhSách`) & Cắt đoạn `ds[a:b]`
+## 1. Mục tiêu bài học
+- Biết lưu nhiều phần tử vào `DanhSách`, truy cập theo chỉ số từ `0` và cắt đoạn `ds[a:b]`.
+- Biết dùng `TừĐiển` để lưu thông tin theo cặp `khóa: giá_trị`.
+- Thành thạo các phương thức xử lý `Chuỗi` tiếng Việt (`cắt_trống`, `tách`, `chữ_hoa`, `thay`) và kiểm tra `trong`.
 
-Danh sách lưu một dãy nhiều giá trị theo thứ tự, **chỉ số bắt đầu từ `0`** (hỗ trợ chỉ số âm như `-1` cho phần tử cuối cùng).
+## 2. Giải thích trực quan bằng ví dụ đời thường
 
+- **`DanhSách`** giống như **ngăn kéo đánh số từ 0**: ngăn `0` đựng món đầu tiên, ngăn `1` đựng món thứ hai, ngăn `-1` là món cuối cùng!
+- **`TừĐiển`** giống như **danh bạ điện thoại**: tra theo tên (`"An"`) để lấy số điện thoại hoặc điểm số tương ứng.
+
+| Kiểu dữ liệu | Cách tạo | Truy cập phần tử | Đo độ dài |
+| :--- | :--- | :--- | :--- |
+| `DanhSách` | `ds = [10, 20, 30]` | `ds[0]` → `10`, `ds[-1]` → `30` | `độ_dài(ds)` → `3` |
+| `TừĐiển` | `tđ = {"tên": "An", "tuổi": 11}` | `tđ["tên"]` → `"An"` | `độ_dài(tđ)` → `2` |
+| `Chuỗi` | `s = "Bamboo"` | `s[0]` → `"B"`, `s[0:3]` → `"Bam"` | `độ_dài(s)` → `6` |
+
+## 3. Ví dụ minh họa tăng dần
+
+### Ví dụ 1: Thao tác với `DanhSách`
 ```bamboo
-môn_học = ["Toán", "Văn", "Anh"]
-môn_học.thêm("Tin học")         # Thêm vào cuối danh sách
+môn = ["Toán", "Văn", "Anh"]
+môn.thêm("Tin học")             # Thêm vào cuối
+môn.sắp_xếp()                   # Sắp xếp theo thứ tự ABC
 
-hiện("Môn đầu tiên:", môn_học[0])
-hiện("Môn cuối cùng:", môn_học[-1])
-hiện("Hai môn đầu:", môn_học[0:2])
-hiện("Tổng số môn:", độ_dài(môn_học))
+hiện("Tất cả môn:", môn)
+hiện("Môn đầu tiên:", môn[0])
+hiện("Hai môn đầu:", môn[0:2])
 ```
 
-## 2. Từ điển (`TừĐiển`)
-
-Từ điển lưu dữ liệu theo từng cặp `khóa: giá_trị`, giữ đúng thứ tự thêm vào.
-
+### Ví dụ 2: Lưu hồ sơ bằng `TừĐiển`
 ```bamboo
-học_sinh = {"tên": "Lan", "tuổi": 13, "lớp": "7A"}
-học_sinh["điểm"] = 9.5          # Thêm hoặc cập nhật khóa
+học_sinh = {"tên": "Lan", "lớp": "7A", "điểm": 9.0}
+học_sinh["điểm"] = 9.5          # Cập nhật điểm mới
 
-hiện("Bạn {học_sinh['tên']} học lớp {học_sinh['lớp']}")
-hiện("Điểm Tin (mặc định 0):", học_sinh.lấy("tin", 0))
+hiện("Bạn {học_sinh['tên']} lớp {học_sinh['lớp']}")
+hiện("Điểm Tin:", học_sinh.lấy("tin", "Chưa có"))
 hiện("Danh sách khóa:", học_sinh.khóa())
 ```
 
-## 3. Thao tác Chuỗi (`Chuỗi`) & Kiểm tra `trong`
-
-Chuỗi hỗ trợ đầy đủ Unicode tiếng Việt (đo độ dài theo số ký tự, cắt đoạn theo ký tự) và từ khóa `trong` / `không trong`.
-
+### Ví dụ 3: Làm sạch và tách từ trong `Chuỗi`
 ```bamboo
-câu = "  Xin chào Việt Nam  "
-sạch = câu.cắt_trống()          # Xóa khoảng trắng hai đầu
+câu = "   Xin chào   Việt Nam   "
+sạch = câu.cắt_trống()          # Bỏ khoảng trắng đầu & cuối
+từ_list = sạch.tách()           # Tách thành danh sách các từ
 
 hiện("Chữ hoa:", sạch.chữ_hoa())
-hiện("Tách từ:", sạch.tách(" "))
-hiện("Thay thế:", sạch.thay("Việt Nam", "Bamboo"))
-hiện("Có từ 'Việt' không?", "Việt" trong sạch)
+hiện("Số từ:", độ_dài(từ_list), "->", từ_list)
+hiện("Có từ 'Việt'?", "Việt" trong sạch)
 ```
 
-> **Lưu ý hay gặp lỗi:** Truy cập `ds[i]` với `i >= độ_dài(ds)` sẽ báo `LỗiChỉSố`. Với từ điển, dùng `từ_điển.lấy(khóa, mặc_định)` thay cho `từ_điển[khóa]` khi chưa chắc khóa đã tồn tại.
+## 4. So sánh nhanh Bamboo Script ↔ Python 3
+
+| Bamboo Script | Python 3 tương ứng |
+| :--- | :--- |
+| `ds.thêm(x)`, `ds.sắp_xếp()` | `ds.append(x)`, `ds.sort()` |
+| `s.cắt_trống()`, `s.tách()` | `s.strip()`, `s.split()` |
+| `tđ.khóa()`, `tđ.lấy(k, 0)` | `tđ.keys()`, `tđ.get(k, 0)` |
+| `"a" trong ds`, `"a" không trong ds` | `"a" in ds`, `"a" not in ds` |
+
+## 5. Lỗi hay gặp & Thử thách nhanh 1 phút
+
+- **Truy cập chỉ số vượt quá `độ_dài(ds) - 1`:** Với danh sách 3 phần tử, chỉ số hợp lệ là `0, 1, 2`. Gọi `ds[3]` sẽ báo `LỗiChỉSố`.
+- **Tra khóa chưa có trong Từ điển bằng `tđ["abc"]`:** Sẽ báo `LỗiChỉSố`. *Cách sửa:* Dùng `tđ.lấy("abc", mặc_định)` để an toàn.
+- **Thử thách 1 phút:** Cho `ds = [4, 8, 2, 10]`, hãy thêm số `6` vào `ds`, sắp xếp tăng dần rồi in ra phần tử lớn nhất và nhỏ nhất.

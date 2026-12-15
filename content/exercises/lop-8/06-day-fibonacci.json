@@ -1,0 +1,32 @@
+{
+  "id": "lop8-06-day-fibonacci",
+  "tiêu_đề": "Số Fibonacci thứ N",
+  "khối_lớp": "Lớp 8",
+  "thứ_tự": 6,
+  "chủ_đề": "Hàm & Đệ quy",
+  "độ_khó": "Trung bình",
+  "mô_tả": "Dãy Fibonacci được định nghĩa: `F(0) = 0`, `F(1) = 1`, `F(n) = F(n - 1) + F(n - 2)` với `n >= 2`. Nhập số nguyên không âm `n` (`n <= 25`), viết hàm `fib(n)` và in ra `F(n)`.",
+  "mã_khởi_đầu": "hàm fib(n):\n    # Tính số Fibonacci thứ n\n\nn = số_nguyên(nhập())\nhiện(fib(n))\n",
+  "gợi_ý": [
+    "Điều kiện dừng: nếu `n <= 1` thì `trả_về n`.",
+    "Với `n >= 2`, dùng `trả_về fib(n - 1) + fib(n - 2)` hoặc tính lặp với 2 biến `a, b`."
+  ],
+  "lời_giải_mẫu": "hàm fib(n):\n    nếu n <= 1:\n        trả_về n\n    a = 0\n    b = 1\n    mỗi i trong dãy_số(2, n + 1):\n        c = a + b\n        a = b\n        b = c\n    trả_về b\n\nn = số_nguyên(nhập())\nhiện(fib(n))\n",
+  "test_cases": [
+    {
+      "inputs": ["6"],
+      "expected_stdout": ["8"],
+      "hidden": false
+    },
+    {
+      "inputs": ["0"],
+      "expected_stdout": ["0"],
+      "hidden": false
+    },
+    {
+      "inputs": ["10"],
+      "expected_stdout": ["55"],
+      "hidden": true
+    }
+  ]
+}

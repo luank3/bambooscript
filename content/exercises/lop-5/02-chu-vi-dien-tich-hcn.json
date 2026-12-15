@@ -1,0 +1,32 @@
+{
+  "id": "lop5-02-chu-vi-dien-tich-hcn",
+  "tiêu_đề": "Chu vi và diện tích hình chữ nhật",
+  "khối_lớp": "Lớp 5",
+  "thứ_tự": 2,
+  "chủ_đề": "Khởi đầu",
+  "độ_khó": "Dễ",
+  "mô_tả": "Nhập vào hai số nguyên là chiều dài `a` và chiều rộng `b` của hình chữ nhật (mỗi số trên 1 dòng). In ra 2 dòng:\n- Dòng 1: `Chu vi: <chu_vi>`\n- Dòng 2: `Diện tích: <dien_tich>`",
+  "mã_khởi_đầu": "a = số_nguyên(nhập())\nb = số_nguyên(nhập())\n",
+  "gợi_ý": [
+    "Chu vi hình chữ nhật bằng `(a + b) * 2`.",
+    "Diện tích hình chữ nhật bằng `a * b`."
+  ],
+  "lời_giải_mẫu": "a = số_nguyên(nhập())\nb = số_nguyên(nhập())\nchu_vi = (a + b) * 2\ndiện_tích = a * b\nhiện(\"Chu vi: {chu_vi}\")\nhiện(\"Diện tích: {diện_tích}\")\n",
+  "test_cases": [
+    {
+      "inputs": ["5", "3"],
+      "expected_stdout": ["Chu vi: 16", "Diện tích: 15"],
+      "hidden": false
+    },
+    {
+      "inputs": ["10", "4"],
+      "expected_stdout": ["Chu vi: 28", "Diện tích: 40"],
+      "hidden": false
+    },
+    {
+      "inputs": ["12", "12"],
+      "expected_stdout": ["Chu vi: 48", "Diện tích: 144"],
+      "hidden": true
+    }
+  ]
+}

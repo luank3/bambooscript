@@ -1,0 +1,32 @@
+{
+  "id": "lop8-05-so-hoan-hao",
+  "tiêu_đề": "Kiểm tra số hoàn hảo",
+  "khối_lớp": "Lớp 8",
+  "thứ_tự": 5,
+  "chủ_đề": "Số học",
+  "độ_khó": "Trung bình",
+  "mô_tả": "Số hoàn hảo là số nguyên dương bằng tổng các ước nguyên dương nhỏ hơn chính nó (ví dụ `6 = 1 + 2 + 3`). Nhập số nguyên dương `n`, in ra `Hoàn hảo` hoặc `Không hoàn hảo`.",
+  "mã_khởi_đầu": "n = số_nguyên(nhập())\n",
+  "gợi_ý": [
+    "Duyệt `i` từ `1` đến `n // 2`.",
+    "Nếu `n % i == 0` thì cộng `i` vào biến `tổng_ước`. Cuối cùng so sánh `tổng_ước == n`."
+  ],
+  "lời_giải_mẫu": "hàm là_hoàn_hảo(n):\n    nếu n <= 1:\n        trả_về sai\n    tổng_ước = 0\n    mỗi i trong dãy_số(1, n // 2 + 1):\n        nếu n % i == 0:\n            tổng_ước += i\n    trả_về tổng_ước == n\n\nn = số_nguyên(nhập())\nnếu là_hoàn_hảo(n):\n    hiện(\"Hoàn hảo\")\nkhông_thì:\n    hiện(\"Không hoàn hảo\")\n",
+  "test_cases": [
+    {
+      "inputs": ["6"],
+      "expected_stdout": ["Hoàn hảo"],
+      "hidden": false
+    },
+    {
+      "inputs": ["28"],
+      "expected_stdout": ["Hoàn hảo"],
+      "hidden": false
+    },
+    {
+      "inputs": ["12"],
+      "expected_stdout": ["Không hoàn hảo"],
+      "hidden": true
+    }
+  ]
+}

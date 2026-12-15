@@ -1,0 +1,32 @@
+{
+  "id": "lop6-08-dem-so-chia-het-3-va-5",
+  "tiêu_đề": "Đếm số chia hết cho 3 và 5",
+  "khối_lớp": "Lớp 6",
+  "thứ_tự": 8,
+  "chủ_đề": "Vòng lặp & Điều kiện",
+  "độ_khó": "Trung bình",
+  "mô_tả": "Nhập số nguyên dương `n`. Đếm xem trong đoạn từ `1` đến `n` có bao nhiêu số chia hết cho cả `3` và `5`, rồi in ra số lượng đó.",
+  "mã_khởi_đầu": "n = số_nguyên(nhập())\nđếm = 0\n",
+  "gợi_ý": [
+    "Duyệt `i` từ `1` đến `n` bằng `dãy_số(1, n + 1)`.",
+    "Nếu `i % 3 == 0 và i % 5 == 0:` thì tăng `đếm += 1`."
+  ],
+  "lời_giải_mẫu": "n = số_nguyên(nhập())\nđếm = 0\nmỗi i trong dãy_số(1, n + 1):\n    nếu i % 3 == 0 và i % 5 == 0:\n        đếm += 1\nhiện(đếm)\n",
+  "test_cases": [
+    {
+      "inputs": ["30"],
+      "expected_stdout": ["2"],
+      "hidden": false
+    },
+    {
+      "inputs": ["14"],
+      "expected_stdout": ["0"],
+      "hidden": false
+    },
+    {
+      "inputs": ["100"],
+      "expected_stdout": ["6"],
+      "hidden": true
+    }
+  ]
+}

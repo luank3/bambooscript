@@ -1,0 +1,32 @@
+{
+  "id": "lop5-04-kiem-tra-so-chan-le",
+  "tiêu_đề": "Kiểm tra số chẵn hay lẻ",
+  "khối_lớp": "Lớp 5",
+  "thứ_tự": 4,
+  "chủ_đề": "Rẽ nhánh cơ bản",
+  "độ_khó": "Dễ",
+  "mô_tả": "Nhập một số nguyên `n`. Nếu `n` là số chẵn thì in ra `Chẵn`, ngược lại in ra `Lẻ`.",
+  "mã_khởi_đầu": "n = số_nguyên(nhập())\n",
+  "gợi_ý": [
+    "Số chẵn chia hết cho 2, tức là `n % 2 == 0`.",
+    "Dùng cấu trúc `nếu n % 2 == 0:` và `không_thì:`."
+  ],
+  "lời_giải_mẫu": "n = số_nguyên(nhập())\nnếu n % 2 == 0:\n    hiện(\"Chẵn\")\nkhông_thì:\n    hiện(\"Lẻ\")\n",
+  "test_cases": [
+    {
+      "inputs": ["8"],
+      "expected_stdout": ["Chẵn"],
+      "hidden": false
+    },
+    {
+      "inputs": ["15"],
+      "expected_stdout": ["Lẻ"],
+      "hidden": false
+    },
+    {
+      "inputs": ["0"],
+      "expected_stdout": ["Chẵn"],
+      "hidden": true
+    }
+  ]
+}

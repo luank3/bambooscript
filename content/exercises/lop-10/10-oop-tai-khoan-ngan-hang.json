@@ -1,0 +1,32 @@
+{
+  "id": "lop10-10-oop-tai-khoan-ngan-hang",
+  "tiêu_đề": "Lớp Tài khoản ngân hàng (OOP)",
+  "khối_lớp": "Lớp 10",
+  "thứ_tự": 10,
+  "chủ_đề": "Lập trình hướng đối tượng",
+  "độ_khó": "Trung bình",
+  "mô_tả": "Xây dựng `lớp TàiKhoản` gồm:\n- `khởi_tạo(chính_mình, chủ, số_dư=0)`\n- `gửi(chính_mình, tiền)`: cộng `tiền` vào `chính_mình.số_dư`\n- `rút(chính_mình, tiền)`: nếu `tiền <= chính_mình.số_dư` thì trừ đi; ngược lại in `Không đủ số dư`\n\nChương trình nhập: Dòng 1 tên chủ tài khoản, Dòng 2 số tiền gửi, Dòng 3 số tiền rút. Cuối cùng in ra `<chủ>: <số_dư>`.",
+  "mã_khởi_đầu": "lớp TàiKhoản:\n    hàm khởi_tạo(chính_mình, chủ, số_dư=0):\n        chính_mình.chủ = chủ\n        chính_mình.số_dư = số_dư\n\n    # Viết phương thức gửi và rút\n",
+  "gợi_ý": [
+    "Tạo đối tượng bằng `tk = TàiKhoản(tên)`.",
+    "Gọi `tk.gửi(tiền_gửi)` rồi `tk.rút(tiền_rút)`, cuối cùng in `{tk.chủ}: {tk.số_dư}`."
+  ],
+  "lời_giải_mẫu": "lớp TàiKhoản:\n    hàm khởi_tạo(chính_mình, chủ, số_dư=0):\n        chính_mình.chủ = chủ\n        chính_mình.số_dư = số_dư\n\n    hàm gửi(chính_mình, tiền):\n        chính_mình.số_dư += tiền\n\n    hàm rút(chính_mình, tiền):\n        nếu tiền <= chính_mình.số_dư:\n            chính_mình.số_dư -= tiền\n        không_thì:\n            hiện(\"Không đủ số dư\")\n\ntên = nhập()\ntiền_gửi = số_nguyên(nhập())\ntiền_rút = số_nguyên(nhập())\ntk = TàiKhoản(tên)\ntk.gửi(tiền_gửi)\ntk.rút(tiền_rút)\nhiện(\"{tk.chủ}: {tk.số_dư}\")\n",
+  "test_cases": [
+    {
+      "inputs": ["Lan", "500000", "200000"],
+      "expected_stdout": ["Lan: 300000"],
+      "hidden": false
+    },
+    {
+      "inputs": ["Minh", "100000", "150000"],
+      "expected_stdout": ["Không đủ số dư", "Minh: 100000"],
+      "hidden": false
+    },
+    {
+      "inputs": ["An", "300000", "300000"],
+      "expected_stdout": ["An: 0"],
+      "hidden": true
+    }
+  ]
+}

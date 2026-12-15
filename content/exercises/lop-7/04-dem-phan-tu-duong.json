@@ -1,0 +1,32 @@
+{
+  "id": "lop7-04-dem-phan-tu-duong",
+  "tiêu_đề": "Đếm phần tử dương trong danh sách",
+  "khối_lớp": "Lớp 7",
+  "thứ_tự": 4,
+  "chủ_đề": "Danh sách cơ bản",
+  "độ_khó": "Dễ",
+  "mô_tả": "Nhập một dòng gồm các số nguyên cách nhau bởi dấu cách. Đếm xem có bao nhiêu số dương (`> 0`) trong danh sách và in ra kết quả.",
+  "mã_khởi_đầu": "dòng = nhập()\n",
+  "gợi_ý": [
+    "Tách chuỗi bằng `dòng.tách()` và đổi mỗi phần tử bằng `số_nguyên(...)`.",
+    "Nếu `so > 0:` thì tăng biến `đếm += 1`."
+  ],
+  "lời_giải_mẫu": "đếm = 0\nmỗi x trong nhập().tách():\n    nếu số_nguyên(x) > 0:\n        đếm += 1\nhiện(đếm)\n",
+  "test_cases": [
+    {
+      "inputs": ["-2 0 5 8 -1 3"],
+      "expected_stdout": ["3"],
+      "hidden": false
+    },
+    {
+      "inputs": ["-5 -4 0"],
+      "expected_stdout": ["0"],
+      "hidden": false
+    },
+    {
+      "inputs": ["1 2 3 4"],
+      "expected_stdout": ["4"],
+      "hidden": true
+    }
+  ]
+}

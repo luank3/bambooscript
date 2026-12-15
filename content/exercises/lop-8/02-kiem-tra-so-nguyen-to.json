@@ -1,0 +1,37 @@
+{
+  "id": "lop8-02-kiem-tra-so-nguyen-to",
+  "tiêu_đề": "Kiểm tra số nguyên tố",
+  "khối_lớp": "Lớp 8",
+  "thứ_tự": 2,
+  "chủ_đề": "Số học",
+  "độ_khó": "Dễ",
+  "mô_tả": "Viết hàm `là_nguyên_tố(n)` trả về `đúng` nếu `n` là số nguyên tố, ngược lại trả về `sai`. Nhập một số nguyên `n` và in ra `Nguyên tố` hoặc `Không phải nguyên tố`.",
+  "mã_khởi_đầu": "hàm là_nguyên_tố(n):\n    # Viết hàm kiểm tra số nguyên tố\n\nn = số_nguyên(nhập())\n",
+  "gợi_ý": [
+    "Các số `< 2` không phải là số nguyên tố (`trả_về sai`).",
+    "Dùng vòng lặp kiểm tra `i` từ `2` đến phần nguyên của căn bậc 2 của `n` (hoặc `i * i <= n`)."
+  ],
+  "lời_giải_mẫu": "hàm là_nguyên_tố(n):\n    nếu n < 2:\n        trả_về sai\n    i = 2\n    khi i * i <= n:\n        nếu n % i == 0:\n            trả_về sai\n        i += 1\n    trả_về đúng\n\nn = số_nguyên(nhập())\nnếu là_nguyên_tố(n):\n    hiện(\"Nguyên tố\")\nkhông_thì:\n    hiện(\"Không phải nguyên tố\")\n",
+  "test_cases": [
+    {
+      "inputs": ["17"],
+      "expected_stdout": ["Nguyên tố"],
+      "hidden": false
+    },
+    {
+      "inputs": ["1"],
+      "expected_stdout": ["Không phải nguyên tố"],
+      "hidden": false
+    },
+    {
+      "inputs": ["2"],
+      "expected_stdout": ["Nguyên tố"],
+      "hidden": true
+    },
+    {
+      "inputs": ["49"],
+      "expected_stdout": ["Không phải nguyên tố"],
+      "hidden": true
+    }
+  ]
+}

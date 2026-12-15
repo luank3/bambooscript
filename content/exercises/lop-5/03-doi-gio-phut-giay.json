@@ -1,0 +1,32 @@
+{
+  "id": "lop5-03-doi-gio-phut-giay",
+  "tiêu_đề": "Đổi giây sang giờ, phút, giây",
+  "khối_lớp": "Lớp 5",
+  "thứ_tự": 3,
+  "chủ_đề": "Khởi đầu",
+  "độ_khó": "Dễ",
+  "mô_tả": "Nhập vào tổng số giây `s` (số nguyên không âm). Hãy đổi sang dạng `<giờ> giờ <phút> phút <giây> giây`.",
+  "mã_khởi_đầu": "s = số_nguyên(nhập())\n",
+  "gợi_ý": [
+    "1 giờ = 3600 giây, dùng phép chia lấy nguyên `//` để tính số giờ: `giờ = s // 3600`.",
+    "Số giây còn lại là `còn = s % 3600`, từ đó tính `phút = còn // 60` và `giây = còn % 60`."
+  ],
+  "lời_giải_mẫu": "s = số_nguyên(nhập())\ngiờ = s // 3600\ncòn = s % 3600\nphút = còn // 60\ngiây = còn % 60\nhiện(\"{giờ} giờ {phút} phút {giây} giây\")\n",
+  "test_cases": [
+    {
+      "inputs": ["3665"],
+      "expected_stdout": ["1 giờ 1 phút 5 giây"],
+      "hidden": false
+    },
+    {
+      "inputs": ["125"],
+      "expected_stdout": ["0 giờ 2 phút 5 giây"],
+      "hidden": false
+    },
+    {
+      "inputs": ["7200"],
+      "expected_stdout": ["2 giờ 0 phút 0 giây"],
+      "hidden": true
+    }
+  ]
+}

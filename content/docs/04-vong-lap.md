@@ -1,49 +1,68 @@
 # Chương 4: Vòng lặp lặp, khi, mỗi ... trong ...
 
-Vòng lặp giúp thực hiện một khối lệnh nhiều lần mà không phải viết lặp lại.
+## 1. Mục tiêu bài học
+- Biết chọn đúng loại vòng lặp: `lặp N lần:` (biết trước số lần), `mỗi x trong ds:` (duyệt dãy/danh sách) và `khi đk:` (lặp theo điều kiện).
+- Hiểu cách dùng `dãy_số(...)` để tạo dãy số tăng hoặc giảm tùy ý.
+- Biết điều khiển vòng lặp linh hoạt với `dừng` và `bỏ_qua`.
 
-## 1. Lặp cố định: `lặp N lần:`
+## 2. Giải thích trực quan bằng ví dụ đời thường
 
-Phù hợp khi biết trước số lần lặp (tương đương `for _ in range(N):` trong Python).
+- **`lặp 4 lần:`** giống như huấn luyện viên hô *"Chạy quanh sân 4 vòng!"* — đếm đủ 4 lần là dừng.
+- **`mỗi bạn trong danh_sách:`** giống như cô giáo điểm danh lần lượt từng bạn có mặt trong lớp.
+- **`khi còn_đói:`** giống như việc *"Cứ ăn tiếp khi bụng còn đói"* — không cần biết trước mấy miếng, chỉ cần kiểm tra điều kiện.
 
-```bamboo
-# Lặp lại đúng 4 lần
-lặp 4 lần:
-    hiện("Chăm ngoan, học giỏi!")
-```
-
-## 2. Duyệt tập hợp: `mỗi x trong ds:`
-
-Dùng để duyệt từng phần tử trong `DanhSách`, từng ký tự trong `Chuỗi`, từng khóa trong `TừĐiển`, hoặc một `dãy_số(...)`.
-
-```bamboo
-tổng_chẵn = 0
-
-# dãy_số(2, 11, 2) tạo ra [2, 4, 6, 8, 10]
-mỗi số trong dãy_số(2, 11, 2):
-    tổng_chẵn += số
-
-hiện("Tổng các số chẵn từ 2 đến 10 là: {tổng_chẵn}")
-```
-
-## 3. Vòng lặp điều kiện `khi`, `dừng` và `bỏ_qua`
-
-| Từ khóa | Tác dụng | Python |
+| Cú pháp vòng lặp | Khi nào nên dùng? | Python 3 |
 | :--- | :--- | :--- |
-| `khi <đk>:` | Lặp khi điều kiện còn `đúng` | `while <cond>:` |
-| `dừng` | Thoát khỏi vòng lặp ngay lập tức | `break` |
-| `bỏ_qua` | Bỏ qua phần còn lại của lượt hiện tại, sang lượt sau | `continue` |
+| `lặp N lần:` | Lặp lại đúng `N` lần | `for _ in range(N):` |
+| `mỗi x trong ds:` | Duyệt từng phần tử của danh sách, chuỗi, `dãy_số` | `for x in ds:` |
+| `khi điều_kiện:` | Lặp cho đến khi điều kiện thành `sai` | `while điều_kiện:` |
+| `dừng` / `bỏ_qua` | Thoát hẳn vòng lặp / Sang lượt kế tiếp | `break` / `continue` |
 
+## 3. Ví dụ minh họa tăng dần
+
+### Ví dụ 1: Lặp cố định & tính tổng từ 1 đến 5
 ```bamboo
-đếm = 0
+# In câu cổ vũ 3 lần
+lặp 3 lần:
+    hiện("Cố lên nào!")
 
-khi đếm < 10:
-    đếm += 1
-    nếu đếm % 2 == 0:
-        bỏ_qua          # Bỏ qua số chẵn
-    nếu đếm > 7:
-        dừng            # Dừng hẳn khi vượt quá 7
-    hiện("Số lẻ:", đếm)
+# Duyệt dãy số từ 1 đến 5
+tổng_cộng = 0
+mỗi i trong dãy_số(1, 6):
+    tổng_cộng += i
+hiện("Tổng 1..5 =", tổng_cộng)
 ```
 
-> **Lưu ý an toàn:** Để tránh vòng lặp vô hạn làm treo trình duyệt (ví dụ quên tăng biến `đếm` trong `khi`), Bamboo Script giới hạn tối đa **100.000 bước** thực thi và sẽ báo `LỗiVượtGiớiHạnBước`.
+### Ví dụ 2: Vòng lặp `khi` đếm ngược
+```bamboo
+đếm = 5
+khi đếm > 0:
+    hiện("Còn {đếm} giây...")
+    đếm -= 1
+hiện("Bắt đầu!")
+```
+
+### Ví dụ 3: Dùng `bỏ_qua` và `dừng`
+```bamboo
+mỗi số trong dãy_số(1, 11):
+    nếu số % 2 == 0:
+        bỏ_qua          # Bỏ qua các số chẵn
+    nếu số > 7:
+        dừng            # Dừng ngay khi gặp số lớn hơn 7
+    hiện("Số lẻ:", số)
+```
+
+## 4. So sánh nhanh Bamboo Script ↔ Python 3
+
+| Bamboo Script | Python 3 tương ứng |
+| :--- | :--- |
+| `lặp 5 lần:` | `for _ in range(5):` |
+| `mỗi x trong dãy_số(1, 6):` | `for x in range(1, 6):` |
+| `khi x < 10:` | `while x < 10:` |
+| `dừng`, `bỏ_qua` | `break`, `continue` |
+
+## 5. Lỗi hay gặp & Thử thách nhanh 1 phút
+
+- **Vòng lặp `khi` không tăng/giảm biến đếm:** Gây lặp vô hạn, Bamboo Script sẽ tự ngắt sau **100.000 bước** và báo `LỗiVượtGiớiHạnBước`.
+- **Quên rằng `dãy_số(1, 5)` dừng trước số 5:** `dãy_số(1, 5)` chỉ gồm `[1, 2, 3, 4]`. Muốn có cả số 5, hãy viết `dãy_số(1, 6)`.
+- **Thử thách 1 phút:** Dùng `mỗi` và `dãy_số` để in bảng nhân `5` từ `5 x 1 = 5` đến `5 x 10 = 50`.

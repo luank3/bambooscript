@@ -1,0 +1,32 @@
+{
+  "id": "lop8-01-ham-tinh-giai-thua",
+  "tiêu_đề": "Hàm tính giai thừa",
+  "khối_lớp": "Lớp 8",
+  "thứ_tự": 1,
+  "chủ_đề": "Hàm & Đệ quy",
+  "độ_khó": "Dễ",
+  "mô_tả": "Viết hàm `giai_thừa(n)` nhận vào số nguyên không âm `n` và trả về giá trị `n!` (quy ước `0! = 1`). Nhập `n` và in ra kết quả.",
+  "mã_khởi_đầu": "hàm giai_thừa(n):\n    # Viết nội dung hàm ở đây\n\nn = số_nguyên(nhập())\nhiện(giai_thừa(n))\n",
+  "gợi_ý": [
+    "Nếu `n <= 1:` thì `trả_về 1`.",
+    "Với `n > 1`, có thể `trả_về n * giai_thừa(n - 1)` hoặc dùng vòng lặp nhân dồn từ 1 đến `n`."
+  ],
+  "lời_giải_mẫu": "hàm giai_thừa(n):\n    nếu n <= 1:\n        trả_về 1\n    trả_về n * giai_thừa(n - 1)\n\nn = số_nguyên(nhập())\nhiện(giai_thừa(n))\n",
+  "test_cases": [
+    {
+      "inputs": ["5"],
+      "expected_stdout": ["120"],
+      "hidden": false
+    },
+    {
+      "inputs": ["0"],
+      "expected_stdout": ["1"],
+      "hidden": false
+    },
+    {
+      "inputs": ["7"],
+      "expected_stdout": ["5040"],
+      "hidden": true
+    }
+  ]
+}

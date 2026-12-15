@@ -1,0 +1,32 @@
+{
+  "id": "lop10-07-sang-nguyen-to-eratosthenes",
+  "tiêu_đề": "Sàng nguyên tố Eratosthenes",
+  "khối_lớp": "Lớp 10",
+  "thứ_tự": 7,
+  "chủ_đề": "Thuật toán nâng cao",
+  "độ_khó": "Khó",
+  "mô_tả": "Nhập số nguyên `n` (`2 <= n <= 1000`). Cài đặt thuật toán **Sàng nguyên tố Eratosthenes** để đếm xem có bao nhiêu số nguyên tố `<= n` và tính tổng của chúng.\nIn ra 2 dòng:\n- `Số lượng: <đếm>`\n- `Tổng: <tổng>`",
+  "mã_khởi_đầu": "n = số_nguyên(nhập())\n",
+  "gợi_ý": [
+    "Tạo danh sách `sàng` gồm `n + 1` phần tử `đúng`, đặt `sàng[0] = sai`, `sàng[1] = sai`.",
+    "Với `p` từ `2` sao cho `p * p <= n`: nếu `sàng[p]` đúng thì đánh dấu các bội `j = p * p, p * p + p, ... <= n` thành `sai`."
+  ],
+  "lời_giải_mẫu": "n = số_nguyên(nhập())\nsàng = []\nmỗi i trong dãy_số(0, n + 1):\n    sàng.thêm(đúng)\nsàng[0] = sai\nsàng[1] = sai\np = 2\nkhi p * p <= n:\n    nếu sàng[p]:\n        j = p * p\n        khi j <= n:\n            sàng[j] = sai\n            j += p\n    p += 1\nđếm = 0\ntổng_nt = 0\nmỗi k trong dãy_số(2, n + 1):\n    nếu sàng[k]:\n        đếm += 1\n        tổng_nt += k\nhiện(\"Số lượng: {đếm}\")\nhiện(\"Tổng: {tổng_nt}\")\n",
+  "test_cases": [
+    {
+      "inputs": ["10"],
+      "expected_stdout": ["Số lượng: 4", "Tổng: 17"],
+      "hidden": false
+    },
+    {
+      "inputs": ["30"],
+      "expected_stdout": ["Số lượng: 10", "Tổng: 129"],
+      "hidden": false
+    },
+    {
+      "inputs": ["2"],
+      "expected_stdout": ["Số lượng: 1", "Tổng: 2"],
+      "hidden": true
+    }
+  ]
+}

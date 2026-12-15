@@ -1,0 +1,32 @@
+{
+  "id": "lop8-11-thong-ke-diem-so",
+  "tiêu_đề": "Thống kê điểm số bằng thư viện Toán",
+  "khối_lớp": "Lớp 8",
+  "thứ_tự": 11,
+  "chủ_đề": "Thống kê & Toán",
+  "độ_khó": "Trung bình",
+  "mô_tả": "Nhập một dòng gồm các điểm số cách nhau bởi dấu cách. Sử dụng thư viện `Toán` để tính và in ra 2 dòng:\n- `Trung bình: <giá_trị>` (làm tròn 2 chữ số thập phân)\n- `Trung vị: <giá_trị>` (làm tròn 2 chữ số thập phân)",
+  "mã_khởi_đầu": "sử_dụng Toán\nđiểm = []\nmỗi x trong nhập().tách():\n    điểm.thêm(số_thực(x))\n",
+  "gợi_ý": [
+    "Dùng `Toán.trung_bình(điểm)` và `Toán.trung_vị(điểm)`.",
+    "Bọc cả hai bằng `Toán.làm_tròn(..., 2)`."
+  ],
+  "lời_giải_mẫu": "sử_dụng Toán\nđiểm = []\nmỗi x trong nhập().tách():\n    điểm.thêm(số_thực(x))\ntb = Toán.làm_tròn(Toán.trung_bình(điểm), 2)\ntv = Toán.làm_tròn(Toán.trung_vị(điểm), 2)\nhiện(\"Trung bình: {tb}\")\nhiện(\"Trung vị: {tv}\")\n",
+  "test_cases": [
+    {
+      "inputs": ["7 8 9 10 6"],
+      "expected_stdout": ["Trung bình: 8.0", "Trung vị: 8.0"],
+      "hidden": false
+    },
+    {
+      "inputs": ["5.5 7.0 8.5 9.0"],
+      "expected_stdout": ["Trung bình: 7.5", "Trung vị: 7.75"],
+      "hidden": false
+    },
+    {
+      "inputs": ["10 8 9"],
+      "expected_stdout": ["Trung bình: 9.0", "Trung vị: 9.0"],
+      "hidden": true
+    }
+  ]
+}

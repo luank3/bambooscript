@@ -1,0 +1,32 @@
+{
+  "id": "lop8-04-boi-chung-nho-nhat",
+  "tiêu_đề": "Bội chung nhỏ nhất",
+  "khối_lớp": "Lớp 8",
+  "thứ_tự": 4,
+  "chủ_đề": "Số học",
+  "độ_khó": "Trung bình",
+  "mô_tả": "Nhập 2 số nguyên dương `a`, `b` (trên 2 dòng). Hãy viết hàm tính bội chung nhỏ nhất `bcnn(a, b)` dựa vào `ucln(a, b)` theo công thức `(a * b) // ucln(a, b)` và in ra kết quả.",
+  "mã_khởi_đầu": "a = số_nguyên(nhập())\nb = số_nguyên(nhập())\n",
+  "gợi_ý": [
+    "Viết hàm `ucln(a, b)` bằng thuật toán Euclid.",
+    "Hàm `bcnn(a, b)` trả về `(a * b) // ucln(a, b)`."
+  ],
+  "lời_giải_mẫu": "hàm ucln(a, b):\n    khi b != 0:\n        r = a % b\n        a = b\n        b = r\n    trả_về a\n\nhàm bcnn(a, b):\n    trả_về (a * b) // ucln(a, b)\n\na = số_nguyên(nhập())\nb = số_nguyên(nhập())\nhiện(bcnn(a, b))\n",
+  "test_cases": [
+    {
+      "inputs": ["12", "18"],
+      "expected_stdout": ["36"],
+      "hidden": false
+    },
+    {
+      "inputs": ["7", "5"],
+      "expected_stdout": ["35"],
+      "hidden": false
+    },
+    {
+      "inputs": ["15", "45"],
+      "expected_stdout": ["45"],
+      "hidden": true
+    }
+  ]
+}

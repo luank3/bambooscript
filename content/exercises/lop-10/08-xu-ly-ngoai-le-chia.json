@@ -1,0 +1,32 @@
+{
+  "id": "lop10-08-xu-ly-ngoai-le-chia",
+  "tiêu_đề": "Xử lý ngoại lệ khi chia hai số",
+  "khối_lớp": "Lớp 10",
+  "thứ_tự": 8,
+  "chủ_đề": "Xử lý lỗi",
+  "độ_khó": "Dễ",
+  "mô_tả": "Nhập 2 giá trị từ `nhập()` trên 2 dòng. Sử dụng `thử` / `nếu_lỗi` để chuyển đổi sang `số_thực`, thực hiện phép chia `a / b` và in kết quả làm tròn 2 chữ số (`Toán.làm_tròn(a / b, 2)`).\nNếu xảy ra lỗi (nhập không phải số hoặc chia cho 0), hãy in `Lỗi dữ liệu hoặc chia cho 0`.",
+  "mã_khởi_đầu": "sử_dụng Toán\n",
+  "gợi_ý": [
+    "Đặt toàn bộ phần đọc `nhập()`, chuyển `số_thực(...)`, chia `a / b` và `hiện(...)` bên trong khối `thử:`.",
+    "Trong khối `nếu_lỗi:`, in ra `Lỗi dữ liệu hoặc chia cho 0`."
+  ],
+  "lời_giải_mẫu": "sử_dụng Toán\nthử:\n    a = số_thực(nhập())\n    b = số_thực(nhập())\n    kq = Toán.làm_tròn(a / b, 2)\n    hiện(kq)\nnếu_lỗi:\n    hiện(\"Lỗi dữ liệu hoặc chia cho 0\")\n",
+  "test_cases": [
+    {
+      "inputs": ["10", "4"],
+      "expected_stdout": ["2.5"],
+      "hidden": false
+    },
+    {
+      "inputs": ["10", "0"],
+      "expected_stdout": ["Lỗi dữ liệu hoặc chia cho 0"],
+      "hidden": false
+    },
+    {
+      "inputs": ["abc", "5"],
+      "expected_stdout": ["Lỗi dữ liệu hoặc chia cho 0"],
+      "hidden": true
+    }
+  ]
+}

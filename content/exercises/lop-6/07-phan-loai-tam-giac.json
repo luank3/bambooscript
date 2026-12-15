@@ -1,0 +1,37 @@
+{
+  "id": "lop6-07-phan-loai-tam-giac",
+  "tiêu_đề": "Phân loại tam giác",
+  "khối_lớp": "Lớp 6",
+  "thứ_tự": 7,
+  "chủ_đề": "Cấu trúc rẽ nhánh",
+  "độ_khó": "Trung bình",
+  "mô_tả": "Nhập 3 số nguyên dương `a`, `b`, `c` (trên 3 dòng) là độ dài 3 đoạn thẳng.\n- Nếu 3 cạnh không lập thành tam giác (tổng 2 cạnh không lớn hơn cạnh còn lại): in `Không phải tam giác`.\n- Nếu cả 3 cạnh bằng nhau: in `Tam giác đều`.\n- Nếu có 2 cạnh bằng nhau: in `Tam giác cân`.\n- Còn lại: in `Tam giác thường`.",
+  "mã_khởi_đầu": "a = số_nguyên(nhập())\nb = số_nguyên(nhập())\nc = số_nguyên(nhập())\n",
+  "gợi_ý": [
+    "Điều kiện tam giác: `a + b > c và a + c > b và b + c > a`.",
+    "Kiểm tra `Tam giác đều` trước `Tam giác cân` để tránh bị nhầm."
+  ],
+  "lời_giải_mẫu": "a = số_nguyên(nhập())\nb = số_nguyên(nhập())\nc = số_nguyên(nhập())\nnếu không (a + b > c và a + c > b và b + c > a):\n    hiện(\"Không phải tam giác\")\nhoặc_nếu a == b và b == c:\n    hiện(\"Tam giác đều\")\nhoặc_nếu a == b hoặc b == c hoặc a == c:\n    hiện(\"Tam giác cân\")\nkhông_thì:\n    hiện(\"Tam giác thường\")\n",
+  "test_cases": [
+    {
+      "inputs": ["3", "3", "3"],
+      "expected_stdout": ["Tam giác đều"],
+      "hidden": false
+    },
+    {
+      "inputs": ["1", "2", "5"],
+      "expected_stdout": ["Không phải tam giác"],
+      "hidden": false
+    },
+    {
+      "inputs": ["5", "5", "8"],
+      "expected_stdout": ["Tam giác cân"],
+      "hidden": true
+    },
+    {
+      "inputs": ["3", "4", "5"],
+      "expected_stdout": ["Tam giác thường"],
+      "hidden": true
+    }
+  ]
+}

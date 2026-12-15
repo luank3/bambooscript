@@ -1,0 +1,32 @@
+{
+  "id": "lop7-07-dao-nguoc-danh-sach",
+  "tiêu_đề": "Đảo ngược danh sách",
+  "khối_lớp": "Lớp 7",
+  "thứ_tự": 7,
+  "chủ_đề": "Danh sách cơ bản",
+  "độ_khó": "Trung bình",
+  "mô_tả": "Nhập một dòng gồm các số nguyên cách nhau bởi dấu cách. Hãy đảo ngược thứ tự các phần tử trong danh sách và in trên một dòng cách nhau bởi dấu cách.",
+  "mã_khởi_đầu": "ds = nhập().tách()\n",
+  "gợi_ý": [
+    "Duyệt ngược chỉ số từ `độ_dài(ds) - 1` về `0` bằng `dãy_số(độ_dài(ds) - 1, -1, -1)`.",
+    "Hoặc gọi `ds.đảo_ngược()` rồi nối các phần tử với dấu cách."
+  ],
+  "lời_giải_mẫu": "ds = nhập().tách()\nds.đảo_ngược()\ndòng_ra = \"\"\nmỗi i trong dãy_số(0, độ_dài(ds)):\n    nếu i > 0:\n        dòng_ra += \" \"\n    dòng_ra += ds[i]\nhiện(dòng_ra)\n",
+  "test_cases": [
+    {
+      "inputs": ["1 2 3 4 5"],
+      "expected_stdout": ["5 4 3 2 1"],
+      "hidden": false
+    },
+    {
+      "inputs": ["10 20"],
+      "expected_stdout": ["20 10"],
+      "hidden": false
+    },
+    {
+      "inputs": ["7"],
+      "expected_stdout": ["7"],
+      "hidden": true
+    }
+  ]
+}

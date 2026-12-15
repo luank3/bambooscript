@@ -41,7 +41,7 @@ type RouteState =
   | { kind: "example"; slug: string; code: string; label: string }
   | { kind: "docs"; slug: string | null }
   | { kind: "examples" }
-  | { kind: "exercises"; slug: string | null }
+  | { kind: "exercises"; gradeSlug: string | null; slug: string | null }
   | { kind: "student_assignment"; id: string }
   | { kind: "teacher" }
   | { kind: "teacher_dashboard"; id: string; key: string }
@@ -84,12 +84,16 @@ function parseLocation(): RouteState {
   }
 
   if (path === "/bai-tap" || path === "/bai-tap/") {
-    return { kind: "exercises", slug: null };
+    return { kind: "exercises", gradeSlug: null, slug: null };
   }
-  // Khớp /bai-tap/de/:slug trước /bai-tap/:id để không xung đột với D1
+  // Khớp /bai-tap/lop-5..lop-10 và /bai-tap/de/:slug trước /bai-tap/:id để không xung đột với D1
+  const exerciseGradeMatch = path.match(/^\/bai-tap\/(lop-(?:5|6|7|8|10))\/?$/);
+  if (exerciseGradeMatch) {
+    return { kind: "exercises", gradeSlug: exerciseGradeMatch[1], slug: null };
+  }
   const exerciseSlugMatch = path.match(/^\/bai-tap\/de\/([A-Za-z0-9_-]+)\/?$/);
   if (exerciseSlugMatch) {
-    return { kind: "exercises", slug: exerciseSlugMatch[1] };
+    return { kind: "exercises", gradeSlug: null, slug: exerciseSlugMatch[1] };
   }
   const studentMatch = path.match(/^\/bai-tap\/([A-Za-z0-9_-]+)\/?$/);
   if (studentMatch) {
@@ -160,8 +164,8 @@ export function App() {
         document.title = "Kho Ví dụ — Bamboo Script";
         break;
       case "exercises":
-        if (!route.slug) {
-          document.title = "Bài tập tự luyện — Bamboo Script";
+        if (!route.slug && !route.gradeSlug) {
+          document.title = "Lộ trình 60 Bài tập GDPT 2018 — Bamboo Script";
         }
         break;
       case "student_assignment":
@@ -345,7 +349,11 @@ export function App() {
       {route.kind === "exercises" && (
         <Suspense fallback={<PageFallback />}>
           <ExercisesPage
+            initialGradeSlug={route.gradeSlug}
             initialSlug={route.slug}
+            onGradeChange={(gradeSlug) =>
+              navigateUrl(gradeSlug ? `/bai-tap/${gradeSlug}` : "/bai-tap")
+            }
             onExerciseChange={(slug) => navigateUrl(`/bai-tap/de/${slug}`)}
           />
         </Suspense>
