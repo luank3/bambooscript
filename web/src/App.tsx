@@ -1,11 +1,20 @@
 import { useState } from "react";
 import { BookOpen, Code, FolderCode, GraduationCap, Sprout } from "lucide-react";
 import { PlaygroundPage } from "./pages/PlaygroundPage";
+import { DocsPage } from "./pages/DocsPage";
+import { ExamplesPage } from "./pages/ExamplesPage";
+import { ExercisesPage } from "./pages/ExercisesPage";
 
 type NavTab = "playground" | "docs" | "examples" | "exercises";
 
 export function App() {
   const [nav, setNav] = useState<NavTab>("playground");
+  const [externalCode, setExternalCode] = useState<string | null>(null);
+
+  const openInPlayground = (code: string) => {
+    setExternalCode(code);
+    setNav("playground");
+  };
 
   const navItems: { id: NavTab; label: string; icon: React.ReactNode }[] = [
     { id: "playground", label: "Playground", icon: <Code className="h-4 w-4" /> },
@@ -51,28 +60,15 @@ export function App() {
         </nav>
       </header>
 
-      {nav === "playground" ? (
-        <PlaygroundPage />
-      ) : (
-        <div className="flex flex-1 items-center justify-center p-8">
-          <div className="max-w-md rounded-2xl border border-emerald-200 bg-white p-6 text-center shadow-sm">
-            <Sprout className="mx-auto h-10 w-10 text-emerald-600" />
-            <h2 className="mt-3 text-lg font-bold text-slate-800">
-              Đang phát triển ở Milestone 5
-            </h2>
-            <p className="mt-1.5 text-sm text-slate-600">
-              Phần Tài liệu (8 chương), Kho Ví dụ và 12 Đề bài tập chấm tự động sẽ được tích hợp ở bước tiếp theo.
-            </p>
-            <button
-              type="button"
-              onClick={() => setNav("playground")}
-              className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700 cursor-pointer"
-            >
-              Quay lại Playground
-            </button>
-          </div>
-        </div>
+      {nav === "playground" && (
+        <PlaygroundPage
+          externalCode={externalCode}
+          onExternalCodeConsumed={() => setExternalCode(null)}
+        />
       )}
+      {nav === "docs" && <DocsPage onOpenInPlayground={openInPlayground} />}
+      {nav === "examples" && <ExamplesPage onOpenInPlayground={openInPlayground} />}
+      {nav === "exercises" && <ExercisesPage />}
     </div>
   );
 }

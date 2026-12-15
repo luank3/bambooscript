@@ -4,7 +4,7 @@ export interface ExampleEntry {
   code: string;
 }
 
-const rawModules = import.meta.glob("../../../content/examples/*.bb", {
+const rawModules = import.meta.glob("../../../content/examples/*.bs", {
   query: "?raw",
   import: "default",
   eager: true,
@@ -25,7 +25,7 @@ const LABELS: Record<string, string> = {
 
 export const EXAMPLES: ExampleEntry[] = Object.entries(rawModules)
   .map(([path, code]) => {
-    const file = path.split("/").pop()?.replace(/\.bb$/, "") ?? path;
+    const file = path.split("/").pop()?.replace(/\.bs$/, "") ?? path;
     return {
       id: file,
       label: LABELS[file] ?? file,

@@ -66,7 +66,15 @@ function getInitialCode(): string {
 
 type ResultTab = "console" | "turtle" | "charts";
 
-export function PlaygroundPage() {
+interface PlaygroundPageProps {
+  externalCode?: string | null;
+  onExternalCodeConsumed?: () => void;
+}
+
+export function PlaygroundPage({
+  externalCode,
+  onExternalCodeConsumed,
+}: PlaygroundPageProps) {
   const [code, setCode] = useState<string>(getInitialCode);
   const [inputsText, setInputsText] = useState<string>("");
   const [selectedExample, setSelectedExample] = useState<string>("");
@@ -96,6 +104,14 @@ export function PlaygroundPage() {
       clientRef.current = null;
     };
   }, []);
+
+  useEffect(() => {
+    if (externalCode !== undefined && externalCode !== null) {
+      setCode(externalCode);
+      setRunError(null);
+      onExternalCodeConsumed?.();
+    }
+  }, [externalCode, onExternalCodeConsumed]);
 
   // Tự lưu localStorage
   useEffect(() => {
@@ -274,11 +290,11 @@ export function PlaygroundPage() {
 
           <button
             type="button"
-            onClick={() => downloadFile("chuong_trinh.bb", code)}
+            onClick={() => downloadFile("chuong_trinh.bs", code)}
             className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
           >
             <Download className="h-3.5 w-3.5" />
-            .bb
+            .bs
           </button>
 
           <button
@@ -302,7 +318,7 @@ export function PlaygroundPage() {
           }`}
         >
           <div className="flex items-center justify-between border-b border-slate-200 bg-emerald-50/60 px-3 py-1.5 text-xs font-medium text-emerald-900">
-            <span>Trình soạn thảo Bamboo Script (.bb)</span>
+            <span>Trình soạn thảo Bamboo Script (.bs)</span>
             {diagnostics.length > 0 ? (
               <span className="text-rose-600 font-semibold">
                 {diagnostics.length} lỗi cú pháp
