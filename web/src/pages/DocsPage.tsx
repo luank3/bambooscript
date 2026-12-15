@@ -1,11 +1,13 @@
-import { useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   ArrowLeft,
   ArrowRight,
   BookOpen,
+  Check,
   ChevronDown,
   ChevronUp,
   Lightbulb,
+  Link2,
   Play,
   Search,
 } from "lucide-react";
@@ -14,6 +16,8 @@ import { highlightBambooCode } from "../editor/bambooHighlight";
 
 interface DocsPageProps {
   onOpenInPlayground: (code: string) => void;
+  initialSlug?: string | null;
+  onChapterChange?: (slug: string) => void;
 }
 
 interface DocChapter {
@@ -78,11 +82,29 @@ function isTableSeparator(line: string): boolean {
   return /^\|?(\s*:?-{2,}:?\s*\|)+\s*:?-{2,}:?\s*\|?$/.test(trimmed);
 }
 
-export function DocsPage({ onOpenInPlayground }: DocsPageProps) {
-  const [activeId, setActiveId] = useState<string>(CHAPTERS[0]?.id ?? "");
+export function DocsPage({
+  onOpenInPlayground,
+  initialSlug = null,
+  onChapterChange,
+}: DocsPageProps) {
+  const [activeId, setActiveId] = useState<string>(
+    () =>
+      (initialSlug && CHAPTERS.find((c) => c.id === initialSlug)?.id) ??
+      CHAPTERS[0]?.id ??
+      "",
+  );
   const [tocOpen, setTocOpen] = useState<boolean>(false);
   const [searchQuery, setSearchQuery] = useState<string>("");
+  const [copiedChapterLink, setCopiedChapterLink] = useState<boolean>(false);
   const mainRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (initialSlug && CHAPTERS.some((c) => c.id === initialSlug)) {
+      setActiveId(initialSlug);
+    } else if (!initialSlug && CHAPTERS[0]) {
+      setActiveId(CHAPTERS[0].id);
+    }
+  }, [initialSlug]);
 
   const filteredChapters = useMemo(() => {
     const q = stripDiacritics(searchQuery.trim());
@@ -114,7 +136,27 @@ export function DocsPage({ onOpenInPlayground }: DocsPageProps) {
   const selectChapter = (id: string) => {
     setActiveId(id);
     setTocOpen(false);
+    setCopiedChapterLink(false);
+    onChapterChange?.(id);
     mainRef.current?.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  useEffect(() => {
+    if (active) {
+      document.title = `${active.title} — Tài liệu Bamboo Script`;
+    }
+  }, [active]);
+
+  const handleCopyChapterLink = async () => {
+    if (!active) return;
+    const url = `${window.location.origin}/tai-lieu/${active.id}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopiedChapterLink(true);
+      setTimeout(() => setCopiedChapterLink(false), 1800);
+    } catch {
+      // Bỏ qua
+    }
   };
 
   const renderMarkdown = (md: string) => {
@@ -363,6 +405,22 @@ export function DocsPage({ onOpenInPlayground }: DocsPageProps) {
         className="min-w-0 max-w-full md:col-span-8 lg:col-span-9 overflow-y-auto bg-emerald-50/20 p-3 sm:p-6 lg:p-10"
       >
         <div className="mx-auto max-w-3xl min-w-0 rounded-2xl border border-emerald-100 bg-white p-4 sm:p-6 lg:p-8 shadow-xs">
+          {active && (
+            <div className="mb-4 flex justify-end">
+              <button
+                type="button"
+                onClick={handleCopyChapterLink}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-1.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 cursor-pointer transition"
+              >
+                {copiedChapterLink ? (
+                  <Check className="h-3.5 w-3.5 text-emerald-600" />
+                ) : (
+                  <Link2 className="h-3.5 w-3.5" />
+                )}
+                {copiedChapterLink ? "Đã chép link chương!" : "Sao chép link chương này"}
+              </button>
+            </div>
+          )}
           {active ? renderMarkdown(active.content) : null}
 
           {/* Điều hướng Chương trước / Chương tiếp theo */}

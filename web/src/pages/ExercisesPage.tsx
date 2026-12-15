@@ -79,10 +79,23 @@ function checkDrawMatch(
   return lineCount === spec.exact_lines && hasColor;
 }
 
-export function ExercisesPage() {
+interface ExercisesPageProps {
+  initialSlug?: string | null;
+  onExerciseChange?: (slug: string) => void;
+}
+
+export function ExercisesPage({
+  initialSlug = null,
+  onExerciseChange,
+}: ExercisesPageProps) {
   const [levelFilter, setLevelFilter] = useState<string>("Tất cả");
   const [diffFilter, setDiffFilter] = useState<string>("Tất cả");
-  const [selectedId, setSelectedId] = useState<string>(EXERCISES[0]?.id ?? "");
+  const [selectedId, setSelectedId] = useState<string>(
+    () =>
+      (initialSlug && EXERCISES.find((e) => e.id === initialSlug)?.id) ??
+      EXERCISES[0]?.id ??
+      "",
+  );
   const [codeByExercise, setCodeByExercise] = useState<Record<string, string>>({});
   const [completedIds, setCompletedIds] = useState<string[]>(loadCompletedIds);
   const [revealedHints, setRevealedHints] = useState<number>(0);
@@ -90,6 +103,16 @@ export function ExercisesPage() {
   const [grading, setGrading] = useState<boolean>(false);
   const [outcomes, setOutcomes] = useState<TestCaseOutcome[] | null>(null);
   const [drawerOpen, setDrawerOpen] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (initialSlug && EXERCISES.some((e) => e.id === initialSlug)) {
+      setSelectedId(initialSlug);
+      setOutcomes(null);
+      setRevealedHints(0);
+    } else if (!initialSlug && EXERCISES[0]) {
+      setSelectedId(EXERCISES[0].id);
+    }
+  }, [initialSlug]);
 
   const clientRef = useRef<BambooWorkerClient | null>(null);
 
@@ -130,11 +153,18 @@ export function ExercisesPage() {
     return () => window.clearTimeout(timer);
   }, [currentCode, active]);
 
+  useEffect(() => {
+    if (active) {
+      document.title = `${active.tiêu_đề} — Bài tập Bamboo Script`;
+    }
+  }, [active]);
+
   const handleSelectExercise = (id: string) => {
     setSelectedId(id);
     setOutcomes(null);
     setRevealedHints(0);
     setDrawerOpen(false);
+    onExerciseChange?.(id);
   };
 
   const handleGrade = async () => {

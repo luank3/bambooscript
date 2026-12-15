@@ -1,12 +1,14 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState, type MouseEvent } from "react";
 import {
   BookOpen,
   Code,
   FolderCode,
   GraduationCap,
+  Home,
   School,
 } from "lucide-react";
 import { PlaygroundPage } from "./pages/PlaygroundPage";
+import { EXAMPLES } from "./examples/examplesData";
 
 const DocsPage = lazy(() =>
   import("./pages/DocsPage").then((m) => ({ default: m.DocsPage })),
@@ -34,27 +36,69 @@ const TeacherDashboardPage = lazy(() =>
 type NavTab = "playground" | "docs" | "examples" | "exercises" | "teacher";
 
 type RouteState =
-  | { kind: "tab"; tab: NavTab }
+  | { kind: "playground" }
   | { kind: "snippet"; id: string }
+  | { kind: "example"; slug: string; code: string; label: string }
+  | { kind: "docs"; slug: string | null }
+  | { kind: "examples" }
+  | { kind: "exercises"; slug: string | null }
   | { kind: "student_assignment"; id: string }
-  | { kind: "teacher_dashboard"; id: string; key: string };
+  | { kind: "teacher" }
+  | { kind: "teacher_dashboard"; id: string; key: string }
+  | { kind: "not_found"; path: string };
 
 function parseLocation(): RouteState {
   if (typeof window === "undefined") {
-    return { kind: "tab", tab: "playground" };
+    return { kind: "playground" };
   }
   const path = window.location.pathname;
+
+  if (path === "/" || path === "/playground" || path === "/playground/") {
+    return { kind: "playground" };
+  }
 
   const snippetMatch = path.match(/^\/s\/([A-Za-z0-9_-]+)\/?$/);
   if (snippetMatch) {
     return { kind: "snippet", id: snippetMatch[1] };
   }
 
+  if (path === "/tai-lieu" || path === "/tai-lieu/") {
+    return { kind: "docs", slug: null };
+  }
+  const docsMatch = path.match(/^\/tai-lieu\/([A-Za-z0-9_-]+)\/?$/);
+  if (docsMatch) {
+    return { kind: "docs", slug: docsMatch[1] };
+  }
+
+  if (path === "/vi-du" || path === "/vi-du/") {
+    return { kind: "examples" };
+  }
+  const exampleMatch = path.match(/^\/vi-du\/([A-Za-z0-9_-]+)\/?$/);
+  if (exampleMatch) {
+    const slug = exampleMatch[1];
+    const found = EXAMPLES.find((ex) => ex.id === slug);
+    if (found) {
+      return { kind: "example", slug, code: found.code, label: found.label };
+    }
+    return { kind: "not_found", path };
+  }
+
+  if (path === "/bai-tap" || path === "/bai-tap/") {
+    return { kind: "exercises", slug: null };
+  }
+  // Khớp /bai-tap/de/:slug trước /bai-tap/:id để không xung đột với D1
+  const exerciseSlugMatch = path.match(/^\/bai-tap\/de\/([A-Za-z0-9_-]+)\/?$/);
+  if (exerciseSlugMatch) {
+    return { kind: "exercises", slug: exerciseSlugMatch[1] };
+  }
   const studentMatch = path.match(/^\/bai-tap\/([A-Za-z0-9_-]+)\/?$/);
   if (studentMatch) {
     return { kind: "student_assignment", id: studentMatch[1] };
   }
 
+  if (path === "/giao-vien" || path === "/giao-vien/") {
+    return { kind: "teacher" };
+  }
   const teacherDashMatch = path.match(/^\/giao-vien\/([A-Za-z0-9_-]+)\/?$/);
   if (teacherDashMatch) {
     const params = new URLSearchParams(window.location.search);
@@ -65,11 +109,7 @@ function parseLocation(): RouteState {
     };
   }
 
-  if (path === "/giao-vien" || path === "/giao-vien/") {
-    return { kind: "tab", tab: "teacher" };
-  }
-
-  return { kind: "tab", tab: "playground" };
+  return { kind: "not_found", path };
 }
 
 function PageFallback() {
@@ -82,61 +122,165 @@ function PageFallback() {
 
 export function App() {
   const [route, setRoute] = useState<RouteState>(parseLocation);
-  const [externalCode, setExternalCode] = useState<string | null>(null);
+  const [externalCode, setExternalCode] = useState<string | null>(() => {
+    const init = parseLocation();
+    return init.kind === "example" ? init.code : null;
+  });
 
   useEffect(() => {
-    const onPop = () => setRoute(parseLocation());
+    const onPop = () => {
+      const next = parseLocation();
+      setRoute(next);
+      if (next.kind === "example") {
+        setExternalCode(next.code);
+      }
+    };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
   }, []);
 
-  const navigateTab = (tab: NavTab) => {
-    if (window.location.pathname !== "/") {
-      window.history.pushState(null, "", tab === "teacher" ? "/giao-vien" : "/");
-    } else if (tab === "teacher") {
-      window.history.pushState(null, "", "/giao-vien");
+  // Cập nhật document.title theo trang
+  useEffect(() => {
+    switch (route.kind) {
+      case "playground":
+        document.title = "Bamboo Script — Ngôn ngữ lập trình tiếng Việt";
+        break;
+      case "snippet":
+        document.title = "Chia sẻ mã — Bamboo Script";
+        break;
+      case "example":
+        document.title = `${route.label} — Bamboo Script`;
+        break;
+      case "docs":
+        if (!route.slug) {
+          document.title = "Tài liệu học tập — Bamboo Script";
+        }
+        break;
+      case "examples":
+        document.title = "Kho Ví dụ — Bamboo Script";
+        break;
+      case "exercises":
+        if (!route.slug) {
+          document.title = "Bài tập tự luyện — Bamboo Script";
+        }
+        break;
+      case "student_assignment":
+        document.title = "Làm bài tập — Bamboo Script";
+        break;
+      case "teacher":
+        document.title = "Chế độ Giáo viên — Bamboo Script";
+        break;
+      case "teacher_dashboard":
+        document.title = "Bảng điểm Giáo viên — Bamboo Script";
+        break;
+      case "not_found":
+        document.title = "Không tìm thấy trang — Bamboo Script";
+        break;
     }
-    setRoute({ kind: "tab", tab });
-  };
+  }, [route]);
 
   const navigateUrl = (url: string) => {
-    window.history.pushState(null, "", url);
-    setRoute(parseLocation());
+    if (window.location.pathname + window.location.search !== url) {
+      window.history.pushState(null, "", url);
+    }
+    const next = parseLocation();
+    setRoute(next);
+    if (next.kind === "example") {
+      setExternalCode(next.code);
+    }
   };
 
-  const openInPlayground = (code: string) => {
-    setExternalCode(code);
-    if (window.location.pathname !== "/") {
-      window.history.pushState(null, "", "/");
+  const handleLinkClick = (
+    e: MouseEvent<HTMLAnchorElement>,
+    url: string,
+  ) => {
+    // Cho phép Ctrl+Click, Cmd+Click, Shift+Click, chuột giữa mở tab mới tự nhiên
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+      return;
     }
-    setRoute({ kind: "tab", tab: "playground" });
+    e.preventDefault();
+    navigateUrl(url);
+  };
+
+  const openInPlayground = (code: string, slug?: string) => {
+    setExternalCode(code);
+    const target = slug ? `/vi-du/${slug}` : "/";
+    if (window.location.pathname !== target) {
+      window.history.pushState(null, "", target);
+    }
+    setRoute(
+      slug
+        ? {
+            kind: "example",
+            slug,
+            code,
+            label: EXAMPLES.find((e) => e.id === slug)?.label ?? slug,
+          }
+        : { kind: "playground" },
+    );
   };
 
   const activeTab: NavTab | null =
-    route.kind === "tab"
-      ? route.tab
-      : route.kind === "snippet"
+    route.kind === "playground" ||
+    route.kind === "snippet" ||
+    route.kind === "example"
       ? "playground"
-      : route.kind === "teacher_dashboard"
+      : route.kind === "docs"
+      ? "docs"
+      : route.kind === "examples"
+      ? "examples"
+      : route.kind === "exercises"
+      ? "exercises"
+      : route.kind === "teacher" || route.kind === "teacher_dashboard"
       ? "teacher"
       : null;
 
-  const navItems: { id: NavTab; label: string; icon: React.ReactNode }[] = [
-    { id: "playground", label: "Playground", icon: <Code className="h-4 w-4 shrink-0" /> },
-    { id: "docs", label: "Tài liệu", icon: <BookOpen className="h-4 w-4 shrink-0" /> },
-    { id: "examples", label: "Ví dụ", icon: <FolderCode className="h-4 w-4 shrink-0" /> },
-    { id: "exercises", label: "Bài tập", icon: <GraduationCap className="h-4 w-4 shrink-0" /> },
-    { id: "teacher", label: "Giáo viên", icon: <School className="h-4 w-4 shrink-0" /> },
+  const navItems: {
+    id: NavTab;
+    href: string;
+    label: string;
+    icon: React.ReactNode;
+  }[] = [
+    {
+      id: "playground",
+      href: "/",
+      label: "Playground",
+      icon: <Code className="h-4 w-4 shrink-0" />,
+    },
+    {
+      id: "docs",
+      href: "/tai-lieu",
+      label: "Tài liệu",
+      icon: <BookOpen className="h-4 w-4 shrink-0" />,
+    },
+    {
+      id: "examples",
+      href: "/vi-du",
+      label: "Ví dụ",
+      icon: <FolderCode className="h-4 w-4 shrink-0" />,
+    },
+    {
+      id: "exercises",
+      href: "/bai-tap",
+      label: "Bài tập",
+      icon: <GraduationCap className="h-4 w-4 shrink-0" />,
+    },
+    {
+      id: "teacher",
+      href: "/giao-vien",
+      label: "Giáo viên",
+      icon: <School className="h-4 w-4 shrink-0" />,
+    },
   ];
 
   return (
     <div className="flex min-h-screen lg:h-screen w-full max-w-full flex-col overflow-x-hidden lg:overflow-hidden bg-emerald-50/40">
       {/* Thanh điều hướng chính */}
       <header className="flex w-full flex-col gap-2 border-b border-emerald-200 bg-gradient-to-r from-emerald-700 to-teal-700 px-3 py-2.5 text-white shadow-sm md:flex-row md:items-center md:justify-between md:px-5">
-        <button
-          type="button"
-          onClick={() => navigateTab("playground")}
-          className="flex items-center gap-2.5 min-w-0 text-left cursor-pointer"
+        <a
+          href="/"
+          onClick={(e) => handleLinkClick(e, "/")}
+          className="flex items-center gap-2.5 min-w-0 text-left text-white no-underline"
         >
           <img
             src="/logo.png"
@@ -151,15 +295,15 @@ export function App() {
               Ngôn ngữ lập trình tiếng Việt
             </p>
           </div>
-        </button>
+        </a>
 
         <nav className="grid w-full grid-cols-5 gap-1 md:flex md:w-auto md:items-center md:gap-1">
           {navItems.map((item) => (
-            <button
+            <a
               key={item.id}
-              type="button"
-              onClick={() => navigateTab(item.id)}
-              className={`inline-flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 rounded-lg px-1 py-1.5 text-[10px] sm:text-xs font-semibold transition cursor-pointer whitespace-nowrap md:px-3 ${
+              href={item.href}
+              onClick={(e) => handleLinkClick(e, item.href)}
+              className={`inline-flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 rounded-lg px-1 py-1.5 text-[10px] sm:text-xs font-semibold transition whitespace-nowrap no-underline md:px-3 ${
                 activeTab === item.id
                   ? "bg-white text-emerald-800 shadow-xs"
                   : "text-emerald-50 hover:bg-white/15"
@@ -167,13 +311,14 @@ export function App() {
             >
               {item.icon}
               <span className="truncate max-w-full">{item.label}</span>
-            </button>
+            </a>
           ))}
         </nav>
       </header>
 
-      {(route.kind === "snippet" ||
-        (route.kind === "tab" && route.tab === "playground")) && (
+      {(route.kind === "playground" ||
+        route.kind === "snippet" ||
+        route.kind === "example") && (
         <PlaygroundPage
           externalCode={externalCode}
           onExternalCodeConsumed={() => setExternalCode(null)}
@@ -181,22 +326,32 @@ export function App() {
         />
       )}
 
-      {route.kind === "tab" && route.tab === "docs" && (
+      {route.kind === "docs" && (
         <Suspense fallback={<PageFallback />}>
-          <DocsPage onOpenInPlayground={openInPlayground} />
+          <DocsPage
+            onOpenInPlayground={openInPlayground}
+            initialSlug={route.slug}
+            onChapterChange={(slug) => navigateUrl(`/tai-lieu/${slug}`)}
+          />
         </Suspense>
       )}
-      {route.kind === "tab" && route.tab === "examples" && (
+
+      {route.kind === "examples" && (
         <Suspense fallback={<PageFallback />}>
           <ExamplesPage onOpenInPlayground={openInPlayground} />
         </Suspense>
       )}
-      {route.kind === "tab" && route.tab === "exercises" && (
+
+      {route.kind === "exercises" && (
         <Suspense fallback={<PageFallback />}>
-          <ExercisesPage />
+          <ExercisesPage
+            initialSlug={route.slug}
+            onExerciseChange={(slug) => navigateUrl(`/bai-tap/de/${slug}`)}
+          />
         </Suspense>
       )}
-      {route.kind === "tab" && route.tab === "teacher" && (
+
+      {route.kind === "teacher" && (
         <Suspense fallback={<PageFallback />}>
           <TeacherPage onNavigateUrl={navigateUrl} />
         </Suspense>
@@ -207,6 +362,7 @@ export function App() {
           <StudentAssignmentPage assignmentId={route.id} />
         </Suspense>
       )}
+
       {route.kind === "teacher_dashboard" && (
         <Suspense fallback={<PageFallback />}>
           <TeacherDashboardPage
@@ -214,6 +370,28 @@ export function App() {
             teacherKey={route.key}
           />
         </Suspense>
+      )}
+
+      {route.kind === "not_found" && (
+        <div className="flex flex-1 items-center justify-center p-6">
+          <div className="max-w-md rounded-2xl border border-emerald-200 bg-white p-6 text-center shadow-xs space-y-3">
+            <div className="text-3xl font-bold text-emerald-700">404</div>
+            <h2 className="text-base font-bold text-slate-800">
+              Không tìm thấy đường dẫn này
+            </h2>
+            <p className="text-xs text-slate-500 font-mono break-all">
+              {route.path}
+            </p>
+            <a
+              href="/"
+              onClick={(e) => handleLinkClick(e, "/")}
+              className="mt-2 inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700 no-underline"
+            >
+              <Home className="h-3.5 w-3.5" />
+              Quay về Playground
+            </a>
+          </div>
+        </div>
       )}
 
       {/* Footer bản quyền */}

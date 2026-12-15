@@ -3,7 +3,7 @@ import { EXAMPLES, type ExampleEntry } from "../examples/examplesData";
 import { highlightBambooCode } from "../editor/bambooHighlight";
 
 interface ExamplesPageProps {
-  onOpenInPlayground: (code: string) => void;
+  onOpenInPlayground: (code: string, slug?: string) => void;
 }
 
 const EXAMPLE_META: Record<string, { group: string; desc: string }> = {
@@ -121,7 +121,7 @@ export function ExamplesPage({ onOpenInPlayground }: ExamplesPageProps) {
 
                     <button
                       type="button"
-                      onClick={() => onOpenInPlayground(ex.code)}
+                      onClick={() => onOpenInPlayground(ex.code, ex.id)}
                       className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-700 cursor-pointer transition"
                     >
                       <Play className="h-3.5 w-3.5 fill-current" />
