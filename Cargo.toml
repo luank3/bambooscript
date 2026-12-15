@@ -14,4 +14,3 @@ license = "MIT"
 [profile.release]
 opt-level = "s"
 lto = true
-strip = "symbols"
