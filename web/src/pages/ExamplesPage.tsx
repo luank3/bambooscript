@@ -1,5 +1,6 @@
 import { Play, Sparkles } from "lucide-react";
 import { EXAMPLES, type ExampleEntry } from "../examples/examplesData";
+import { highlightBambooCode } from "../editor/bambooHighlight";
 
 interface ExamplesPageProps {
   onOpenInPlayground: (code: string) => void;
@@ -105,8 +106,8 @@ export function ExamplesPage({ onOpenInPlayground }: ExamplesPageProps) {
                       <p className="mt-1.5 text-xs text-slate-600 leading-relaxed">
                         {meta?.desc}
                       </p>
-                      <pre className="mt-3 max-h-28 overflow-x-auto overflow-y-hidden rounded-xl bg-slate-900 p-3 font-mono text-[11px] text-emerald-100">
-                        {ex.code}
+                      <pre className="mt-3 max-h-28 overflow-x-auto overflow-y-hidden rounded-xl bg-slate-900 p-3 font-mono text-[11px] text-slate-100">
+                        {highlightBambooCode(ex.code)}
                       </pre>
                     </div>
 
