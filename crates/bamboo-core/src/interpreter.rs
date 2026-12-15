@@ -2,7 +2,7 @@
 
 use std::cell::RefCell;
 use std::cmp::Ordering;
-use std::collections::{BTreeMap, HashMap, VecDeque};
+use std::collections::{BTreeMap, HashMap, HashSet, VecDeque};
 use std::rc::Rc;
 
 use crate::ast::{
@@ -12,7 +12,10 @@ use crate::ast::{
 use crate::builtins::{call_builtin, call_value_method, create_stdlib_module, GLOBAL_BUILTINS};
 use crate::error::{BambooError, ErrorKind, Span};
 use crate::parser::parse;
-use crate::stdlib::{ChartSpec, DrawCommand, TurtleState};
+use crate::stdlib::{
+    resolve_color, ChartSpec, DrawCommand, GameState, SoundCommand, SoundState, SpriteData,
+    TurtleState,
+};
 
 /// Giới hạn số bước thực thi mặc định (chống vòng lặp vô hạn).
 pub const DEFAULT_MAX_STEPS: usize = 100_000;
@@ -55,6 +58,7 @@ pub struct RunSessionResult {
     pub stdout: Vec<String>,
     pub draw_commands: Vec<DrawCommand>,
     pub charts: Vec<ChartSpec>,
+    pub sounds: Vec<SoundCommand>,
     pub trace: Vec<TraceFrame>,
     pub steps: usize,
 }
@@ -99,6 +103,7 @@ pub enum Value {
         instance: Rc<RefCell<InstanceData>>,
         parent_class: Rc<ClassDef>,
     },
+    Sprite(Rc<RefCell<SpriteData>>),
 }
 
 #[derive(Debug, Clone)]
@@ -146,6 +151,7 @@ impl Value {
             Value::Class(_) => "Lớp",
             Value::Instance(_) | Value::SuperProxy { .. } => "ThểHiện",
             Value::Module { .. } => "ThưViện",
+            Value::Sprite(_) => "NhânVật",
         }
     }
 
@@ -190,6 +196,7 @@ impl Value {
                         .is_some_and(|(_, bv)| v.eq_value(bv))
                 })
             }
+            (Value::Sprite(a), Value::Sprite(b)) => a.borrow().id == b.borrow().id,
             _ => false,
         }
     }
@@ -227,6 +234,7 @@ impl Value {
             Value::Instance(i) => format!("<thể_hiện {}>", i.borrow().class.name),
             Value::Module { name, .. } => format!("<thư_viện {}>", name),
             Value::SuperProxy { parent_class, .. } => format!("<kế_thừa {}>", parent_class.name),
+            Value::Sprite(s) => format!("<nhân_vật {}>", s.borrow().name),
         }
     }
 
@@ -265,6 +273,20 @@ impl Env {
 
     pub fn set_local(&mut self, name: String, value: Value) {
         self.vars.insert(name, value);
+    }
+
+    pub fn update_existing_or_local(&mut self, name: &str, value: Value) {
+        if self.vars.contains_key(name) {
+            self.vars.insert(name.to_string(), value);
+            return;
+        }
+        if let Some(ref p) = self.parent {
+            if p.borrow().get(name).is_some() {
+                p.borrow_mut().update_existing_or_local(name, value);
+                return;
+            }
+        }
+        self.vars.insert(name.to_string(), value);
     }
 
     pub fn collect_names(&self, out: &mut Vec<String>) {
@@ -312,6 +334,7 @@ pub struct RunResult {
     pub stdout: Vec<String>,
     pub draw_commands: Vec<DrawCommand>,
     pub charts: Vec<ChartSpec>,
+    pub sounds: Vec<SoundCommand>,
     pub steps: usize,
 }
 
@@ -354,6 +377,9 @@ pub struct Interpreter {
     pub inputs: VecDeque<String>,
     pub turtle: TurtleState,
     pub charts: Vec<ChartSpec>,
+    pub sound: SoundState,
+    pub game: GameState,
+    pub game_loop_fn: Option<Value>,
     pub steps: usize,
     pub max_steps: usize,
     pub interactive_input: bool,
@@ -393,6 +419,9 @@ impl Interpreter {
             inputs: VecDeque::from(inputs),
             turtle: TurtleState::default(),
             charts: Vec::new(),
+            sound: SoundState::default(),
+            game: GameState::default(),
+            game_loop_fn: None,
             steps: 0,
             max_steps,
             interactive_input: false,
@@ -476,6 +505,7 @@ impl Interpreter {
                 stdout: self.stdout.clone(),
                 draw_commands: self.turtle.commands.clone(),
                 charts: self.charts.clone(),
+                sounds: self.sound.commands.clone(),
                 steps: self.steps,
             }),
             Err(ExecInterrupt::Error(err)) => Err(err),
@@ -508,9 +538,33 @@ impl Interpreter {
             stdout: self.stdout.clone(),
             draw_commands: self.turtle.commands.clone(),
             charts: self.charts.clone(),
+            sounds: self.sound.commands.clone(),
             trace: self.trace.clone(),
             steps: self.steps,
         }
+    }
+
+    /// Thực thi 1 khung hình của vòng lặp `TròChơi.vòng_lặp(...)` với trạng thái phím bấm mới.
+    pub fn tick_game_frame(
+        &mut self,
+        pressed_keys: HashSet<String>,
+        max_steps_per_frame: usize,
+    ) -> Result<(), BambooError> {
+        self.game.pressed_keys = pressed_keys;
+        self.game.texts.clear();
+        self.sound.commands.clear();
+        self.stdout.clear();
+        self.steps = 0;
+        self.max_steps = max_steps_per_frame;
+
+        if self.game.game_over {
+            return Ok(());
+        }
+
+        if let Some(loop_fn) = self.game_loop_fn.clone() {
+            self.call_value(loop_fn, Vec::new(), HashMap::new(), Span::new(1, 1))?;
+        }
+        Ok(())
     }
 
     fn execute_program_internal(&mut self, program: &Program) -> Result<(), ExecInterrupt> {
@@ -857,13 +911,13 @@ impl Interpreter {
     ) -> Result<(), ExecInterrupt> {
         match target {
             AssignTarget::Ident(name) => {
-                let final_val = if op == AssignOp::Assign {
-                    rhs
+                if op == AssignOp::Assign {
+                    env.borrow_mut().set_local(name.clone(), rhs);
                 } else {
                     let cur = self.lookup_var(name, env, span)?;
-                    self.apply_compound_op(cur, op, rhs, span)?
-                };
-                env.borrow_mut().set_local(name.clone(), final_val);
+                    let final_val = self.apply_compound_op(cur, op, rhs, span)?;
+                    env.borrow_mut().update_existing_or_local(name, final_val);
+                }
                 Ok(())
             }
             AssignTarget::Index { object, index } => {
@@ -937,37 +991,141 @@ impl Interpreter {
             }
             AssignTarget::Attr { object, attr } => {
                 let obj_val = self.eval_expr(object, env)?;
-                let Value::Instance(inst_rc) = obj_val else {
-                    return Err(BambooError::new(
+                match obj_val {
+                    Value::Instance(inst_rc) => {
+                        let new_val = if op == AssignOp::Assign {
+                            rhs
+                        } else {
+                            let cur = inst_rc
+                                .borrow()
+                                .fields
+                                .get(attr)
+                                .cloned()
+                                .ok_or_else(|| {
+                                    BambooError::new(
+                                        ErrorKind::LoiTenBien,
+                                        span.line,
+                                        span.col,
+                                        format!("Đối tượng chưa có thuộc tính `{}`.", attr),
+                                        None,
+                                    )
+                                })?;
+                            self.apply_compound_op(cur, op, rhs, span)?
+                        };
+                        inst_rc.borrow_mut().fields.insert(attr.clone(), new_val);
+                        Ok(())
+                    }
+                    Value::Sprite(sprite_rc) => {
+                        let to_num = |v: Value| -> Result<f64, BambooError> {
+                            match v {
+                                Value::Int(n) => Ok(n as f64),
+                                Value::Float(f) => Ok(f),
+                                other => Err(BambooError::new(
+                                    ErrorKind::LoiKieuDuLieu,
+                                    span.line,
+                                    span.col,
+                                    format!(
+                                        "Thuộc tính `{}` của NhânVật phải là số, không phải `{}`.",
+                                        attr,
+                                        other.type_name()
+                                    ),
+                                    None,
+                                )),
+                            }
+                        };
+                        let mut sp = sprite_rc.borrow_mut();
+                        match attr.as_str() {
+                            "x" => {
+                                let new_v = if op == AssignOp::Assign {
+                                    to_num(rhs)?
+                                } else {
+                                    let res = self.apply_compound_op(
+                                        Value::Float(sp.x),
+                                        op,
+                                        rhs,
+                                        span,
+                                    )?;
+                                    to_num(res)?
+                                };
+                                sp.x = new_v;
+                            }
+                            "y" => {
+                                let new_v = if op == AssignOp::Assign {
+                                    to_num(rhs)?
+                                } else {
+                                    let res = self.apply_compound_op(
+                                        Value::Float(sp.y),
+                                        op,
+                                        rhs,
+                                        span,
+                                    )?;
+                                    to_num(res)?
+                                };
+                                sp.y = new_v;
+                            }
+                            "rộng" => {
+                                let new_v = if op == AssignOp::Assign {
+                                    to_num(rhs)?
+                                } else {
+                                    let res = self.apply_compound_op(
+                                        Value::Float(sp.width),
+                                        op,
+                                        rhs,
+                                        span,
+                                    )?;
+                                    to_num(res)?
+                                };
+                                sp.width = new_v.max(1.0);
+                            }
+                            "cao" => {
+                                let new_v = if op == AssignOp::Assign {
+                                    to_num(rhs)?
+                                } else {
+                                    let res = self.apply_compound_op(
+                                        Value::Float(sp.height),
+                                        op,
+                                        rhs,
+                                        span,
+                                    )?;
+                                    to_num(res)?
+                                };
+                                sp.height = new_v.max(1.0);
+                            }
+                            "màu" => {
+                                sp.color = resolve_color(&rhs.to_display_string());
+                            }
+                            "biểu_tượng" => {
+                                sp.icon = rhs.to_display_string();
+                            }
+                            "ẩn" => {
+                                sp.hidden = rhs.is_truthy();
+                            }
+                            _ => {
+                                return Err(BambooError::new(
+                                    ErrorKind::LoiTenBien,
+                                    span.line,
+                                    span.col,
+                                    format!("NhânVật không có thuộc tính `{}`.", attr),
+                                    Some("Các thuộc tính hợp lệ: `x`, `y`, `rộng`, `cao`, `màu`, `biểu_tượng`, `ẩn`.".into()),
+                                )
+                                .into());
+                            }
+                        }
+                        Ok(())
+                    }
+                    other => Err(BambooError::new(
                         ErrorKind::LoiKieuDuLieu,
                         span.line,
                         span.col,
-                        format!("Không thể gán thuộc tính `{}` cho kiểu `{}`.", attr, obj_val.type_name()),
+                        format!(
+                            "Không thể gán thuộc tính `{}` cho kiểu `{}`.",
+                            attr,
+                            other.type_name()
+                        ),
                         None,
                     )
-                    .into());
-                };
-                let new_val = if op == AssignOp::Assign {
-                    rhs
-                } else {
-                    let cur = inst_rc
-                        .borrow()
-                        .fields
-                        .get(attr)
-                        .cloned()
-                        .ok_or_else(|| {
-                            BambooError::new(
-                                ErrorKind::LoiTenBien,
-                                span.line,
-                                span.col,
-                                format!("Đối tượng chưa có thuộc tính `{}`.", attr),
-                                None,
-                            )
-                        })?;
-                    self.apply_compound_op(cur, op, rhs, span)?
-                };
-                inst_rc.borrow_mut().fields.insert(attr.clone(), new_val);
-                Ok(())
+                    .into()),
+                }
             }
         }
     }
@@ -1454,6 +1612,30 @@ impl Interpreter {
                         format!("Lớp cha `{}` không có phương thức `{}`.", parent_class.name, attr),
                         None,
                     ))
+                }
+            }
+            Value::Sprite(ref sprite_rc) => {
+                let sp = sprite_rc.borrow();
+                match attr {
+                    "x" => Ok(Value::Float(sp.x)),
+                    "y" => Ok(Value::Float(sp.y)),
+                    "rộng" => Ok(Value::Float(sp.width)),
+                    "cao" => Ok(Value::Float(sp.height)),
+                    "màu" => Ok(Value::String(sp.color.clone())),
+                    "biểu_tượng" => Ok(Value::String(sp.icon.clone())),
+                    "ẩn" => Ok(Value::Bool(sp.hidden)),
+                    "tên" => Ok(Value::String(sp.name.clone())),
+                    "di_chuyển" => Ok(Value::BoundMethod {
+                        receiver: Box::new(Value::Sprite(Rc::clone(sprite_rc))),
+                        method: "di_chuyển".to_string(),
+                    }),
+                    _ => Err(BambooError::new(
+                        ErrorKind::LoiTenBien,
+                        span.line,
+                        span.col,
+                        format!("NhânVật không có thuộc tính hay phương thức `{}`.", attr),
+                        None,
+                    )),
                 }
             }
             Value::List(_) | Value::String(_) | Value::Dict(_) => Ok(Value::BoundMethod {
@@ -1972,6 +2154,7 @@ pub fn run_session(
                 stdout: Vec::new(),
                 draw_commands: Vec::new(),
                 charts: Vec::new(),
+                sounds: Vec::new(),
                 trace: Vec::new(),
                 steps: 0,
             };

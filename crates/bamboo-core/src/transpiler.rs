@@ -166,6 +166,12 @@ impl Transpiler {
                 "BiểuĐồ" => {
                     self.imports.insert("import matplotlib.pyplot as plt".into());
                 }
+                "ÂmThanh" => {
+                    self.imports.insert("# Thư viện âm thanh Bamboo".into());
+                }
+                "TròChơi" => {
+                    self.imports.insert("# Thư viện trò chơi 2D Bamboo".into());
+                }
                 other => {
                     self.imports.insert(format!("import {}", other));
                 }
@@ -339,6 +345,8 @@ impl Transpiler {
             "lấy" => "get",
             // Lớp / OOP
             "khởi_tạo" => "__init__",
+            // TròChơi
+            "di_chuyển" => "move",
             other => other,
         }
     }

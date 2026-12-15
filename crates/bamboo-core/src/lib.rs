@@ -16,5 +16,7 @@ pub use interpreter::{
 };
 pub use lexer::tokenize;
 pub use parser::parse;
-pub use stdlib::{ChartKind, ChartSpec, DrawCommand};
+pub use stdlib::{
+    ChartKind, ChartSpec, DrawCommand, GameState, GameText, SoundCommand, SpriteData,
+};
 pub use transpiler::to_python;

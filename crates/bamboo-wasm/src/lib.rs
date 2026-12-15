@@ -1,8 +1,10 @@
 //! Lớp vỏ wasm-bindgen cho Bamboo Script xuất API JSON cho Web Worker.
 
+use std::collections::HashSet;
+
 use bamboo_core::{
     parse, run_session, to_python, BambooError, ChartSpec, DrawCommand, Interpreter, RunStatus,
-    TraceFrame, TraceVar, DEFAULT_MAX_STEPS,
+    SoundCommand, TraceFrame, TraceVar, DEFAULT_MAX_STEPS,
 };
 use serde::Serialize;
 use wasm_bindgen::prelude::*;
@@ -146,6 +148,42 @@ impl From<&ChartSpec> for ChartJson {
 }
 
 #[derive(Serialize)]
+#[serde(tag = "type", rename_all = "snake_case")]
+enum SoundCommandJson {
+    Tone {
+        instrument: String,
+        freq: f64,
+        duration: f64,
+    },
+    Rest {
+        duration: f64,
+    },
+    Effect {
+        name: String,
+    },
+}
+
+impl From<&SoundCommand> for SoundCommandJson {
+    fn from(s: &SoundCommand) -> Self {
+        match s {
+            SoundCommand::Tone {
+                instrument,
+                freq,
+                duration,
+            } => SoundCommandJson::Tone {
+                instrument: instrument.clone(),
+                freq: *freq,
+                duration: *duration,
+            },
+            SoundCommand::Rest { duration } => SoundCommandJson::Rest {
+                duration: *duration,
+            },
+            SoundCommand::Effect { name } => SoundCommandJson::Effect { name: name.clone() },
+        }
+    }
+}
+
+#[derive(Serialize)]
 struct StatsJson {
     steps: usize,
     duration_ms: f64,
@@ -157,6 +195,7 @@ struct RunResponseJson {
     stdout: Vec<String>,
     draw_commands: Vec<DrawCommandJson>,
     charts: Vec<ChartJson>,
+    sounds: Vec<SoundCommandJson>,
     python_code: Option<String>,
     error: Option<ErrorJson>,
     stats: StatsJson,
@@ -212,6 +251,7 @@ struct SessionResponseJson {
     stdout: Vec<String>,
     draw_commands: Vec<DrawCommandJson>,
     charts: Vec<ChartJson>,
+    sounds: Vec<SoundCommandJson>,
     trace: Vec<TraceFrameJson>,
     python_code: Option<String>,
     error: Option<ErrorJson>,
@@ -257,6 +297,7 @@ pub fn run_bamboo(source: &str, inputs_json: &str, max_steps: usize) -> String {
                     stdout: Vec::new(),
                     draw_commands: Vec::new(),
                     charts: Vec::new(),
+                    sounds: Vec::new(),
                     python_code: None,
                     error: Some(ErrorJson {
                         loai_loi: "LỗiĐầuVào".to_string(),
@@ -283,6 +324,7 @@ pub fn run_bamboo(source: &str, inputs_json: &str, max_steps: usize) -> String {
                 stdout: Vec::new(),
                 draw_commands: Vec::new(),
                 charts: Vec::new(),
+                sounds: Vec::new(),
                 python_code: None,
                 error: Some(ErrorJson::from(&err)),
                 stats: StatsJson {
@@ -313,6 +355,7 @@ pub fn run_bamboo(source: &str, inputs_json: &str, max_steps: usize) -> String {
             stdout: res.stdout,
             draw_commands: res.draw_commands.iter().map(DrawCommandJson::from).collect(),
             charts: res.charts.iter().map(ChartJson::from).collect(),
+            sounds: res.sounds.iter().map(SoundCommandJson::from).collect(),
             python_code,
             error: None,
             stats: StatsJson {
@@ -330,6 +373,7 @@ pub fn run_bamboo(source: &str, inputs_json: &str, max_steps: usize) -> String {
                 .map(DrawCommandJson::from)
                 .collect(),
             charts: interp.charts.iter().map(ChartJson::from).collect(),
+            sounds: interp.sound.commands.iter().map(SoundCommandJson::from).collect(),
             python_code,
             error: Some(ErrorJson::from(&err)),
             stats: StatsJson {
@@ -366,6 +410,7 @@ pub fn run_bamboo_session(
                     stdout: Vec::new(),
                     draw_commands: Vec::new(),
                     charts: Vec::new(),
+                    sounds: Vec::new(),
                     trace: Vec::new(),
                     python_code: None,
                     error: Some(ErrorJson {
@@ -431,6 +476,7 @@ pub fn run_bamboo_session(
         stdout: res.stdout,
         draw_commands: res.draw_commands.iter().map(DrawCommandJson::from).collect(),
         charts: res.charts.iter().map(ChartJson::from).collect(),
+        sounds: res.sounds.iter().map(SoundCommandJson::from).collect(),
         trace: res.trace.iter().map(TraceFrameJson::from).collect(),
         python_code,
         error,
@@ -482,6 +528,164 @@ pub fn check_syntax(source: &str) -> String {
         },
     };
     serde_json::to_string(&resp).unwrap_or_else(|_| "{}".to_string())
+}
+
+#[derive(Serialize)]
+struct SpriteJson {
+    id: usize,
+    name: String,
+    x: f64,
+    y: f64,
+    width: f64,
+    height: f64,
+    color: String,
+    icon: String,
+    hidden: bool,
+}
+
+#[derive(Serialize)]
+struct GameTextJson {
+    text: String,
+    x: f64,
+    y: f64,
+    color: String,
+}
+
+#[derive(Serialize)]
+struct GameSnapshotJson {
+    width: f64,
+    height: f64,
+    background: String,
+    sprites: Vec<SpriteJson>,
+    texts: Vec<GameTextJson>,
+    score: i64,
+    game_over: bool,
+    message: String,
+    sounds: Vec<SoundCommandJson>,
+    stdout: Vec<String>,
+    error: Option<ErrorJson>,
+}
+
+/// Phiên chạy game 2D bền vững giữa các khung hình (~30-60fps).
+#[wasm_bindgen]
+pub struct BambooGameSession {
+    interp: Interpreter,
+    init_error: Option<BambooError>,
+}
+
+#[wasm_bindgen]
+impl BambooGameSession {
+    #[wasm_bindgen(constructor)]
+    pub fn new(source: &str, seed: u64) -> Self {
+        let mut interp = Interpreter::new(Vec::new(), DEFAULT_MAX_STEPS);
+        let effective_seed = if seed == 0 {
+            #[cfg(target_arch = "wasm32")]
+            {
+                js_random_seed() as u64
+            }
+            #[cfg(not(target_arch = "wasm32"))]
+            {
+                0x9E37_79B9_7F4A_7C15u64
+            }
+        } else {
+            seed
+        };
+        interp.set_seed(effective_seed);
+
+        let init_error = match parse(source) {
+            Ok(program) => interp.execute_program(&program).err(),
+            Err(err) => Some(err),
+        };
+
+        Self { interp, init_error }
+    }
+
+    fn build_snapshot(&self, frame_error: Option<&BambooError>) -> String {
+        let sprites = self
+            .interp
+            .game
+            .sprites
+            .iter()
+            .map(|s| {
+                let sp = s.borrow();
+                SpriteJson {
+                    id: sp.id,
+                    name: sp.name.clone(),
+                    x: sp.x,
+                    y: sp.y,
+                    width: sp.width,
+                    height: sp.height,
+                    color: sp.color.clone(),
+                    icon: sp.icon.clone(),
+                    hidden: sp.hidden,
+                }
+            })
+            .collect();
+
+        let texts = self
+            .interp
+            .game
+            .texts
+            .iter()
+            .map(|t| GameTextJson {
+                text: t.text.clone(),
+                x: t.x,
+                y: t.y,
+                color: t.color.clone(),
+            })
+            .collect();
+
+        let snap = GameSnapshotJson {
+            width: self.interp.game.width,
+            height: self.interp.game.height,
+            background: self.interp.game.background.clone(),
+            sprites,
+            texts,
+            score: self.interp.game.score,
+            game_over: self.interp.game.game_over,
+            message: self.interp.game.message.clone(),
+            sounds: self
+                .interp
+                .sound
+                .commands
+                .iter()
+                .map(SoundCommandJson::from)
+                .collect(),
+            stdout: self.interp.stdout.clone(),
+            error: frame_error.map(ErrorJson::from),
+        };
+
+        serde_json::to_string(&snap).unwrap_or_else(|_| "{}".to_string())
+    }
+
+    pub fn initial_snapshot(&self) -> String {
+        self.build_snapshot(self.init_error.as_ref())
+    }
+
+    pub fn tick(&mut self, pressed_keys_json: &str, max_steps_per_frame: usize) -> String {
+        if let Some(ref err) = self.init_error {
+            return self.build_snapshot(Some(err));
+        }
+
+        let keys: HashSet<String> = if pressed_keys_json.trim().is_empty() {
+            HashSet::new()
+        } else {
+            serde_json::from_str::<Vec<String>>(pressed_keys_json)
+                .unwrap_or_default()
+                .into_iter()
+                .map(|k| k.trim().to_lowercase())
+                .collect()
+        };
+
+        let limit = if max_steps_per_frame == 0 {
+            20_000
+        } else {
+            max_steps_per_frame
+        };
+
+        let err = self.interp.tick_game_frame(keys, limit).err();
+        self.build_snapshot(err.as_ref())
+    }
 }
 
 #[cfg(test)]
@@ -596,5 +800,38 @@ hiện(\"Chào {tên}\")
         assert_eq!(v2["status"], "completed");
         assert_eq!(v2["stdout"][0], "Chào Bình");
         assert!(v2["trace"].as_array().unwrap().len() >= 2);
+    }
+
+    #[test]
+    fn test_wasm_game_session_multi_frame_ticks() {
+        let src = "\
+sử_dụng TròChơi
+sử_dụng ÂmThanh
+TròChơi.tạo_màn_hình(300, 200)
+p = TròChơi.tạo_nhân_vật(\"p\", 10, 10, 20, 20)
+s = 0
+hàm cập_nhật():
+    nếu TròChơi.phím_đang_bấm(\"phải\"):
+        p.di_chuyển(5, 0)
+        s += 1
+        TròChơi.điểm(s)
+        ÂmThanh.hiệu_ứng(\"ăn_điểm\")
+    nếu s >= 2:
+        TròChơi.kết_thúc(\"Thắng!\")
+TròChơi.vòng_lặp(cập_nhật)
+";
+        let mut session = BambooGameSession::new(src, 1);
+
+        let f1: JsonValue = serde_json::from_str(&session.tick(r#"["phải"]"#, 20_000)).unwrap();
+        assert_eq!(f1["score"], 1);
+        assert_eq!(f1["game_over"], false);
+        assert_eq!(f1["sprites"][0]["x"], 15.0);
+        assert_eq!(f1["sounds"][0]["type"], "effect");
+
+        let f2: JsonValue = serde_json::from_str(&session.tick(r#"["phải"]"#, 20_000)).unwrap();
+        assert_eq!(f2["score"], 2);
+        assert_eq!(f2["game_over"], true);
+        assert_eq!(f2["message"], "Thắng!");
+        assert_eq!(f2["sprites"][0]["x"], 20.0);
     }
 }

@@ -85,6 +85,21 @@ const ITEMS: BambooCompletionItem[] = [
   { label: "BiểuĐồ.vẽ_đường", type: "method", detail: "Vẽ biểu đồ đường", apply: "BiểuĐồ.vẽ_đường(" },
   { label: "BiểuĐồ.vẽ_tròn", type: "method", detail: "Vẽ biểu đồ tròn", apply: "BiểuĐồ.vẽ_tròn(" },
   { label: "BiểuĐồ.vẽ_hàm", type: "method", detail: "Vẽ đồ thị hàm số", apply: "BiểuĐồ.vẽ_hàm(" },
+  { label: "ÂmThanh", type: "namespace", detail: "Thư viện phát nhạc & hiệu ứng Web Audio" },
+  { label: "ÂmThanh.nhạc_cụ", type: "method", detail: "Chọn nhạc cụ (piano, sin, vuông...)", apply: "ÂmThanh.nhạc_cụ(\"" },
+  { label: "ÂmThanh.phát_nốt", type: "method", detail: "Phát nốt nhạc (C4, D4, A4...)", apply: "ÂmThanh.phát_nốt(\"" },
+  { label: "ÂmThanh.phát_tần_số", type: "method", detail: "Phát âm thanh theo Hz", apply: "ÂmThanh.phát_tần_số(" },
+  { label: "ÂmThanh.nghỉ", type: "method", detail: "Nghỉ theo giây", apply: "ÂmThanh.nghỉ(" },
+  { label: "ÂmThanh.hiệu_ứng", type: "method", detail: "Hiệu ứng game (ăn_điểm, nhảy, thắng, thua)", apply: "ÂmThanh.hiệu_ứng(\"" },
+  { label: "TròChơi", type: "namespace", detail: "Thư viện làm mini-game 2D" },
+  { label: "TròChơi.tạo_màn_hình", type: "method", detail: "Tạo màn hình game 2D", apply: "TròChơi.tạo_màn_hình(" },
+  { label: "TròChơi.tạo_nhân_vật", type: "method", detail: "Tạo nhân vật (sprite)", apply: "TròChơi.tạo_nhân_vật(\"" },
+  { label: "TròChơi.phím_đang_bấm", type: "method", detail: "Kiểm tra phím trái/phải/lên/xuống/cách", apply: "TròChơi.phím_đang_bấm(\"" },
+  { label: "TròChơi.va_chạm", type: "method", detail: "Kiểm tra va chạm AABB giữa 2 nhân vật", apply: "TròChơi.va_chạm(" },
+  { label: "TròChơi.điểm", type: "method", detail: "Cập nhật điểm số game", apply: "TròChơi.điểm(" },
+  { label: "TròChơi.hiện_chữ", type: "method", detail: "Vẽ chữ lên màn hình game", apply: "TròChơi.hiện_chữ(" },
+  { label: "TròChơi.kết_thúc", type: "method", detail: "Kết thúc game và hiện thông báo", apply: "TròChơi.kết_thúc(\"" },
+  { label: "TròChơi.vòng_lặp", type: "method", detail: "Đăng ký hàm cập nhật mỗi khung hình", apply: "TròChơi.vòng_lặp(" },
 ];
 
 function bambooCompletionSource(context: CompletionContext): CompletionResult | null {

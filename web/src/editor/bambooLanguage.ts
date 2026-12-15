@@ -42,6 +42,8 @@ const BUILTINS = new Set([
   "BútVẽ",
   "Toán",
   "BiểuĐồ",
+  "ÂmThanh",
+  "TròChơi",
 ]);
 
 interface BambooState {

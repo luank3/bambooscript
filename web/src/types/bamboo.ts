@@ -40,11 +40,50 @@ export interface RunStats {
   duration_ms: number;
 }
 
+export type SoundCommand =
+  | { type: "tone"; instrument: string; freq: number; duration: number }
+  | { type: "rest"; duration: number }
+  | { type: "effect"; name: string };
+
+export interface GameSprite {
+  id: number;
+  name: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  color: string;
+  icon: string;
+  hidden: boolean;
+}
+
+export interface GameText {
+  text: string;
+  x: number;
+  y: number;
+  color: string;
+}
+
+export interface GameSnapshot {
+  width: number;
+  height: number;
+  background: string;
+  sprites: GameSprite[];
+  texts: GameText[];
+  score: number;
+  game_over: boolean;
+  message: string;
+  sounds: SoundCommand[];
+  stdout: string[];
+  error: BambooError | null;
+}
+
 export interface RunResult {
   ok: boolean;
   stdout: string[];
   draw_commands: DrawCommand[];
   charts: ChartSpec[];
+  sounds: SoundCommand[];
   python_code: string | null;
   error: BambooError | null;
   stats: RunStats;
@@ -95,6 +134,7 @@ export interface SessionResult {
   stdout: string[];
   draw_commands: DrawCommand[];
   charts: ChartSpec[];
+  sounds: SoundCommand[];
   trace: TraceFrame[];
   python_code: string | null;
   error: BambooError | null;

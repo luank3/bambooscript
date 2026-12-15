@@ -49,6 +49,8 @@ const BUILTINS = new Set([
   "BútVẽ",
   "Toán",
   "BiểuĐồ",
+  "ÂmThanh",
+  "TròChơi",
 ]);
 
 const OPERATOR_RE = /^(\*\*|\/\/=?|[+\-*/=<>!]=?|[%])$/;

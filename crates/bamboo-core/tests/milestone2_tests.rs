@@ -3,7 +3,8 @@ use std::path::PathBuf;
 use std::process::Command;
 
 use bamboo_core::{
-    run, run_session, to_python, ChartKind, DrawCommand, ErrorKind, RunStatus, DEFAULT_MAX_STEPS,
+    run, run_session, to_python, ChartKind, DrawCommand, ErrorKind, RunStatus, SoundCommand,
+    DEFAULT_MAX_STEPS,
 };
 
 #[test]
@@ -242,7 +243,7 @@ fn test_all_10_examples_run_and_match_python3() {
         .filter(|p| p.extension().and_then(|s| s.to_str()) == Some("bs"))
         .collect();
     files.sort();
-    assert_eq!(files.len(), 10, "Phải có đủ 10 tệp ví dụ .bs");
+    assert!(files.len() >= 10, "Phải có ít nhất 10 tệp ví dụ .bs");
 
     let has_python3 = Command::new("python3").arg("--version").output().is_ok();
 
@@ -270,7 +271,9 @@ fn test_all_10_examples_run_and_match_python3() {
             || name.starts_with("06_")
             || name.starts_with("07_")
             || name.starts_with("08_")
-            || name.starts_with("09_");
+            || name.starts_with("09_")
+            || name.starts_with("11_")
+            || name.starts_with("12_");
 
         if has_python3 && !uses_gui {
             let py_out = Command::new("python3")
@@ -401,4 +404,50 @@ BútVẽ.đi(50)
         .variables
         .iter()
         .any(|v| v.name == "x" && v.value == "5"));
+}
+
+#[test]
+fn test_am_thanh_play_note_and_effects() {
+    let src = "\
+sử_dụng ÂmThanh
+ÂmThanh.nhạc_cụ(\"sin\")
+ÂmThanh.phát_nốt(\"A4\", 0.5)
+ÂmThanh.nghỉ(0.1)
+ÂmThanh.hiệu_ứng(\"ăn_điểm\")
+";
+    let res = run(src, vec![], DEFAULT_MAX_STEPS).unwrap();
+    assert_eq!(res.sounds.len(), 3);
+    match &res.sounds[0] {
+        SoundCommand::Tone {
+            instrument,
+            freq,
+            duration,
+        } => {
+            assert_eq!(instrument, "sin");
+            assert!((freq - 440.0).abs() < 0.01);
+            assert!((duration - 0.5).abs() < 0.001);
+        }
+        other => panic!("Expected Tone, got {:?}", other),
+    }
+    assert_eq!(res.sounds[1], SoundCommand::Rest { duration: 0.1 });
+    assert_eq!(
+        res.sounds[2],
+        SoundCommand::Effect {
+            name: "ăn_điểm".into()
+        }
+    );
+}
+
+#[test]
+fn test_tro_choi_sprite_collision_and_movement() {
+    let src = "\
+sử_dụng TròChơi
+a = TròChơi.tạo_nhân_vật(\"a\", 0, 0, 20, 20)
+b = TròChơi.tạo_nhân_vật(\"b\", 30, 0, 20, 20)
+hiện(TròChơi.va_chạm(a, b))
+a.di_chuyển(15, 0)
+hiện(a.x, TròChơi.va_chạm(a, b))
+";
+    let res = run(src, vec![], DEFAULT_MAX_STEPS).unwrap();
+    assert_eq!(res.stdout, vec!["sai", "15.0 đúng"]);
 }

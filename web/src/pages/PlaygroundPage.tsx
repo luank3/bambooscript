@@ -6,6 +6,7 @@ import {
   ChevronRight,
   Code2,
   Download,
+  Gamepad2,
   Pause,
   PenTool,
   Play,
@@ -14,19 +15,24 @@ import {
   Square,
   StepForward,
   Terminal,
+  Volume2,
+  VolumeX,
   X,
 } from "lucide-react";
 import { BambooEditor } from "../editor/BambooEditor";
 import { ConsolePane } from "../components/ConsolePane";
 import { TurtleCanvas } from "../components/TurtleCanvas";
 import { ChartRenderer } from "../components/ChartRenderer";
+import { GameCanvas } from "../components/GameCanvas";
 import { PythonDiffPane } from "../components/PythonDiffPane";
 import { EXAMPLES } from "../examples/examplesData";
+import { soundPlayer } from "../audio/soundPlayer";
 import { BambooWorkerClient } from "../worker/bambooClient";
 import type {
   BambooError,
   ChartSpec,
   DrawCommand,
+  GameSnapshot,
   RunStats,
   SessionResult,
   SyntaxDiagnostic,
@@ -76,7 +82,7 @@ function createSessionSeed(): number {
   return Math.floor(Math.random() * 0x7fffffff) + 1;
 }
 
-type ResultTab = "console" | "turtle" | "charts";
+type ResultTab = "console" | "turtle" | "charts" | "game";
 
 interface PlaygroundPageProps {
   externalCode?: string | null;
@@ -95,6 +101,15 @@ export function PlaygroundPage({
   const [isRunning, setIsRunning] = useState<boolean>(false);
   const [hasRun, setHasRun] = useState<boolean>(false);
   const [copiedLink, setCopiedLink] = useState<boolean>(false);
+  const [muted, setMuted] = useState<boolean>(false);
+  const mutedRef = useRef<boolean>(false);
+  mutedRef.current = muted;
+
+  // Trạng thái Game 2D
+  const [gameSnapshot, setGameSnapshot] = useState<GameSnapshot | null>(null);
+  const [isGamePlaying, setIsGamePlaying] = useState<boolean>(false);
+  const pressedKeysRef = useRef<string[]>([]);
+  const gameLoopActiveRef = useRef<boolean>(false);
 
   // Phiên chạy tương tác (Suspend / Resume cho nhập())
   const [sessionSeed, setSessionSeed] = useState<number>(createSessionSeed);
@@ -124,6 +139,8 @@ export function PlaygroundPage({
     const client = new BambooWorkerClient();
     clientRef.current = client;
     return () => {
+      gameLoopActiveRef.current = false;
+      soundPlayer.stopAll();
       client.dispose();
       clientRef.current = null;
     };
@@ -197,6 +214,9 @@ export function PlaygroundPage({
     if (res.python_code) {
       setPythonCode(res.python_code);
     }
+    if (res.sounds && res.sounds.length > 0) {
+      soundPlayer.playSequence(res.sounds, mutedRef.current);
+    }
 
     if (res.status === "waiting_input") {
       setWaitingPrompt(res.input_prompt ?? "");
@@ -258,7 +278,114 @@ export function PlaygroundPage({
     }
   };
 
+  const startGameSession = async () => {
+    const client = clientRef.current;
+    if (!client) return;
+
+    gameLoopActiveRef.current = false;
+    soundPlayer.stopAll();
+    setIsStepMode(false);
+    setAutoPlay(false);
+    setWaitingPrompt(null);
+    setHasRun(true);
+    setIsRunning(true);
+    setRunError(null);
+
+    const seed = createSessionSeed();
+    try {
+      const initSnap = await client.gameInit(code, seed);
+      setGameSnapshot(initSnap);
+      if (initSnap.sounds.length > 0) {
+        soundPlayer.playSequence(initSnap.sounds, mutedRef.current);
+      }
+      if (initSnap.error) {
+        setRunError(initSnap.error);
+        setActiveTab("console");
+        setIsRunning(false);
+        setIsGamePlaying(false);
+        return;
+      }
+
+      setActiveTab("game");
+      if (initSnap.game_over) {
+        setIsRunning(false);
+        setIsGamePlaying(false);
+        return;
+      }
+
+      gameLoopActiveRef.current = true;
+      setIsGamePlaying(true);
+
+      let lastTick = performance.now();
+      const loop = async (now: number) => {
+        if (!gameLoopActiveRef.current || !clientRef.current) return;
+        if (now - lastTick >= 33) {
+          lastTick = now;
+          try {
+            const snap = await clientRef.current.gameTick(
+              pressedKeysRef.current,
+              20_000,
+            );
+            if (!gameLoopActiveRef.current) return;
+            setGameSnapshot(snap);
+            if (snap.sounds.length > 0) {
+              soundPlayer.playSequence(snap.sounds, mutedRef.current);
+            }
+            if (snap.stdout.length > 0) {
+              setStdout((prev) => [...prev, ...snap.stdout]);
+            }
+            if (snap.error) {
+              gameLoopActiveRef.current = false;
+              setIsGamePlaying(false);
+              setIsRunning(false);
+              setRunError(snap.error);
+              setActiveTab("console");
+              return;
+            }
+            if (snap.game_over) {
+              gameLoopActiveRef.current = false;
+              setIsGamePlaying(false);
+              setIsRunning(false);
+              return;
+            }
+          } catch {
+            gameLoopActiveRef.current = false;
+            setIsGamePlaying(false);
+            setIsRunning(false);
+            return;
+          }
+        }
+        if (gameLoopActiveRef.current) {
+          requestAnimationFrame(loop);
+        }
+      };
+
+      requestAnimationFrame(loop);
+    } catch (err) {
+      gameLoopActiveRef.current = false;
+      setIsGamePlaying(false);
+      setIsRunning(false);
+      setRunError({
+        loai_loi: "LỗiTròChơi",
+        dong: 1,
+        cot: 1,
+        thong_bao: err instanceof Error ? err.message : "Không thể khởi động trò chơi.",
+        goi_y: null,
+      });
+    }
+  };
+
   const handleRun = async () => {
+    const usesGame = /(?:^|\n)\s*(?:sử_dụng\s+TròChơi|từ\s+TròChơi\s+sử_dụng)/.test(
+      code,
+    );
+    if (usesGame) {
+      await startGameSession();
+      return;
+    }
+
+    gameLoopActiveRef.current = false;
+    setIsGamePlaying(false);
     setIsStepMode(false);
     setAutoPlay(false);
     const seed = createSessionSeed();
@@ -284,6 +411,9 @@ export function PlaygroundPage({
   };
 
   const handleStop = () => {
+    gameLoopActiveRef.current = false;
+    setIsGamePlaying(false);
+    soundPlayer.stopAll();
     clientRef.current?.stopAndReset();
     setIsRunning(false);
     setWaitingPrompt(null);
@@ -406,6 +536,24 @@ export function PlaygroundPage({
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              const next = !muted;
+              setMuted(next);
+              if (next) soundPlayer.stopAll();
+            }}
+            title={muted ? "Bật tiếng" : "Tắt tiếng"}
+            className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs font-medium transition cursor-pointer ${
+              muted
+                ? "border-rose-300 bg-rose-50 text-rose-700"
+                : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+            }`}
+          >
+            {muted ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
+            <span className="hidden sm:inline">{muted ? "Tắt tiếng" : "Âm thanh"}</span>
+          </button>
+
           <button
             type="button"
             onClick={() => setShowPython((s) => !s)}
@@ -699,6 +847,22 @@ export function PlaygroundPage({
                 </span>
               )}
             </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab("game")}
+              className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-t-lg px-3 sm:px-3.5 py-2 text-xs font-semibold border-b-2 transition cursor-pointer ${
+                activeTab === "game"
+                  ? "border-emerald-600 bg-white text-emerald-800"
+                  : "border-transparent text-slate-600 hover:text-slate-900"
+              }`}
+            >
+              <Gamepad2 className="h-3.5 w-3.5" />
+              Trò Chơi
+              {isGamePlaying && (
+                <span className="inline-block h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+              )}
+            </button>
           </div>
 
           <div className="flex-1 min-w-0 overflow-hidden">
@@ -718,6 +882,16 @@ export function PlaygroundPage({
               <TurtleCanvas commands={displayedDrawCommands} instant={isStepMode} />
             )}
             {activeTab === "charts" && <ChartRenderer charts={charts} />}
+            {activeTab === "game" && (
+              <GameCanvas
+                snapshot={gameSnapshot}
+                isPlaying={isGamePlaying}
+                onRestart={startGameSession}
+                onKeysChange={(keys) => {
+                  pressedKeysRef.current = keys;
+                }}
+              />
+            )}
           </div>
         </div>
       </div>

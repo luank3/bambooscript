@@ -1,5 +1,6 @@
 import type {
   CheckSyntaxResult,
+  GameSnapshot,
   RunResult,
   SessionResult,
   TranspileResult,
@@ -81,6 +82,23 @@ export class BambooWorkerClient {
       recordTrace,
     });
     return JSON.parse(json) as SessionResult;
+  }
+
+  async gameInit(source: string, seed: number): Promise<GameSnapshot> {
+    const json = await this.call({ type: "game_init", source, seed });
+    return JSON.parse(json) as GameSnapshot;
+  }
+
+  async gameTick(
+    pressedKeys: string[],
+    maxStepsPerFrame = 20_000,
+  ): Promise<GameSnapshot> {
+    const json = await this.call({
+      type: "game_tick",
+      pressedKeys,
+      maxStepsPerFrame,
+    });
+    return JSON.parse(json) as GameSnapshot;
   }
 
   async transpile(source: string): Promise<TranspileResult> {

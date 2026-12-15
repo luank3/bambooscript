@@ -21,6 +21,8 @@ const LABELS: Record<string, string> = {
   "08_do_thi_parabol": "08. Đồ thị parabol (BiểuĐồ)",
   "09_thong_ke_diem_thi": "09. Thống kê điểm thi",
   "10_quan_ly_hoc_sinh_oop": "10. Quản lý HọcSinh (OOP)",
+  "11_giai_dieu_vui": "11. Giai điệu vui (ÂmThanh)",
+  "12_game_hung_sao": "12. Game Hứng Sao (TròChơi)",
 };
 
 export const EXAMPLES: ExampleEntry[] = Object.entries(rawModules)

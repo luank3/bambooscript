@@ -47,6 +47,14 @@ const EXAMPLE_META: Record<string, { group: string; desc: string }> = {
     group: "Trò chơi & OOP",
     desc: "Minh họa lớp HọcSinh và HọcSinhGiỏi dùng kế_thừa().",
   },
+  "11_giai_dieu_vui": {
+    group: "Trò chơi & OOP",
+    desc: "Phát giai điệu piano bằng thư viện ÂmThanh (Web Audio API).",
+  },
+  "12_game_hung_sao": {
+    group: "Trò chơi & OOP",
+    desc: "Mini-game Hứng Sao kết hợp TròChơi 2D và hiệu ứng ÂmThanh.",
+  },
 };
 
 const GROUPS = [

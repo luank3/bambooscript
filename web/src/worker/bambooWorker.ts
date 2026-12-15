@@ -1,4 +1,5 @@
 import init, {
+  BambooGameSession,
   check_syntax,
   run_bamboo,
   run_bamboo_session,
@@ -22,10 +23,23 @@ type WorkerRequest =
       maxSteps: number;
       recordTrace: boolean;
     }
+  | {
+      id: number;
+      type: "game_init";
+      source: string;
+      seed: number;
+    }
+  | {
+      id: number;
+      type: "game_tick";
+      pressedKeys: string[];
+      maxStepsPerFrame: number;
+    }
   | { id: number; type: "transpile"; source: string }
   | { id: number; type: "check"; source: string };
 
 let readyPromise: Promise<unknown> | null = null;
+let gameSession: BambooGameSession | null = null;
 
 async function ensureReady() {
   if (!readyPromise) {
@@ -54,6 +68,31 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
         req.recordTrace,
       );
       self.postMessage({ id: req.id, type: "run_session", json });
+    } else if (req.type === "game_init") {
+      if (gameSession) {
+        gameSession.free();
+        gameSession = null;
+      }
+      gameSession = new BambooGameSession(
+        req.source,
+        BigInt(Math.max(1, Math.floor(req.seed))),
+      );
+      const json = gameSession.initial_snapshot();
+      self.postMessage({ id: req.id, type: "game_init", json });
+    } else if (req.type === "game_tick") {
+      if (!gameSession) {
+        self.postMessage({
+          id: req.id,
+          type: "error",
+          message: "Phiên TròChơi chưa được khởi tạo.",
+        });
+        return;
+      }
+      const json = gameSession.tick(
+        JSON.stringify(req.pressedKeys),
+        req.maxStepsPerFrame,
+      );
+      self.postMessage({ id: req.id, type: "game_tick", json });
     } else if (req.type === "transpile") {
       const json = transpile_to_python(req.source);
       self.postMessage({ id: req.id, type: "transpile", json });

@@ -161,13 +161,42 @@ pub fn create_stdlib_module(name: &str, span: Span) -> Result<Value, BambooError
                 );
             }
         }
+        "ÂmThanh" => {
+            for func in ["nhạc_cụ", "phát_nốt", "phát_tần_số", "nghỉ", "hiệu_ứng"] {
+                exports.insert(
+                    func.to_string(),
+                    Value::BuiltinFunction {
+                        name: format!("ÂmThanh.{}", func),
+                    },
+                );
+            }
+        }
+        "TròChơi" => {
+            for func in [
+                "tạo_màn_hình",
+                "tạo_nhân_vật",
+                "phím_đang_bấm",
+                "va_chạm",
+                "điểm",
+                "hiện_chữ",
+                "kết_thúc",
+                "vòng_lặp",
+            ] {
+                exports.insert(
+                    func.to_string(),
+                    Value::BuiltinFunction {
+                        name: format!("TròChơi.{}", func),
+                    },
+                );
+            }
+        }
         _ => {
             return Err(BambooError::new(
                 ErrorKind::LoiThucThi,
                 span.line,
                 span.col,
                 format!("Không tìm thấy thư viện `{}`.", name),
-                Some("Bamboo Script hiện hỗ trợ 3 thư viện tích hợp: `BútVẽ`, `Toán`, `BiểuĐồ`.".into()),
+                Some("Bamboo Script hiện hỗ trợ 5 thư viện tích hợp: `BútVẽ`, `Toán`, `BiểuĐồ`, `ÂmThanh`, `TròChơi`.".into()),
             ));
         }
     }
@@ -697,6 +726,205 @@ fn call_builtin_sync(
             });
             Ok(Value::Null)
         }
+
+        // ==================== ÂM THANH ====================
+        "ÂmThanh.nhạc_cụ" => {
+            if pos_args.len() != 1 {
+                return Err(err_arg_count(span, "ÂmThanh.nhạc_cụ", "1", pos_args.len()));
+            }
+            let kind = as_str(&pos_args[0], span, "Loại nhạc cụ")?;
+            if !interp.sound.set_instrument(kind) {
+                return Err(BambooError::new(
+                    ErrorKind::LoiThucThi,
+                    span.line,
+                    span.col,
+                    format!("Nhạc cụ `{}` chưa được hỗ trợ.", kind),
+                    Some("Hãy chọn một trong 5 loại: `\"piano\"`, `\"sin\"`, `\"vuông\"`, `\"tam_giác\"`, `\"răng_cưa\"`.".into()),
+                ));
+            }
+            Ok(Value::Null)
+        }
+        "ÂmThanh.phát_nốt" => {
+            if pos_args.is_empty() || pos_args.len() > 2 {
+                return Err(err_arg_count(span, "ÂmThanh.phát_nốt", "1 hoặc 2", pos_args.len()));
+            }
+            let note = as_str(&pos_args[0], span, "Tên nốt nhạc")?;
+            let dur_val = pos_args.get(1).or_else(|| kw_args.get("thời_lượng"));
+            let dur = match dur_val {
+                Some(v) => as_f64(v, span, "Thời lượng nốt")?,
+                None => 0.35,
+            };
+            if !interp.sound.play_note(note, dur) {
+                return Err(BambooError::new(
+                    ErrorKind::LoiThucThi,
+                    span.line,
+                    span.col,
+                    format!("Tên nốt `{}` không hợp lệ.", note),
+                    Some("Hãy dùng nốt chuẩn quốc tế như `\"C4\"`, `\"D4\"`, `\"F#4\"`, `\"A4\"`, `\"C5\"`.".into()),
+                ));
+            }
+            Ok(Value::Null)
+        }
+        "ÂmThanh.phát_tần_số" => {
+            if pos_args.is_empty() || pos_args.len() > 2 {
+                return Err(err_arg_count(span, "ÂmThanh.phát_tần_số", "1 hoặc 2", pos_args.len()));
+            }
+            let hz = as_f64(&pos_args[0], span, "Tần số Hz")?;
+            let dur_val = pos_args.get(1).or_else(|| kw_args.get("thời_lượng"));
+            let dur = match dur_val {
+                Some(v) => as_f64(v, span, "Thời lượng")?,
+                None => 0.3,
+            };
+            interp.sound.play_freq(hz, dur);
+            Ok(Value::Null)
+        }
+        "ÂmThanh.nghỉ" => {
+            if pos_args.len() > 1 {
+                return Err(err_arg_count(span, "ÂmThanh.nghỉ", "0 hoặc 1", pos_args.len()));
+            }
+            let dur_val = pos_args.first().or_else(|| kw_args.get("thời_lượng"));
+            let dur = match dur_val {
+                Some(v) => as_f64(v, span, "Thời lượng nghỉ")?,
+                None => 0.25,
+            };
+            interp.sound.rest(dur);
+            Ok(Value::Null)
+        }
+        "ÂmThanh.hiệu_ứng" => {
+            if pos_args.len() != 1 {
+                return Err(err_arg_count(span, "ÂmThanh.hiệu_ứng", "1", pos_args.len()));
+            }
+            let effect = as_str(&pos_args[0], span, "Tên hiệu ứng")?;
+            if !interp.sound.play_effect(effect) {
+                return Err(BambooError::new(
+                    ErrorKind::LoiThucThi,
+                    span.line,
+                    span.col,
+                    format!("Hiệu ứng `{}` chưa được hỗ trợ.", effect),
+                    Some("Các hiệu ứng có sẵn: `\"ăn_điểm\"`, `\"nhảy\"`, `\"thắng\"`, `\"thua\"`.".into()),
+                ));
+            }
+            Ok(Value::Null)
+        }
+
+        // ==================== TRÒ CHƠI ====================
+        "TròChơi.tạo_màn_hình" => {
+            if pos_args.len() > 3 {
+                return Err(err_arg_count(span, "TròChơi.tạo_màn_hình", "0 đến 3", pos_args.len()));
+            }
+            let w_val = pos_args.first().or_else(|| kw_args.get("rộng"));
+            let h_val = pos_args.get(1).or_else(|| kw_args.get("cao"));
+            let bg_val = pos_args.get(2).or_else(|| kw_args.get("nền"));
+            let w = match w_val {
+                Some(v) => as_f64(v, span, "Chiều rộng")?,
+                None => 480.0,
+            };
+            let h = match h_val {
+                Some(v) => as_f64(v, span, "Chiều cao")?,
+                None => 360.0,
+            };
+            let bg = match bg_val {
+                Some(v) => as_str(v, span, "Màu nền")?,
+                None => "#0f172a",
+            };
+            interp.game.create_screen(w, h, bg);
+            Ok(Value::Null)
+        }
+        "TròChơi.tạo_nhân_vật" => {
+            if pos_args.len() < 5 || pos_args.len() > 7 {
+                return Err(err_arg_count(span, "TròChơi.tạo_nhân_vật", "5 đến 7", pos_args.len()));
+            }
+            let sprite_name = as_str(&pos_args[0], span, "Tên nhân vật")?.to_string();
+            let x = as_f64(&pos_args[1], span, "Tọa độ x")?;
+            let y = as_f64(&pos_args[2], span, "Tọa độ y")?;
+            let w = as_f64(&pos_args[3], span, "Chiều rộng")?;
+            let h = as_f64(&pos_args[4], span, "Chiều cao")?;
+            let color_val = pos_args.get(5).or_else(|| kw_args.get("màu"));
+            let icon_val = pos_args.get(6).or_else(|| kw_args.get("biểu_tượng"));
+            let color = match color_val {
+                Some(v) => as_str(v, span, "Màu nhân vật")?,
+                None => "#22c55e",
+            };
+            let icon = match icon_val {
+                Some(v) => as_str(v, span, "Biểu tượng")?.to_string(),
+                None => String::new(),
+            };
+            let sprite = interp.game.create_sprite(sprite_name, x, y, w, h, color, icon);
+            Ok(Value::Sprite(sprite))
+        }
+        "TròChơi.phím_đang_bấm" => {
+            if pos_args.len() != 1 {
+                return Err(err_arg_count(span, "TròChơi.phím_đang_bấm", "1", pos_args.len()));
+            }
+            let key = as_str(&pos_args[0], span, "Tên phím")?;
+            Ok(Value::Bool(interp.game.is_key_pressed(key)))
+        }
+        "TròChơi.va_chạm" => {
+            if pos_args.len() != 2 {
+                return Err(err_arg_count(span, "TròChơi.va_chạm", "2", pos_args.len()));
+            }
+            let (Value::Sprite(a), Value::Sprite(b)) = (&pos_args[0], &pos_args[1]) else {
+                return Err(err_type(
+                    span,
+                    "`TròChơi.va_chạm(a, b)` cần hai đối tượng NhânVật.",
+                    "Hãy truyền hai nhân vật tạo bởi `TròChơi.tạo_nhân_vật(...)`.",
+                ));
+            };
+            Ok(Value::Bool(a.borrow().collides_with(&b.borrow())))
+        }
+        "TròChơi.điểm" => {
+            if pos_args.len() != 1 {
+                return Err(err_arg_count(span, "TròChơi.điểm", "1", pos_args.len()));
+            }
+            let score = as_i64(&pos_args[0], span, "Điểm số")?;
+            interp.game.enabled = true;
+            interp.game.score = score;
+            Ok(Value::Null)
+        }
+        "TròChơi.hiện_chữ" => {
+            if pos_args.len() < 3 || pos_args.len() > 4 {
+                return Err(err_arg_count(span, "TròChơi.hiện_chữ", "3 hoặc 4", pos_args.len()));
+            }
+            let text = pos_args[0].to_display_string();
+            let x = as_f64(&pos_args[1], span, "Tọa độ x")?;
+            let y = as_f64(&pos_args[2], span, "Tọa độ y")?;
+            let color_val = pos_args.get(3).or_else(|| kw_args.get("màu"));
+            let color = match color_val {
+                Some(v) => as_str(v, span, "Màu chữ")?,
+                None => "#ffffff",
+            };
+            interp.game.add_text(text, x, y, color);
+            Ok(Value::Null)
+        }
+        "TròChơi.kết_thúc" => {
+            if pos_args.len() > 1 {
+                return Err(err_arg_count(span, "TròChơi.kết_thúc", "0 hoặc 1", pos_args.len()));
+            }
+            let msg_val = pos_args.first().or_else(|| kw_args.get("thông_báo"));
+            let msg = match msg_val {
+                Some(v) => v.to_display_string(),
+                None => "Trò chơi kết thúc!".to_string(),
+            };
+            interp.game.finish(msg);
+            Ok(Value::Null)
+        }
+        "TròChơi.vòng_lặp" => {
+            if pos_args.len() != 1 {
+                return Err(err_arg_count(span, "TròChơi.vòng_lặp", "1", pos_args.len()));
+            }
+            match &pos_args[0] {
+                Value::Function(_) => {
+                    interp.game.enabled = true;
+                    interp.game_loop_fn = Some(pos_args[0].clone());
+                    Ok(Value::Null)
+                }
+                other => Err(err_type(
+                    span,
+                    format!("`TròChơi.vòng_lặp()` cần một Hàm, không phải `{}`.", other.type_name()),
+                    "Hãy định nghĩa `hàm cập_nhật():` rồi truyền `TròChơi.vòng_lặp(cập_nhật)`.",
+                )),
+            }
+        }
         _ => Err(BambooError::new(
             ErrorKind::LoiThucThi,
             span.line,
@@ -913,6 +1141,26 @@ pub fn call_value_method(
                 span.col,
                 format!("TừĐiển không có phương thức `{}`.", method),
                 None,
+            )),
+        },
+        Value::Sprite(sprite_rc) => match method {
+            "di_chuyển" => {
+                if pos_args.len() != 2 {
+                    return Err(err_arg_count(span, "di_chuyển", "2", pos_args.len()));
+                }
+                let dx = as_f64(&pos_args[0], span, "Độ dời dx")?;
+                let dy = as_f64(&pos_args[1], span, "Độ dời dy")?;
+                let mut sp = sprite_rc.borrow_mut();
+                sp.x += dx;
+                sp.y += dy;
+                Ok(Value::Null)
+            }
+            _ => Err(BambooError::new(
+                ErrorKind::LoiThucThi,
+                span.line,
+                span.col,
+                format!("NhânVật không có phương thức `{}`.", method),
+                Some("NhânVật hỗ trợ phương thức `di_chuyển(dx, dy)` và các thuộc tính `.x`, `.y`, `.rộng`, `.cao`, `.màu`, `.ẩn`.".into()),
             )),
         },
         other => Err(BambooError::new(
