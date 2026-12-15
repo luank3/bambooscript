@@ -1,0 +1,21 @@
+{
+  "name": "Bamboo Script — Ngôn ngữ lập trình tiếng Việt",
+  "short_name": "Bamboo Script",
+  "description": "Ngôn ngữ lập trình tiếng Việt (.bs) chạy bằng Rust + WebAssembly dành cho học sinh — Bản quyền thuộc về luank3.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#063b27",
+  "theme_color": "#065f46",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

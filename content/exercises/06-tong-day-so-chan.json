@@ -1,0 +1,18 @@
+{
+  "id": "06-tong-day-so-chan",
+  "tiêu_đề": "Tính tổng dãy số chẵn",
+  "cấp_học": "THCS",
+  "độ_khó": "Trung bình",
+  "mô_tả": "Nhập số nguyên dương `n`. Tính và in ra tổng các số chẵn từ `1` đến `n`.",
+  "mã_khởi_đầu": "n = số_nguyên(nhập())\ntổng_chẵn = 0\n",
+  "gợi_ý": [
+    "Dùng `mỗi x trong dãy_số(2, n + 1, 2):` để duyệt các số chẵn từ 2 đến n.",
+    "Cộng dồn `tổng_chẵn += x` rồi gọi `hiện(tổng_chẵn)`."
+  ],
+  "lời_giải_mẫu": "n = số_nguyên(nhập())\ntổng_chẵn = 0\nmỗi x trong dãy_số(2, n + 1, 2):\n    tổng_chẵn += x\nhiện(tổng_chẵn)",
+  "test_cases": [
+    { "inputs": ["10"], "expected_stdout": ["30"], "ẩn": false },
+    { "inputs": ["7"], "expected_stdout": ["12"], "ẩn": false },
+    { "inputs": ["1"], "expected_stdout": ["0"], "ẩn": true }
+  ]
+}

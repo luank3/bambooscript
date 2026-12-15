@@ -64,8 +64,8 @@ export function ExamplesPage({ onOpenInPlayground }: ExamplesPageProps) {
   }));
 
   return (
-    <div className="flex-1 overflow-y-auto bg-emerald-50/30 p-6 lg:p-8">
-      <div className="mx-auto max-w-6xl space-y-8">
+    <div className="flex-1 min-w-0 max-w-full overflow-y-auto bg-emerald-50/30 p-4 sm:p-6 lg:p-8">
+      <div className="mx-auto max-w-6xl space-y-8 min-w-0">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-xs">
             <Sparkles className="h-5 w-5" />
@@ -85,17 +85,17 @@ export function ExamplesPage({ onOpenInPlayground }: ExamplesPageProps) {
             <h3 className="text-sm font-bold uppercase tracking-wider text-emerald-800 border-b border-emerald-200 pb-1.5">
               {group}
             </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {items.map((ex: ExampleEntry) => {
                 const meta = EXAMPLE_META[ex.id];
                 return (
                   <div
                     key={ex.id}
-                    className="flex flex-col justify-between rounded-2xl border border-emerald-200 bg-white p-4 shadow-xs hover:shadow-md transition"
+                    className="flex min-w-0 flex-col justify-between rounded-2xl border border-emerald-200 bg-white p-4 shadow-xs hover:shadow-md transition"
                   >
-                    <div>
+                    <div className="min-w-0">
                       <div className="flex items-center justify-between gap-2">
-                        <h4 className="font-bold text-slate-800 text-sm">
+                        <h4 className="font-bold text-slate-800 text-sm truncate">
                           {ex.label}
                         </h4>
                         <span className="shrink-0 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 border border-emerald-200">
@@ -105,7 +105,7 @@ export function ExamplesPage({ onOpenInPlayground }: ExamplesPageProps) {
                       <p className="mt-1.5 text-xs text-slate-600 leading-relaxed">
                         {meta?.desc}
                       </p>
-                      <pre className="mt-3 max-h-28 overflow-hidden rounded-xl bg-slate-900 p-3 font-mono text-[11px] text-emerald-100">
+                      <pre className="mt-3 max-h-28 overflow-x-auto overflow-y-hidden rounded-xl bg-slate-900 p-3 font-mono text-[11px] text-emerald-100">
                         {ex.code}
                       </pre>
                     </div>

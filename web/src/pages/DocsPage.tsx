@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { BookOpen, Play } from "lucide-react";
+import { BookOpen, ChevronDown, ChevronUp, Play } from "lucide-react";
 
 interface DocsPageProps {
   onOpenInPlayground: (code: string) => void;
@@ -51,6 +51,7 @@ function renderInline(text: string): ReactNode[] {
 
 export function DocsPage({ onOpenInPlayground }: DocsPageProps) {
   const [activeId, setActiveId] = useState<string>(CHAPTERS[0]?.id ?? "");
+  const [tocOpen, setTocOpen] = useState<boolean>(false);
   const active = CHAPTERS.find((c) => c.id === activeId) ?? CHAPTERS[0];
 
   const renderMarkdown = (md: string) => {
@@ -148,10 +149,33 @@ export function DocsPage({ onOpenInPlayground }: DocsPageProps) {
   };
 
   return (
-    <div className="grid flex-1 grid-cols-1 md:grid-cols-12 overflow-hidden">
-      {/* Mục lục bên trái */}
-      <aside className="border-r border-emerald-200 bg-white md:col-span-4 lg:col-span-3 overflow-y-auto p-4">
-        <div className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-800">
+    <div className="grid flex-1 min-w-0 max-w-full grid-cols-1 md:grid-cols-12 md:overflow-hidden">
+      {/* Thanh đóng mở mục lục trên mobile (< md) */}
+      <div className="border-b border-emerald-200 bg-white p-3 md:hidden">
+        <button
+          type="button"
+          onClick={() => setTocOpen((o) => !o)}
+          className="flex w-full items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-2 text-xs font-semibold text-emerald-900 cursor-pointer"
+        >
+          <span className="flex items-center gap-2 truncate">
+            <BookOpen className="h-4 w-4 shrink-0 text-emerald-700" />
+            <span className="truncate">Mục lục chương: {active?.title}</span>
+          </span>
+          {tocOpen ? (
+            <ChevronUp className="h-4 w-4 shrink-0" />
+          ) : (
+            <ChevronDown className="h-4 w-4 shrink-0" />
+          )}
+        </button>
+      </div>
+
+      {/* Mục lục bên trái (luôn hiện trên md+, đóng mở trên mobile) */}
+      <aside
+        className={`${
+          tocOpen ? "block" : "hidden"
+        } border-b md:border-b-0 md:border-r border-emerald-200 bg-white md:block md:col-span-4 lg:col-span-3 overflow-y-auto p-4 min-w-0`}
+      >
+        <div className="mb-3 hidden md:flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-800">
           <BookOpen className="h-4 w-4" />
           Giáo trình Bamboo Script
         </div>
@@ -160,7 +184,10 @@ export function DocsPage({ onOpenInPlayground }: DocsPageProps) {
             <button
               key={ch.id}
               type="button"
-              onClick={() => setActiveId(ch.id)}
+              onClick={() => {
+                setActiveId(ch.id);
+                setTocOpen(false);
+              }}
               className={`w-full rounded-xl px-3 py-2 text-left text-xs font-medium transition cursor-pointer ${
                 ch.id === active?.id
                   ? "bg-emerald-600 text-white shadow-xs"
@@ -174,8 +201,8 @@ export function DocsPage({ onOpenInPlayground }: DocsPageProps) {
       </aside>
 
       {/* Nội dung bài học */}
-      <main className="md:col-span-8 lg:col-span-9 overflow-y-auto bg-emerald-50/20 p-6 lg:p-10">
-        <div className="mx-auto max-w-3xl rounded-2xl border border-emerald-100 bg-white p-6 lg:p-8 shadow-xs">
+      <main className="min-w-0 max-w-full md:col-span-8 lg:col-span-9 overflow-y-auto bg-emerald-50/20 p-3 sm:p-6 lg:p-10">
+        <div className="mx-auto max-w-3xl min-w-0 rounded-2xl border border-emerald-100 bg-white p-4 sm:p-6 lg:p-8 shadow-xs">
           {active ? renderMarkdown(active.content) : null}
         </div>
       </main>

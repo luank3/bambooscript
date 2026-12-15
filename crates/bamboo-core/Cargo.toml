@@ -3,6 +3,7 @@ name = "bamboo-core"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+authors.workspace = true
 description = "Core lexer, parser, AST, interpreter, and Python transpiler for Bamboo Script"
 
 [dependencies]

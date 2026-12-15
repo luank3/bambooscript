@@ -1,4 +1,4 @@
-//! Bamboo Script CLI: `bamboo run <file.bb>` và `bamboo to-py <file.bb>`.
+//! Bamboo Script CLI: `bamboo run <file.bs>` và `bamboo to-py <file.bs>`.
 
 use std::env;
 use std::fs;
@@ -8,9 +8,12 @@ use std::process;
 use bamboo_core::{parse, to_python, Interpreter, DEFAULT_MAX_STEPS};
 
 fn print_usage() {
+    eprintln!("Bamboo Script v{} — © 2026 luank3", env!("CARGO_PKG_VERSION"));
     eprintln!("Cách dùng:");
-    eprintln!("  bamboo run <tệp.bb>     Chạy chương trình Bamboo Script");
-    eprintln!("  bamboo to-py <tệp.bb>   Chuyển đổi sang mã Python 3");
+    eprintln!("  bamboo run <tệp.bs>     Chạy chương trình Bamboo Script");
+    eprintln!("  bamboo to-py <tệp.bs>   Chuyển đổi sang mã Python 3");
+    eprintln!("  bamboo --help           Hiển thị hướng dẫn");
+    eprintln!("  bamboo --version        Hiển thị phiên bản");
 }
 
 fn read_source(path: &str) -> String {
@@ -25,6 +28,14 @@ fn read_source(path: &str) -> String {
 
 fn main() {
     let args: Vec<String> = env::args().collect();
+    if args.len() >= 2 && matches!(args[1].as_str(), "--help" | "-h") {
+        print_usage();
+        return;
+    }
+    if args.len() >= 2 && matches!(args[1].as_str(), "--version" | "-V") {
+        println!("Bamboo Script v{} — © 2026 luank3", env!("CARGO_PKG_VERSION"));
+        return;
+    }
     if args.len() < 3 {
         print_usage();
         process::exit(1);

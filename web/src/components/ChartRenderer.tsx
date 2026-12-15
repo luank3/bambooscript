@@ -32,7 +32,7 @@ function BarChartSvg({ chart }: { chart: ChartSpec }) {
   const barW = Math.min(48, slotW * 0.62);
 
   return (
-    <svg viewBox={`0 0 ${w} ${h}`} className="w-full h-auto">
+    <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="xMidYMid meet" className="w-full max-w-full h-auto">
       {[0, 0.25, 0.5, 0.75, 1].map((ratio, idx) => {
         const y = padT + plotH * (1 - ratio);
         const tick = (maxVal * ratio).toFixed(maxVal >= 10 ? 0 : 1);
@@ -117,7 +117,7 @@ function LineOrFunctionChartSvg({ chart }: { chart: ChartSpec }) {
   const stepLabel = Math.max(1, Math.floor(n / 6));
 
   return (
-    <svg viewBox={`0 0 ${w} ${h}`} className="w-full h-auto">
+    <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="xMidYMid meet" className="w-full max-w-full h-auto">
       {[0, 0.25, 0.5, 0.75, 1].map((ratio, idx) => {
         const y = padT + plotH * (1 - ratio);
         const tick = (minVal + spanY * ratio).toFixed(1);
@@ -169,8 +169,8 @@ function PieChartSvg({ chart }: { chart: ChartSpec }) {
   let angle = -Math.PI / 2;
 
   return (
-    <div className="flex flex-wrap items-center justify-center gap-6">
-      <svg viewBox="0 0 260 240" className="w-56 h-56 shrink-0">
+    <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-6">
+      <svg viewBox="0 0 260 240" preserveAspectRatio="xMidYMid meet" className="w-full max-w-[224px] h-auto shrink-0">
         {chart.values.map((val, i) => {
           const v = Math.max(0, val);
           const sliceAngle = (v / total) * Math.PI * 2;
@@ -226,7 +226,7 @@ export function ChartRenderer({ charts }: ChartRendererProps) {
   }
 
   return (
-    <div className="h-full overflow-y-auto p-4 space-y-4">
+    <div className="h-full min-w-0 max-w-full overflow-y-auto p-3 sm:p-4 space-y-4">
       {charts.map((chart, idx) => (
         <div
           key={idx}

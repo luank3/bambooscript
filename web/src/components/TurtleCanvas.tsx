@@ -142,19 +142,19 @@ export function TurtleCanvas({ commands }: TurtleCanvasProps) {
   };
 
   return (
-    <div className="flex h-full flex-col gap-3 p-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50/50 px-3 py-2">
-        <div className="flex items-center gap-2 text-xs font-medium text-emerald-900">
-          <span>Tốc độ vẽ:</span>
+    <div className="flex h-full min-w-0 max-w-full flex-col gap-3 p-3 sm:p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50/50 px-3 py-2">
+        <div className="flex min-w-0 flex-1 items-center gap-2 text-xs font-medium text-emerald-900">
+          <span className="shrink-0">Tốc độ:</span>
           <input
             type="range"
             min={1}
             max={100}
             value={speed}
             onChange={(e) => setSpeed(Number(e.target.value))}
-            className="accent-emerald-600 cursor-pointer"
+            className="w-24 sm:w-32 accent-emerald-600 cursor-pointer"
           />
-          <span className="w-16 text-emerald-700">
+          <span className="shrink-0 text-emerald-700">
             {speed >= 98 ? "Tức thì" : `${speed}%`}
           </span>
         </div>
@@ -180,12 +180,12 @@ export function TurtleCanvas({ commands }: TurtleCanvasProps) {
         </div>
       </div>
 
-      <div className="relative flex-1 flex items-center justify-center rounded-xl border border-slate-200 bg-slate-50 overflow-hidden p-2">
+      <div className="relative flex-1 min-w-0 flex items-center justify-center rounded-xl border border-slate-200 bg-slate-50 overflow-hidden p-2">
         <canvas
           ref={canvasRef}
           width={560}
           height={420}
-          className="max-h-full max-w-full rounded-lg border border-slate-200 bg-white shadow-sm"
+          className="w-full max-w-[560px] h-auto max-h-full rounded-lg border border-slate-200 bg-white shadow-sm"
         />
         {commands.length === 0 && (
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center">

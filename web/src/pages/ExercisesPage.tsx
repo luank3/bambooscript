@@ -1,7 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   EyeOff,
+  GraduationCap,
   HelpCircle,
   Play,
   RotateCcw,
@@ -86,6 +89,7 @@ export function ExercisesPage() {
   const [diagnostics, setDiagnostics] = useState<SyntaxDiagnostic[]>([]);
   const [grading, setGrading] = useState<boolean>(false);
   const [outcomes, setOutcomes] = useState<TestCaseOutcome[] | null>(null);
+  const [drawerOpen, setDrawerOpen] = useState<boolean>(false);
 
   const clientRef = useRef<BambooWorkerClient | null>(null);
 
@@ -130,6 +134,7 @@ export function ExercisesPage() {
     setSelectedId(id);
     setOutcomes(null);
     setRevealedHints(0);
+    setDrawerOpen(false);
   };
 
   const handleGrade = async () => {
@@ -204,9 +209,34 @@ export function ExercisesPage() {
   };
 
   return (
-    <div className="grid flex-1 grid-cols-1 lg:grid-cols-12 overflow-hidden">
-      {/* Danh sách 12 bài tập bên trái */}
-      <aside className="flex flex-col border-r border-emerald-200 bg-white lg:col-span-4 xl:col-span-3 overflow-hidden">
+    <div className="grid flex-1 min-w-0 max-w-full grid-cols-1 lg:grid-cols-12 lg:overflow-hidden">
+      {/* Thanh chọn bài tập trên mobile/tablet (< lg) */}
+      <div className="border-b border-emerald-200 bg-white p-3 lg:hidden">
+        <button
+          type="button"
+          onClick={() => setDrawerOpen((o) => !o)}
+          className="flex w-full items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-2 text-xs font-semibold text-emerald-900 cursor-pointer"
+        >
+          <span className="flex items-center gap-2 truncate">
+            <GraduationCap className="h-4 w-4 shrink-0 text-emerald-700" />
+            <span className="truncate">
+              Bài tập ({completedIds.length}/{EXERCISES.length}): {active?.tiêu_đề}
+            </span>
+          </span>
+          {drawerOpen ? (
+            <ChevronUp className="h-4 w-4 shrink-0" />
+          ) : (
+            <ChevronDown className="h-4 w-4 shrink-0" />
+          )}
+        </button>
+      </div>
+
+      {/* Danh sách 12 bài tập bên trái (đóng mở trên < lg, luôn hiện trên lg+) */}
+      <aside
+        className={`${
+          drawerOpen ? "flex max-h-80" : "hidden"
+        } lg:flex lg:max-h-none flex-col border-b lg:border-b-0 lg:border-r border-emerald-200 bg-white lg:col-span-4 xl:col-span-3 overflow-hidden min-w-0`}
+      >
         <div className="border-b border-slate-200 p-3 space-y-2 bg-emerald-50/50">
           <div className="flex items-center justify-between text-xs font-bold text-emerald-900">
             <span>Kho Bài tập ({completedIds.length}/{EXERCISES.length} đã xong)</span>
@@ -282,9 +312,9 @@ export function ExercisesPage() {
 
       {/* Khu vực làm bài & chấm tự động */}
       {active && (
-        <div className="grid flex-1 grid-cols-1 lg:grid-cols-12 lg:col-span-8 xl:col-span-9 overflow-hidden">
+        <div className="grid flex-1 min-w-0 grid-cols-1 lg:grid-cols-12 lg:col-span-8 xl:col-span-9 lg:overflow-hidden">
           {/* Đề bài + Gợi ý + Kết quả chấm */}
-          <div className="flex flex-col border-r border-slate-200 bg-white lg:col-span-5 overflow-y-auto p-4 space-y-4">
+          <div className="flex min-w-0 flex-col border-b lg:border-b-0 lg:border-r border-slate-200 bg-white lg:col-span-5 lg:overflow-y-auto p-3 sm:p-4 space-y-4">
             <div>
               <div className="flex items-center gap-2 text-xs">
                 <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 font-semibold text-emerald-800">
@@ -359,18 +389,18 @@ export function ExercisesPage() {
                       </p>
                     )}
                     {!o.passed && !o.hidden && !o.errorMsg && (
-                      <div className="mt-2 grid grid-cols-2 gap-2 font-mono text-[11px]">
-                        <div className="rounded bg-white/80 p-2 border border-rose-200">
+                      <div className="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2 font-mono text-[11px] overflow-x-auto">
+                        <div className="min-w-0 rounded bg-white/80 p-2 border border-rose-200 overflow-x-auto">
                           <div className="font-sans font-semibold text-slate-500 mb-1">
                             Mong đợi:
                           </div>
-                          <pre className="whitespace-pre-wrap">{o.expected}</pre>
+                          <pre className="whitespace-pre-wrap break-words">{o.expected}</pre>
                         </div>
-                        <div className="rounded bg-white/80 p-2 border border-rose-200">
+                        <div className="min-w-0 rounded bg-white/80 p-2 border border-rose-200 overflow-x-auto">
                           <div className="font-sans font-semibold text-slate-500 mb-1">
                             Thực tế:
                           </div>
-                          <pre className="whitespace-pre-wrap">{o.actual}</pre>
+                          <pre className="whitespace-pre-wrap break-words">{o.actual}</pre>
                         </div>
                       </div>
                     )}
@@ -387,8 +417,8 @@ export function ExercisesPage() {
           </div>
 
           {/* Trình soạn thảo làm bài */}
-          <div className="flex flex-col lg:col-span-7 overflow-hidden">
-            <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-4 py-2">
+          <div className="flex min-w-0 flex-col lg:col-span-7 overflow-hidden">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-3 sm:px-4 py-2">
               <span className="text-xs font-semibold text-slate-700">
                 Bài làm của bạn (.bs)
               </span>
@@ -419,7 +449,7 @@ export function ExercisesPage() {
               </div>
             </div>
 
-            <div className="flex-1 overflow-hidden">
+            <div className="h-[300px] sm:h-[360px] lg:h-auto lg:flex-1 min-w-0 overflow-hidden">
               <BambooEditor
                 value={currentCode}
                 onChange={(next) =>

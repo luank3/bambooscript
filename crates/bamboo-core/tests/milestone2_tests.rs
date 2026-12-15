@@ -237,10 +237,10 @@ fn test_all_10_examples_run_and_match_python3() {
     let mut files: Vec<PathBuf> = fs::read_dir(&examples_dir)
         .unwrap()
         .filter_map(|e| e.ok().map(|x| x.path()))
-        .filter(|p| p.extension().and_then(|s| s.to_str()) == Some("bb"))
+        .filter(|p| p.extension().and_then(|s| s.to_str()) == Some("bs"))
         .collect();
     files.sort();
-    assert_eq!(files.len(), 10, "Phải có đủ 10 tệp ví dụ .bb");
+    assert_eq!(files.len(), 10, "Phải có đủ 10 tệp ví dụ .bs");
 
     let has_python3 = Command::new("python3").arg("--version").output().is_ok();
 

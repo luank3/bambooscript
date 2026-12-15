@@ -29,10 +29,13 @@ const bambooHighlightStyle = HighlightStyle.define([
 const bambooTheme = EditorView.theme({
   "&": {
     height: "100%",
+    width: "100%",
+    maxWidth: "100%",
     fontSize: "14px",
     backgroundColor: "#ffffff",
   },
   ".cm-scroller": {
+    overflow: "auto",
     fontFamily: "'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, monospace",
     lineHeight: "1.6",
   },
@@ -172,5 +175,5 @@ export function BambooEditor({ value, onChange, diagnostics }: BambooEditorProps
     view.dispatch(setDiagnostics(view.state, cmDiags));
   }, [diagnostics]);
 
-  return <div ref={hostRef} className="h-full w-full overflow-hidden" />;
+  return <div ref={hostRef} className="h-full w-full min-w-0 max-w-full overflow-hidden" />;
 }

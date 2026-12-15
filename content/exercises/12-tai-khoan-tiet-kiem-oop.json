@@ -1,0 +1,25 @@
+{
+  "id": "12-tai-khoan-tiet-kiem-oop",
+  "tiêu_đề": "Quản lý Tài khoản Tiết kiệm (OOP)",
+  "cấp_học": "THPT",
+  "độ_khó": "Khó",
+  "mô_tả": "Tạo `lớp TàiKhoản` với `khởi_tạo(đối_tượng, số_dư=0)`, `nạp_tiền(đối_tượng, số_tiền)`, `rút_tiền(đối_tượng, số_tiền)` (nếu `số_tiền > đối_tượng.số_dư` thì in `Không đủ số dư`). Tạo `lớp TàiKhoảnTiếtKiệm(TàiKhoản)` có `khởi_tạo(đối_tượng, số_dư, lãi_suất)` dùng `kế_thừa()` và phương thức `tính_lãi(đối_tượng)` cộng thêm `số_dư * lãi_suất / 100` vào `số_dư`.\n\nĐọc lần lượt 4 số thực: `số_dư_đầu`, `nạp`, `rút`, `lãi_suất` (%), thực hiện nạp, rút, tính lãi rồi in `Số dư: <số_dư>`.",
+  "mã_khởi_đầu": "lớp TàiKhoản:\n    hàm khởi_tạo(đối_tượng, số_dư=0):\n        đối_tượng.số_dư = số_dư\n\n    # Viết nạp_tiền và rút_tiền\n\nlớp TàiKhoảnTiếtKiệm(TàiKhoản):\n    # Dùng kế_thừa() và viết tính_lãi\n",
+  "gợi_ý": [
+    "Trong `TàiKhoảnTiếtKiệm.khởi_tạo`, gọi `kế_thừa().khởi_tạo(số_dư)` và lưu `đối_tượng.lãi_suất = lãi_suất`.",
+    "Trong `tính_lãi(đối_tượng)`, cập nhật `đối_tượng.số_dư += đối_tượng.số_dư * đối_tượng.lãi_suất / 100`."
+  ],
+  "lời_giải_mẫu": "lớp TàiKhoản:\n    hàm khởi_tạo(đối_tượng, số_dư=0):\n        đối_tượng.số_dư = số_dư\n\n    hàm nạp_tiền(đối_tượng, số_tiền):\n        đối_tượng.số_dư += số_tiền\n\n    hàm rút_tiền(đối_tượng, số_tiền):\n        nếu số_tiền > đối_tượng.số_dư:\n            hiện(\"Không đủ số dư\")\n        không_thì:\n            đối_tượng.số_dư -= số_tiền\n\nlớp TàiKhoảnTiếtKiệm(TàiKhoản):\n    hàm khởi_tạo(đối_tượng, số_dư, lãi_suất):\n        kế_thừa().khởi_tạo(số_dư)\n        đối_tượng.lãi_suất = lãi_suất\n\n    hàm tính_lãi(đối_tượng):\n        đối_tượng.số_dư += đối_tượng.số_dư * đối_tượng.lãi_suất / 100\n\nsố_dư_đầu = số_thực(nhập())\ntiền_nạp = số_thực(nhập())\ntiền_rút = số_thực(nhập())\nlãi = số_thực(nhập())\n\ntk = TàiKhoảnTiếtKiệm(số_dư_đầu, lãi)\ntk.nạp_tiền(tiền_nạp)\ntk.rút_tiền(tiền_rút)\ntk.tính_lãi()\nhiện(\"Số dư: {tk.số_dư}\")",
+  "test_cases": [
+    {
+      "inputs": ["1000", "500", "300", "10"],
+      "expected_stdout": ["Số dư: 1320.0"],
+      "ẩn": false
+    },
+    {
+      "inputs": ["500", "100", "800", "5"],
+      "expected_stdout": ["Không đủ số dư", "Số dư: 630.0"],
+      "ẩn": true
+    }
+  ]
+}

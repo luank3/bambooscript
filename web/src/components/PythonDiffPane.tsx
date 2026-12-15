@@ -18,7 +18,7 @@ export function PythonDiffPane({ pythonCode, error }: PythonDiffPaneProps) {
   };
 
   return (
-    <div className="flex h-full flex-col border-l border-emerald-200 bg-slate-50">
+    <div className="flex h-full min-w-0 max-w-full flex-col border-t md:border-t-0 md:border-l border-emerald-200 bg-slate-50">
       <div className="flex items-center justify-between border-b border-slate-200 bg-white px-3 py-2">
         <div className="flex items-center gap-2">
           <span className="inline-block h-2 w-2 rounded-full bg-sky-500" />

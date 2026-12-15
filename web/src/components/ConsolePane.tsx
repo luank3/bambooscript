@@ -19,9 +19,9 @@ export function ConsolePane({
   hasRun,
 }: ConsolePaneProps) {
   return (
-    <div className="flex h-full flex-col gap-3 p-4 overflow-y-auto">
+    <div className="flex h-full min-w-0 max-w-full flex-col gap-3 p-3 sm:p-4 overflow-y-auto">
       {/* Ô nhập trước dữ liệu cho hàm nhập() */}
-      <div className="rounded-xl border border-emerald-200 bg-emerald-50/50 p-3">
+      <div className="min-w-0 rounded-xl border border-emerald-200 bg-emerald-50/50 p-3">
         <label className="mb-1.5 block text-xs font-semibold text-emerald-900">
           Dữ liệu đầu vào cho <code className="rounded bg-emerald-100 px-1">nhập()</code> (mỗi dòng 1 lần nhập):
         </label>
@@ -35,7 +35,7 @@ export function ConsolePane({
       </div>
 
       {/* Khu vực kết quả stdout */}
-      <div className="flex-1 rounded-xl border border-slate-200 bg-slate-900 p-4 font-mono text-sm text-emerald-100 overflow-y-auto min-h-[180px]">
+      <div className="flex-1 min-w-0 rounded-xl border border-slate-200 bg-slate-900 p-3 sm:p-4 font-mono text-xs sm:text-sm text-emerald-100 overflow-auto min-h-[160px]">
         {!hasRun ? (
           <div className="flex h-full items-center justify-center text-slate-400 text-xs gap-2">
             <Terminal className="h-4 w-4" />

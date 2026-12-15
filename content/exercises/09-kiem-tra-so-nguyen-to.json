@@ -1,0 +1,19 @@
+{
+  "id": "09-kiem-tra-so-nguyen-to",
+  "tiêu_đề": "Kiểm tra số nguyên tố",
+  "cấp_học": "THCS",
+  "độ_khó": "Khó",
+  "mô_tả": "Viết `hàm là_số_nguyên_tố(n)` trả về `đúng` nếu `n` là số nguyên tố, ngược lại trả về `sai`. Nhập số nguyên `n` và in ra `Nguyên tố` hoặc `Không phải nguyên tố`.",
+  "mã_khởi_đầu": "hàm là_số_nguyên_tố(n):\n    # Viết logic kiểm tra\n    trả_về sai\n\nn = số_nguyên(nhập())\nnếu là_số_nguyên_tố(n):\n    hiện(\"Nguyên tố\")\nkhông_thì:\n    hiện(\"Không phải nguyên tố\")\n",
+  "gợi_ý": [
+    "Nếu `n < 2` thì trả về `sai`.",
+    "Dùng vòng lặp `khi i * i <= n:` kiểm tra xem `n % i == 0` hay không."
+  ],
+  "lời_giải_mẫu": "hàm là_số_nguyên_tố(n):\n    nếu n < 2:\n        trả_về sai\n    i = 2\n    khi i * i <= n:\n        nếu n % i == 0:\n            trả_về sai\n        i += 1\n    trả_về đúng\n\nn = số_nguyên(nhập())\nnếu là_số_nguyên_tố(n):\n    hiện(\"Nguyên tố\")\nkhông_thì:\n    hiện(\"Không phải nguyên tố\")",
+  "test_cases": [
+    { "inputs": ["17"], "expected_stdout": ["Nguyên tố"], "ẩn": false },
+    { "inputs": ["12"], "expected_stdout": ["Không phải nguyên tố"], "ẩn": false },
+    { "inputs": ["1"], "expected_stdout": ["Không phải nguyên tố"], "ẩn": true },
+    { "inputs": ["2"], "expected_stdout": ["Nguyên tố"], "ẩn": true }
+  ]
+}

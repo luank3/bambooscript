@@ -222,15 +222,15 @@ export function PlaygroundPage({
   };
 
   return (
-    <div className="flex flex-1 flex-col overflow-hidden">
+    <div className="flex flex-1 min-w-0 max-w-full flex-col lg:overflow-hidden">
       {/* Thanh công cụ Playground */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-emerald-200 bg-white px-4 py-2.5 shadow-xs">
-        <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-emerald-200 bg-white px-3 sm:px-4 py-2.5 shadow-xs">
+        <div className="flex flex-1 min-w-[240px] flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={handleRun}
             disabled={isRunning}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-1.5 text-sm font-semibold text-white shadow-xs hover:bg-emerald-700 disabled:opacity-50 cursor-pointer transition"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 sm:px-4 py-1.5 text-xs sm:text-sm font-semibold text-white shadow-xs hover:bg-emerald-700 disabled:opacity-50 cursor-pointer transition"
           >
             <Play className="h-4 w-4 fill-current" />
             {isRunning ? "Đang chạy..." : "Chạy chương trình"}
@@ -240,7 +240,7 @@ export function PlaygroundPage({
             <button
               type="button"
               onClick={handleStop}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-3.5 py-1.5 text-sm font-semibold text-white hover:bg-rose-700 cursor-pointer transition"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-rose-600 px-3.5 py-1.5 text-xs sm:text-sm font-semibold text-white hover:bg-rose-700 cursor-pointer transition"
             >
               <Square className="h-3.5 w-3.5 fill-current" />
               Dừng
@@ -250,7 +250,7 @@ export function PlaygroundPage({
           <select
             value={selectedExample}
             onChange={(e) => handleSelectExample(e.target.value)}
-            className="rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-1.5 text-xs font-medium text-emerald-900 focus:border-emerald-500 focus:outline-none cursor-pointer"
+            className="flex-1 min-w-[160px] max-w-full sm:flex-none rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-1.5 text-xs font-medium text-emerald-900 focus:border-emerald-500 focus:outline-none cursor-pointer"
           >
             <option value="">-- Nạp ví dụ mẫu --</option>
             {EXAMPLES.map((ex) => (
@@ -310,30 +310,33 @@ export function PlaygroundPage({
       </div>
 
       {/* Khu vực chia đôi: Trình soạn thảo (+ Python diff) | Khung kết quả */}
-      <div className="grid flex-1 grid-cols-1 lg:grid-cols-12 overflow-hidden">
+      <div className="grid flex-1 min-w-0 grid-cols-1 lg:grid-cols-12 lg:overflow-hidden">
         {/* Cột trái: Editor + Python Diff */}
         <div
-          className={`flex flex-col border-r border-emerald-200 overflow-hidden ${
+          className={`flex min-w-0 flex-col border-b lg:border-b-0 lg:border-r border-emerald-200 overflow-hidden ${
             showPython ? "lg:col-span-7" : "lg:col-span-6"
           }`}
         >
-          <div className="flex items-center justify-between border-b border-slate-200 bg-emerald-50/60 px-3 py-1.5 text-xs font-medium text-emerald-900">
-            <span>Trình soạn thảo Bamboo Script (.bs)</span>
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-emerald-50/60 px-3 py-1.5 text-xs font-medium text-emerald-900">
+            <span className="truncate">
+              <span className="sm:hidden">Soạn thảo (.bs)</span>
+              <span className="hidden sm:inline">Trình soạn thảo Bamboo Script (.bs)</span>
+            </span>
             {diagnostics.length > 0 ? (
-              <span className="text-rose-600 font-semibold">
+              <span className="shrink-0 text-rose-600 font-semibold">
                 {diagnostics.length} lỗi cú pháp
               </span>
             ) : (
-              <span className="text-emerald-700">Cú pháp hợp lệ</span>
+              <span className="shrink-0 text-emerald-700">Cú pháp hợp lệ</span>
             )}
           </div>
 
           <div
-            className={`grid flex-1 overflow-hidden ${
+            className={`grid flex-1 min-w-0 overflow-hidden ${
               showPython ? "grid-cols-1 md:grid-cols-2" : "grid-cols-1"
             }`}
           >
-            <div className="h-full overflow-hidden">
+            <div className="h-[280px] sm:h-[340px] lg:h-full min-w-0 overflow-hidden">
               <BambooEditor
                 value={code}
                 onChange={setCode}
@@ -341,22 +344,24 @@ export function PlaygroundPage({
               />
             </div>
             {showPython && (
-              <PythonDiffPane pythonCode={pythonCode} error={transpileError} />
+              <div className="h-[220px] md:h-full min-w-0 overflow-hidden">
+                <PythonDiffPane pythonCode={pythonCode} error={transpileError} />
+              </div>
             )}
           </div>
         </div>
 
         {/* Cột phải: Kết quả đa chế độ */}
         <div
-          className={`flex flex-col bg-white overflow-hidden ${
+          className={`flex min-w-0 flex-col bg-white overflow-hidden min-h-[340px] lg:min-h-0 ${
             showPython ? "lg:col-span-5" : "lg:col-span-6"
           }`}
         >
-          <div className="flex items-center gap-1 border-b border-slate-200 bg-slate-50 px-3 pt-2">
+          <div className="flex items-center gap-1 overflow-x-auto border-b border-slate-200 bg-slate-50 px-2 sm:px-3 pt-2">
             <button
               type="button"
               onClick={() => setActiveTab("console")}
-              className={`inline-flex items-center gap-1.5 rounded-t-lg px-3.5 py-2 text-xs font-semibold border-b-2 transition cursor-pointer ${
+              className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-t-lg px-3 sm:px-3.5 py-2 text-xs font-semibold border-b-2 transition cursor-pointer ${
                 activeTab === "console"
                   ? "border-emerald-600 bg-white text-emerald-800"
                   : "border-transparent text-slate-600 hover:text-slate-900"
@@ -369,7 +374,7 @@ export function PlaygroundPage({
             <button
               type="button"
               onClick={() => setActiveTab("turtle")}
-              className={`inline-flex items-center gap-1.5 rounded-t-lg px-3.5 py-2 text-xs font-semibold border-b-2 transition cursor-pointer ${
+              className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-t-lg px-3 sm:px-3.5 py-2 text-xs font-semibold border-b-2 transition cursor-pointer ${
                 activeTab === "turtle"
                   ? "border-emerald-600 bg-white text-emerald-800"
                   : "border-transparent text-slate-600 hover:text-slate-900"
@@ -387,7 +392,7 @@ export function PlaygroundPage({
             <button
               type="button"
               onClick={() => setActiveTab("charts")}
-              className={`inline-flex items-center gap-1.5 rounded-t-lg px-3.5 py-2 text-xs font-semibold border-b-2 transition cursor-pointer ${
+              className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-t-lg px-3 sm:px-3.5 py-2 text-xs font-semibold border-b-2 transition cursor-pointer ${
                 activeTab === "charts"
                   ? "border-emerald-600 bg-white text-emerald-800"
                   : "border-transparent text-slate-600 hover:text-slate-900"
@@ -403,7 +408,7 @@ export function PlaygroundPage({
             </button>
           </div>
 
-          <div className="flex-1 overflow-hidden">
+          <div className="flex-1 min-w-0 overflow-hidden">
             {activeTab === "console" && (
               <ConsolePane
                 stdout={stdout}
