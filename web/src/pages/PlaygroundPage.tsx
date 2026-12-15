@@ -526,7 +526,11 @@ export function PlaygroundPage({
 
           <div className="flex items-center gap-3">
             <span className="font-semibold text-amber-950">
-              Bước {stepIndex + 1} / {traceFrames.length} (Dòng {currentFrame.line})
+              Bước {stepIndex + 1} / {traceFrames.length} (
+              {currentFrame.finished || currentFrame.line === 0
+                ? "Hoàn tất"
+                : `Dòng ${currentFrame.line}`}
+              )
             </span>
             {currentFrame.call_stack.length > 0 && (
               <span className="hidden sm:inline rounded-md bg-white/80 px-2 py-0.5 font-mono text-[11px] text-amber-900 border border-amber-200">
@@ -580,7 +584,11 @@ export function PlaygroundPage({
                 value={code}
                 onChange={setCode}
                 diagnostics={diagnostics}
-                activeLine={currentFrame ? currentFrame.line : null}
+                activeLine={
+                  currentFrame && !currentFrame.finished && currentFrame.line > 0
+                    ? currentFrame.line
+                    : null
+                }
               />
             </div>
             {showPython && (

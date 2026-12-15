@@ -183,6 +183,7 @@ impl From<&TraceVar> for TraceVarJson {
 struct TraceFrameJson {
     step: usize,
     line: usize,
+    finished: bool,
     call_stack: Vec<String>,
     variables: Vec<TraceVarJson>,
     stdout_count: usize,
@@ -194,6 +195,7 @@ impl From<&TraceFrame> for TraceFrameJson {
         Self {
             step: f.step,
             line: f.line,
+            finished: f.finished,
             call_stack: f.call_stack.clone(),
             variables: f.variables.iter().map(TraceVarJson::from).collect(),
             stdout_count: f.stdout_count,

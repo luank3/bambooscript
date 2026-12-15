@@ -387,6 +387,18 @@ BútVẽ.đi(50)
 
     // Frame dòng 6 (BútVẽ.đi) có stdout_count == 1 (sau hiện(x)) và draw_count == 0 (trước khi vẽ)
     let before_draw = res.trace.iter().find(|f| f.line == 6).unwrap();
+    assert!(!before_draw.finished);
     assert_eq!(before_draw.stdout_count, 1);
     assert_eq!(before_draw.draw_count, 0);
+
+    // Frame cuối cùng đánh dấu finished == true, line == 0 và đủ stdout_count / draw_count
+    let last_frame = res.trace.last().unwrap();
+    assert!(last_frame.finished);
+    assert_eq!(last_frame.line, 0);
+    assert_eq!(last_frame.stdout_count, 1);
+    assert_eq!(last_frame.draw_count, 1);
+    assert!(last_frame
+        .variables
+        .iter()
+        .any(|v| v.name == "x" && v.value == "5"));
 }

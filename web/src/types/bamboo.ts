@@ -79,6 +79,7 @@ export interface TraceVar {
 export interface TraceFrame {
   step: number;
   line: number;
+  finished: boolean;
   call_stack: string[];
   variables: TraceVar[];
   stdout_count: number;

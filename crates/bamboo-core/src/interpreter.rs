@@ -33,6 +33,7 @@ pub struct TraceVar {
 pub struct TraceFrame {
     pub step: usize,
     pub line: usize,
+    pub finished: bool,
     pub call_stack: Vec<String>,
     pub variables: Vec<TraceVar>,
     pub stdout_count: usize,
@@ -490,7 +491,13 @@ impl Interpreter {
 
     pub fn execute_session(&mut self, program: &Program) -> RunSessionResult {
         let status = match self.execute_program_internal(program) {
-            Ok(()) => RunStatus::Completed,
+            Ok(()) => {
+                if self.record_trace {
+                    let env = Rc::clone(&self.global_env);
+                    self.push_trace_frame(0, true, &env);
+                }
+                RunStatus::Completed
+            }
             Err(ExecInterrupt::WaitInput { prompt, line }) => {
                 RunStatus::WaitingInput { prompt, line }
             }
@@ -557,10 +564,7 @@ impl Interpreter {
         Ok(FlowSignal::None)
     }
 
-    fn record_trace_frame(&mut self, line: usize, env: &Rc<RefCell<Env>>) {
-        if !self.record_trace || self.trace.len() >= MAX_TRACE_FRAMES {
-            return;
-        }
+    fn push_trace_frame(&mut self, line: usize, finished: bool, env: &Rc<RefCell<Env>>) {
         let mut vars_map = BTreeMap::new();
         env.borrow().collect_user_vars(&mut vars_map);
         let variables = vars_map
@@ -574,11 +578,19 @@ impl Interpreter {
         self.trace.push(TraceFrame {
             step: self.steps,
             line,
+            finished,
             call_stack: self.call_stack.clone(),
             variables,
             stdout_count: self.stdout.len(),
             draw_count: self.turtle.commands.len(),
         });
+    }
+
+    fn record_trace_frame(&mut self, line: usize, env: &Rc<RefCell<Env>>) {
+        if !self.record_trace || self.trace.len() >= MAX_TRACE_FRAMES {
+            return;
+        }
+        self.push_trace_frame(line, false, env);
     }
 
     fn exec_stmt(&mut self, stmt: &Stmt, env: &Rc<RefCell<Env>>) -> Result<FlowSignal, ExecInterrupt> {
