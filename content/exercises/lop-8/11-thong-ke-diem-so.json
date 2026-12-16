@@ -5,13 +5,13 @@
   "thứ_tự": 11,
   "chủ_đề": "Thống kê & Toán",
   "độ_khó": "Trung bình",
-  "mô_tả": "Nhập một dòng gồm các điểm số cách nhau bởi dấu cách. Sử dụng thư viện `Toán` để tính và in ra 2 dòng:\n- `Trung bình: <giá_trị>` (làm tròn 2 chữ số thập phân)\n- `Trung vị: <giá_trị>` (làm tròn 2 chữ số thập phân)",
-  "mã_khởi_đầu": "sử_dụng Toán\nđiểm = []\nmỗi x trong nhập().tách():\n    điểm.thêm(số_thực(x))\n",
+  "mô_tả": "Nhập một dòng gồm các điểm số cách nhau bởi dấu cách. Sử dụng thư viện `toán` để tính và in ra 2 dòng:\n- `Trung bình: <giá_trị>` (làm tròn 2 chữ số thập phân)\n- `Trung vị: <giá_trị>` (làm tròn 2 chữ số thập phân)",
+  "mã_khởi_đầu": "sử_dụng toán\nđiểm = []\nmỗi x trong nhập().tách():\n    điểm.thêm(số_thực(x))\n",
   "gợi_ý": [
-    "Dùng `Toán.trung_bình(điểm)` và `Toán.trung_vị(điểm)`.",
-    "Bọc cả hai bằng `Toán.làm_tròn(..., 2)`."
+    "Dùng `toán.trung_bình(điểm)` và `toán.trung_vị(điểm)`.",
+    "Bọc cả hai bằng `toán.làm_tròn(..., 2)`."
   ],
-  "lời_giải_mẫu": "sử_dụng Toán\nđiểm = []\nmỗi x trong nhập().tách():\n    điểm.thêm(số_thực(x))\ntb = Toán.làm_tròn(Toán.trung_bình(điểm), 2)\ntv = Toán.làm_tròn(Toán.trung_vị(điểm), 2)\nhiện(\"Trung bình: {tb}\")\nhiện(\"Trung vị: {tv}\")\n",
+  "lời_giải_mẫu": "sử_dụng toán\nđiểm = []\nmỗi x trong nhập().tách():\n    điểm.thêm(số_thực(x))\ntb = toán.làm_tròn(toán.trung_bình(điểm), 2)\ntv = toán.làm_tròn(toán.trung_vị(điểm), 2)\nhiện(\"Trung bình: {tb}\")\nhiện(\"Trung vị: {tv}\")\n",
   "test_cases": [
     {
       "inputs": ["7 8 9 10 6"],

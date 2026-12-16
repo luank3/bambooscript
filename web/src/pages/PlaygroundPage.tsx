@@ -419,7 +419,7 @@ export function PlaygroundPage({
   };
 
   const handleRun = async () => {
-    const usesGame = /(?:^|\n)\s*(?:sử_dụng\s+TròChơi|từ\s+TròChơi\s+sử_dụng)/.test(
+    const usesGame = /(?:^|\n)\s*(?:sử_dụng\s+(?:trò_chơi|TròChơi)|từ\s+(?:trò_chơi|TròChơi)\s+sử_dụng)/.test(
       code,
     );
     if (usesGame) {
@@ -520,10 +520,10 @@ export function PlaygroundPage({
   };
 
   const detectDefaultCategory = (src: string): GalleryCategory => {
-    if (src.includes("TròChơi")) return "tro_choi";
-    if (src.includes("BútVẽ")) return "but_ve";
-    if (src.includes("ÂmThanh")) return "am_thanh";
-    if (src.includes("BiểuĐồ")) return "bieu_do";
+    if (src.includes("trò_chơi") || src.includes("TròChơi")) return "tro_choi";
+    if (src.includes("bút_vẽ") || src.includes("BútVẽ")) return "but_ve";
+    if (src.includes("âm_thanh") || src.includes("ÂmThanh")) return "am_thanh";
+    if (src.includes("biểu_đồ") || src.includes("BiểuĐồ")) return "bieu_do";
     return "khac";
   };
 

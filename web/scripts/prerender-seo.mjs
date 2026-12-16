@@ -261,7 +261,7 @@ function main() {
   });
 
   const gradeMeta = [
-    { slug: "lop-5", name: "Lớp 5 — Khởi đầu & Đồ họa BútVẽ" },
+    { slug: "lop-5", name: "Lớp 5 — Khởi đầu & Đồ họa bút_vẽ" },
     { slug: "lop-6", name: "Lớp 6 — Thuật toán & Điều khiển" },
     { slug: "lop-7", name: "Lớp 7 — Danh sách, Tìm kiếm & Sắp xếp" },
     { slug: "lop-8", name: "Lớp 8 — Hàm, Đệ quy & Thống kê" },
@@ -315,11 +315,11 @@ function main() {
     <section>
       <h2>Thư viện chuẩn tích hợp sẵn</h2>
       <ul>
-        <li><strong>BútVẽ:</strong> Đồ họa Rùa 2D với 11 màu tiếng Việt, hoạt ảnh từng nét và xuất PNG.</li>
-        <li><strong>Toán:</strong> Các hàm toán học, lượng giác và thống kê (trung bình, trung vị).</li>
-        <li><strong>BiểuĐồ:</strong> Vẽ biểu đồ cột, đường, tròn và đồ thị hàm số.</li>
-        <li><strong>ÂmThanh:</strong> Tổng hợp nốt nhạc và hiệu ứng game bằng Web Audio API.</li>
-        <li><strong>TròChơi:</strong> Tạo mini-game 2D trên Canvas với bàn phím và D-pad cảm ứng.</li>
+        <li><strong>bút_vẽ:</strong> Đồ họa Rùa 2D với 11 màu tiếng Việt, hoạt ảnh từng nét và xuất PNG.</li>
+        <li><strong>toán:</strong> Các hàm toán học, lượng giác và thống kê (trung bình, trung vị).</li>
+        <li><strong>biểu_đồ:</strong> Vẽ biểu đồ cột, đường, tròn và đồ thị hàm số.</li>
+        <li><strong>âm_thanh:</strong> Tổng hợp nốt nhạc và hiệu ứng game bằng Web Audio API.</li>
+        <li><strong>trò_chơi:</strong> Tạo mini-game 2D trên Canvas với bàn phím và D-pad cảm ứng.</li>
       </ul>
       <p><a href="/tai-lieu/14-tuong-thich-python">Xem chi tiết bảng tương thích với Python 3</a></p>
     </section>
@@ -330,7 +330,7 @@ function main() {
     buildHtmlPage(template, {
       title: "Bamboo Script — Ngôn ngữ lập trình tiếng Việt | luank3",
       description:
-        "Ngôn ngữ lập trình tiếng Việt chạy ngay trên trình duyệt bằng Rust + WASM, đồng bộ cú pháp nền tảng với Python 3, có BútVẽ, TròChơi và 60 bài tập chấm tự động.",
+        "Ngôn ngữ lập trình tiếng Việt chạy ngay trên trình duyệt bằng Rust + WASM, đồng bộ cú pháp nền tảng với Python 3, có bút_vẽ, trò_chơi và 60 bài tập chấm tự động.",
       canonicalUrl: `${BASE_URL}/`,
       rootHtml: homeRootHtml,
     }),
@@ -357,7 +357,7 @@ function main() {
     buildHtmlPage(template, {
       title: "Tài liệu học tập — Bamboo Script",
       description:
-        "Giáo trình 14 chương học lập trình tiếng Việt Bamboo Script từ cơ bản đến nâng cao, BútVẽ, Toán, BiểuĐồ, ÂmThanh, TròChơi và tương thích Python 3.",
+        "Giáo trình 14 chương học lập trình tiếng Việt Bamboo Script từ cơ bản đến nâng cao, bút_vẽ, toán, biểu_đồ, âm_thanh, trò_chơi và tương thích Python 3.",
       canonicalUrl: `${BASE_URL}/tai-lieu`,
       rootHtml: docsIndexHtml,
     }),
@@ -384,7 +384,7 @@ function main() {
   // 3. Trang Kho Ví dụ (/vi-du)
   const examplesHtml = `
     <h1>Kho Ví dụ Bamboo Script (${examples.length} chương trình mẫu)</h1>
-    <p>Khám phá các chương trình mẫu từ cơ bản, đồ họa BútVẽ, BiểuĐồ, ÂmThanh đến mini-game TròChơi và lập trình hướng đối tượng.</p>
+    <p>Khám phá các chương trình mẫu từ cơ bản, đồ họa bút_vẽ, biểu_đồ, âm_thanh đến mini-game trò_chơi và lập trình hướng đối tượng.</p>
     <ul>
       ${examples
         .map(
@@ -401,7 +401,7 @@ function main() {
     buildHtmlPage(template, {
       title: "Kho Ví dụ — Bamboo Script",
       description:
-        "Tuyển tập ví dụ Bamboo Script (.bs) chạy trực tiếp trên trình duyệt: BútVẽ nghệ thuật, BiểuĐồ hàm số, giai điệu ÂmThanh và mini-game TròChơi.",
+        "Tuyển tập ví dụ Bamboo Script (.bs) chạy trực tiếp trên trình duyệt: bút_vẽ nghệ thuật, biểu_đồ hàm số, giai điệu âm_thanh và mini-game trò_chơi.",
       canonicalUrl: `${BASE_URL}/vi-du`,
       rootHtml: examplesHtml,
     }),
@@ -478,11 +478,11 @@ function main() {
     buildHtmlPage(template, {
       title: "Thư viện Cộng đồng — Bamboo Script",
       description:
-        "Khám phá, thả tim và Remix tranh BútVẽ, mini-game TròChơi, giai điệu ÂmThanh và biểu đồ do học sinh sáng tạo bằng Bamboo Script.",
+        "Khám phá, thả tim và Remix tranh bút_vẽ, mini-game trò_chơi, giai điệu âm_thanh và biểu đồ do học sinh sáng tạo bằng Bamboo Script.",
       canonicalUrl: `${BASE_URL}/cong-dong`,
       rootHtml: `
         <h1>Thư viện Cộng đồng Bamboo Script</h1>
-        <p>Khám phá các tác phẩm BútVẽ, TròChơi, ÂmThanh và BiểuĐồ từ học sinh cả nước. Xem mã nguồn, thả tim và bấm Remix để chỉnh sửa ngay trong Playground.</p>
+        <p>Khám phá các tác phẩm bút_vẽ, trò_chơi, âm_thanh và biểu_đồ từ học sinh cả nước. Xem mã nguồn, thả tim và bấm Remix để chỉnh sửa ngay trong Playground.</p>
       `,
     }),
   );

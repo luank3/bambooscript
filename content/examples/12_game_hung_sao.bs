@@ -1,32 +1,32 @@
-# Ví dụ 12: Mini-game Hứng Sao (TròChơi + ÂmThanh)
-sử_dụng TròChơi
-sử_dụng ÂmThanh
+# Ví dụ 12: Mini-game Hứng Sao (trò_chơi + âm_thanh)
+sử_dụng trò_chơi
+sử_dụng âm_thanh
 
-TròChơi.tạo_màn_hình(480, 360, "#0f172a")
-giỏ = TròChơi.tạo_nhân_vật("giỏ", 210, 310, 64, 28, "#22c55e", "🧺")
-sao = TròChơi.tạo_nhân_vật("sao", ngẫu_nhiên(20, 430), 10, 28, 28, "#eab308", "⭐")
+trò_chơi.tạo_màn_hình(480, 360, "#0f172a")
+giỏ = trò_chơi.tạo_nhân_vật("giỏ", 210, 310, 64, 28, "#22c55e", "🧺")
+sao = trò_chơi.tạo_nhân_vật("sao", ngẫu_nhiên(20, 430), 10, 28, 28, "#eab308", "⭐")
 
 điểm = 0
 tốc_độ = 3.2
 
 hàm cập_nhật():
-    nếu TròChơi.phím_đang_bấm("trái") và giỏ.x > 0:
+    nếu trò_chơi.phím_đang_bấm("trái") và giỏ.x > 0:
         giỏ.di_chuyển(-6, 0)
-    nếu TròChơi.phím_đang_bấm("phải") và giỏ.x < 416:
+    nếu trò_chơi.phím_đang_bấm("phải") và giỏ.x < 416:
         giỏ.di_chuyển(6, 0)
 
     sao.di_chuyển(0, tốc_độ)
-    nếu TròChơi.va_chạm(giỏ, sao):
+    nếu trò_chơi.va_chạm(giỏ, sao):
         điểm += 1
-        TròChơi.điểm(điểm)
-        ÂmThanh.hiệu_ứng("ăn_điểm")
+        trò_chơi.điểm(điểm)
+        âm_thanh.hiệu_ứng("ăn_điểm")
         sao.x = ngẫu_nhiên(20, 430)
         sao.y = 0
     hoặc_nếu sao.y > 360:
-        ÂmThanh.hiệu_ứng("thua")
-        TròChơi.kết_thúc("Hết lượt! Bạn hứng được {điểm} sao.")
+        âm_thanh.hiệu_ứng("thua")
+        trò_chơi.kết_thúc("Hết lượt! Bạn hứng được {điểm} sao.")
 
-    TròChơi.hiện_chữ("Hứng thật nhiều sao nhé!", 12, 12, "#94a3b8")
+    trò_chơi.hiện_chữ("Hứng thật nhiều sao nhé!", 12, 12, "#94a3b8")
 
-TròChơi.vòng_lặp(cập_nhật)
+trò_chơi.vòng_lặp(cập_nhật)
 hiện("Dùng phím Trái / Phải để di chuyển giỏ hứng sao!")

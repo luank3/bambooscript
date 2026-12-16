@@ -3,15 +3,15 @@
   "tiêu_đề": "Vẽ cầu thang 5 bậc",
   "khối_lớp": "Lớp 5",
   "thứ_tự": 11,
-  "chủ_đề": "BútVẽ & Vòng lặp",
+  "chủ_đề": "bút_vẽ & Vòng lặp",
   "độ_khó": "Trung bình",
-  "mô_tả": "Sử dụng thư viện `BútVẽ` để vẽ một cầu thang gồm `5` bậc bằng nhau có màu `\"cam\"` (mỗi bậc gồm 1 nét đứng dài `30` và 1 nét ngang dài `30`).",
-  "mã_khởi_đầu": "sử_dụng BútVẽ\nBútVẽ.màu(\"cam\")\n",
+  "mô_tả": "Sử dụng thư viện `bút_vẽ` để vẽ một cầu thang gồm `5` bậc bằng nhau có màu `\"cam\"` (mỗi bậc gồm 1 nét đứng dài `30` và 1 nét ngang dài `30`).",
+  "mã_khởi_đầu": "sử_dụng bút_vẽ\nbút_vẽ.màu(\"cam\")\n",
   "gợi_ý": [
     "Mỗi bậc thang lặp lại thao tác: đi lên -> quay phải 90 -> đi ngang -> quay trái 90.",
     "Lặp 5 lần thao tác vẽ 1 bậc để tạo ra 10 đoạn thẳng nối tiếp nhau."
   ],
-  "lời_giải_mẫu": "sử_dụng BútVẽ\nBútVẽ.màu(\"cam\")\nlặp 5 lần:\n    BútVẽ.trái(90)\n    BútVẽ.đi(30)\n    BútVẽ.phải(90)\n    BútVẽ.đi(30)\n",
+  "lời_giải_mẫu": "sử_dụng bút_vẽ\nbút_vẽ.màu(\"cam\")\nlặp 5 lần:\n    bút_vẽ.trái(90)\n    bút_vẽ.đi(30)\n    bút_vẽ.phải(90)\n    bút_vẽ.đi(30)\n",
   "test_cases": [
     {
       "inputs": [],

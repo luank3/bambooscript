@@ -30,7 +30,7 @@ Dưới đây là bảng đối chiếu minh bạch những gì **đã hỗ tr�
 | List / Dict Comprehension (`[x*x for x in ds]`) | Chưa hỗ trợ | Khuyến khích học sinh viết rõ vòng lặp `mỗi` và `.thêm()` để hiểu bản chất từng bước lặp. |
 | Đa kế thừa (Multiple Inheritance) | Chưa hỗ trợ | Chỉ hỗ trợ đơn kế thừa (`kế_thừa()`) nhằm tránh phức tạp MRO (C3 linearization) ở bậc phổ thông. |
 | `with` (Context Manager) | Chưa hỗ trợ | Chạy trong sandbox trình duyệt không đọc/ghi tệp hệ thống trực tiếp. |
-| Cài thư viện `pip` ngoài trình duyệt | Chưa hỗ trợ | Môi trường WASM chạy 100% client-side, tích hợp sẵn `BútVẽ`, `Toán`, `BiểuĐồ`, `ÂmThanh`, `TròChơi` không cần cài đặt. |
+| Cài thư viện `pip` ngoài trình duyệt | Chưa hỗ trợ | Môi trường WASM chạy 100% client-side, tích hợp sẵn `bút_vẽ`, `toán`, `biểu_đồ`, `âm_thanh`, `trò_chơi` không cần cài đặt. |
 
 ## Ví dụ chuyển đổi tương đương sang Python 3
 
@@ -47,4 +47,4 @@ kết_quả = tính_tổng_bình_phương(5)
 hiện("Tổng bình phương từ 1 đến 5 là: {kết_quả}")
 ```
 
-> **Ghi chú:** Khi học sinh đã thành thạo tư duy biến, vòng lặp, hàm, danh sách, từ điển và OOP trên Bamboo Script, việc chuyển sang viết code Python 3 thực tế gần như chỉ là đổi tên từ khóa sang tiếng Anh.
+> **Ghi chú:** Khi học sinh đã thành thạo tư duy biến, vòng lặp, hàm, danh sách, từ điển và OOP trên Bamboo Script, việc chuyển sang viết code Python 3 thực tế gần như chỉ là đổi tên từ khóa sang tiếng Anh. Ngoài tên chuẩn mới (`bút_vẽ`, `toán`, `biểu_đồ`, `âm_thanh`, `trò_chơi`), các tên viết hoa cũ (`BútVẽ`, `Toán`, `BiểuĐồ`, `ÂmThanh`, `TròChơi`) vẫn chạy bình thường để tương thích ngược.

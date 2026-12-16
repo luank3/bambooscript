@@ -3,15 +3,15 @@
   "tiêu_đề": "Vẽ biểu đồ cột thống kê điểm",
   "khối_lớp": "Lớp 8",
   "thứ_tự": 12,
-  "chủ_đề": "Thống kê & BiểuĐồ",
+  "chủ_đề": "Thống kê & biểu_đồ",
   "độ_khó": "Khó",
-  "mô_tả": "Nhập số lượng học sinh đạt từng mức điểm `Giỏi`, `Khá`, `TB` (3 số nguyên trên 3 dòng). Hãy:\n1. Dùng `BiểuĐồ.vẽ_cột([\"Giỏi\", \"Khá\", \"TB\"], ds, tiêu_đề=\"Thống kê học lực\")` để vẽ biểu đồ.\n2. In ra tổng số học sinh theo mẫu `Tổng số: <tổng>`.",
-  "mã_khởi_đầu": "sử_dụng BiểuĐồ\ngiỏi = số_nguyên(nhập())\nkhá = số_nguyên(nhập())\ntb = số_nguyên(nhập())\n",
+  "mô_tả": "Nhập số lượng học sinh đạt từng mức điểm `Giỏi`, `Khá`, `TB` (3 số nguyên trên 3 dòng). Hãy:\n1. Dùng `biểu_đồ.vẽ_cột([\"Giỏi\", \"Khá\", \"TB\"], ds, tiêu_đề=\"Thống kê học lực\")` để vẽ biểu đồ.\n2. In ra tổng số học sinh theo mẫu `Tổng số: <tổng>`.",
+  "mã_khởi_đầu": "sử_dụng biểu_đồ\ngiỏi = số_nguyên(nhập())\nkhá = số_nguyên(nhập())\ntb = số_nguyên(nhập())\n",
   "gợi_ý": [
     "Tạo danh sách `ds = [giỏi, khá, tb]`.",
-    "Gọi `BiểuĐồ.vẽ_cột([\"Giỏi\", \"Khá\", \"TB\"], ds, tiêu_đề=\"Thống kê học lực\")` rồi in `hiện(\"Tổng số: {tổng(ds)}\")`."
+    "Gọi `biểu_đồ.vẽ_cột([\"Giỏi\", \"Khá\", \"TB\"], ds, tiêu_đề=\"Thống kê học lực\")` rồi in `hiện(\"Tổng số: {tổng(ds)}\")`."
   ],
-  "lời_giải_mẫu": "sử_dụng BiểuĐồ\ngiỏi = số_nguyên(nhập())\nkhá = số_nguyên(nhập())\ntb = số_nguyên(nhập())\nds = [giỏi, khá, tb]\nBiểuĐồ.vẽ_cột([\"Giỏi\", \"Khá\", \"TB\"], ds, tiêu_đề=\"Thống kê học lực\")\nhiện(\"Tổng số: {tổng(ds)}\")\n",
+  "lời_giải_mẫu": "sử_dụng biểu_đồ\ngiỏi = số_nguyên(nhập())\nkhá = số_nguyên(nhập())\ntb = số_nguyên(nhập())\nds = [giỏi, khá, tb]\nbiểu_đồ.vẽ_cột([\"Giỏi\", \"Khá\", \"TB\"], ds, tiêu_đề=\"Thống kê học lực\")\nhiện(\"Tổng số: {tổng(ds)}\")\n",
   "test_cases": [
     {
       "inputs": ["12", "18", "5"],

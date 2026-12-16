@@ -451,3 +451,53 @@ hiện(a.x, TròChơi.va_chạm(a, b))
     let res = run(src, vec![], DEFAULT_MAX_STEPS).unwrap();
     assert_eq!(res.stdout, vec!["sai", "15.0 đúng"]);
 }
+
+#[test]
+fn test_snake_case_stdlib_and_legacy_aliases() {
+    let src_new = r#"
+sử_dụng bút_vẽ
+sử_dụng toán
+từ toán sử_dụng căn
+sử_dụng biểu_đồ
+sử_dụng âm_thanh
+sử_dụng trò_chơi
+
+bút_vẽ.đi(50)
+hiện(toán.làm_tròn(căn(25), 1))
+biểu_đồ.vẽ_cột(["A"], [10])
+âm_thanh.phát_nốt("C4", 0.2)
+sp = trò_chơi.tạo_nhân_vật("p", 0, 0, 10, 10)
+hiện(sp.x)
+"#;
+    let res_new = run(src_new, vec![], DEFAULT_MAX_STEPS).unwrap();
+    assert_eq!(res_new.stdout, vec!["5.0", "0.0"]);
+    assert!(!res_new.draw_commands.is_empty());
+    assert_eq!(res_new.charts.len(), 1);
+    assert_eq!(res_new.sounds.len(), 1);
+
+    let py_new = to_python(src_new).unwrap();
+    assert!(py_new.contains("import turtle"));
+    assert!(py_new.contains("import math"));
+    assert!(py_new.contains("turtle.forward(50)"));
+
+    let src_legacy = r#"
+sử_dụng BútVẽ
+sử_dụng Toán
+từ Toán sử_dụng căn
+sử_dụng BiểuĐồ
+sử_dụng ÂmThanh
+sử_dụng TròChơi
+
+BútVẽ.đi(50)
+hiện(Toán.làm_tròn(căn(25), 1))
+BiểuĐồ.vẽ_cột(["A"], [10])
+ÂmThanh.phát_nốt("C4", 0.2)
+sp = TròChơi.tạo_nhân_vật("p", 0, 0, 10, 10)
+hiện(sp.x)
+"#;
+    let res_legacy = run(src_legacy, vec![], DEFAULT_MAX_STEPS).unwrap();
+    assert_eq!(res_legacy.stdout, vec!["5.0", "0.0"]);
+    assert!(!res_legacy.draw_commands.is_empty());
+    assert_eq!(res_legacy.charts.len(), 1);
+    assert_eq!(res_legacy.sounds.len(), 1);
+}

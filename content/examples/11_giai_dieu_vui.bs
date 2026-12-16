@@ -1,11 +1,11 @@
-# Ví dụ 11: Giai điệu vui (ÂmThanh Web Audio)
-sử_dụng ÂmThanh
+# Ví dụ 11: Giai điệu vui (âm_thanh Web Audio)
+sử_dụng âm_thanh
 
-ÂmThanh.nhạc_cụ("piano")
+âm_thanh.nhạc_cụ("piano")
 giai_điệu = ["C4", "E4", "G4", "C5", "G4", "E4", "C4"]
 
 mỗi nốt trong giai_điệu:
-    ÂmThanh.phát_nốt(nốt, thời_lượng=0.28)
-    ÂmThanh.nghỉ(0.04)
+    âm_thanh.phát_nốt(nốt, thời_lượng=0.28)
+    âm_thanh.nghỉ(0.04)
 
 hiện("Đã phát xong giai điệu {độ_dài(giai_điệu)} nốt!")

@@ -3,15 +3,15 @@
   "tiêu_đề": "Vẽ tam giác đều",
   "khối_lớp": "Lớp 5",
   "thứ_tự": 7,
-  "chủ_đề": "BútVẽ cơ bản",
+  "chủ_đề": "bút_vẽ cơ bản",
   "độ_khó": "Dễ",
-  "mô_tả": "Sử dụng thư viện `BútVẽ` để vẽ một tam giác đều có màu `\"đỏ\"` và độ dài cạnh là `120`.",
-  "mã_khởi_đầu": "sử_dụng BútVẽ\nBútVẽ.màu(\"đỏ\")\n",
+  "mô_tả": "Sử dụng thư viện `bút_vẽ` để vẽ một tam giác đều có màu `\"đỏ\"` và độ dài cạnh là `120`.",
+  "mã_khởi_đầu": "sử_dụng bút_vẽ\nbút_vẽ.màu(\"đỏ\")\n",
   "gợi_ý": [
     "Tam giác đều có 3 cạnh bằng nhau, tổng góc quay ngoài là 360 độ nên mỗi lần quay `360 / 3 = 120` độ.",
-    "Dùng `lặp 3 lần:` gồm `BútVẽ.đi(120)` và `BútVẽ.trái(120)`."
+    "Dùng `lặp 3 lần:` gồm `bút_vẽ.đi(120)` và `bút_vẽ.trái(120)`."
   ],
-  "lời_giải_mẫu": "sử_dụng BútVẽ\nBútVẽ.màu(\"đỏ\")\nlặp 3 lần:\n    BútVẽ.đi(120)\n    BútVẽ.trái(120)\n",
+  "lời_giải_mẫu": "sử_dụng bút_vẽ\nbút_vẽ.màu(\"đỏ\")\nlặp 3 lần:\n    bút_vẽ.đi(120)\n    bút_vẽ.trái(120)\n",
   "test_cases": [
     {
       "inputs": [],

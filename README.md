@@ -15,19 +15,19 @@
 - **Tiếng Việt chuẩn chính tả:** Từ khóa, tên biến, hàm và lớp đều viết bằng tiếng Việt có dấu (`nếu`, `hoặc_nếu`, `không_thì`, `lặp ... lần`, `hàm`, `lớp`, `kế_thừa()`).
 - **Đồng bộ tư duy và cú pháp nền tảng với Python 3:** Thụt đầu dòng 4 dấu cách, chỉ số bắt đầu từ `0`, có chế độ **Xem mã Python** song song theo thời gian thực (xem chi tiết tại [Chương 14: Tương thích với Python 3](https://bambooscript.io.vn/tai-lieu/14-tuong-thich-python)).
 - **Kiểm kiểu chặt & Nội suy chuỗi tự nhiên:** Hỗ trợ `"{biến}"` mặc định trong mọi chuỗi và thông báo lỗi tiếng Việt kèm gợi ý sửa (Levenshtein cho `LỗiTênBiến`).
-- **Thư viện chuẩn tích hợp:** `BútVẽ` (đồ họa rùa 2D có hoạt ảnh & xuất PNG), `Toán` (toán học & thống kê), `BiểuĐồ` (cột, đường, tròn, đồ thị hàm số).
+- **Thư viện chuẩn tích hợp:** `bút_vẽ` (đồ họa rùa 2D có hoạt ảnh & xuất PNG), `toán` (toán học & thống kê), `biểu_đồ` (cột, đường, tròn, đồ thị hàm số).
 - **An toàn trên trình duyệt:** Chạy trong Web Worker có nút **Dừng** tức thì và giới hạn bước thực thi (`100_000` bước) chống treo tab.
 
 ## Ví dụ cú pháp nhanh
 
 ```bamboo
-sử_dụng BútVẽ
+sử_dụng bút_vẽ
 
 hàm vẽ_hình_vuông(cạnh, màu_sắc="đỏ"):
-    BútVẽ.màu(màu_sắc)
+    bút_vẽ.màu(màu_sắc)
     lặp 4 lần:
-        BútVẽ.đi(cạnh)
-        BútVẽ.phải(90)
+        bút_vẽ.đi(cạnh)
+        bút_vẽ.phải(90)
 
 vẽ_hình_vuông(100, "xanh dương")
 hiện("Đã vẽ xong hình vuông!")

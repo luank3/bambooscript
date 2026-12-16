@@ -108,7 +108,7 @@ fn extract_string_list(val: &Value, span: Span, ctx: &str) -> Result<Vec<String>
 pub fn create_stdlib_module(name: &str, span: Span) -> Result<Value, BambooError> {
     let mut exports = HashMap::new();
     match name {
-        "BútVẽ" => {
+        "bút_vẽ" | "BútVẽ" => {
             for func in [
                 "đi",
                 "lùi",
@@ -126,12 +126,12 @@ pub fn create_stdlib_module(name: &str, span: Span) -> Result<Value, BambooError
                 exports.insert(
                     func.to_string(),
                     Value::BuiltinFunction {
-                        name: format!("BútVẽ.{}", func),
+                        name: format!("bút_vẽ.{}", func),
                     },
                 );
             }
         }
-        "Toán" => {
+        "toán" | "Toán" => {
             for func in [
                 "căn",
                 "lũy_thừa",
@@ -145,33 +145,33 @@ pub fn create_stdlib_module(name: &str, span: Span) -> Result<Value, BambooError
                 exports.insert(
                     func.to_string(),
                     Value::BuiltinFunction {
-                        name: format!("Toán.{}", func),
+                        name: format!("toán.{}", func),
                     },
                 );
             }
             exports.insert("PI".to_string(), Value::Float(toan::TOAN_PI));
         }
-        "BiểuĐồ" => {
+        "biểu_đồ" | "BiểuĐồ" => {
             for func in ["vẽ_cột", "vẽ_đường", "vẽ_tròn", "vẽ_hàm"] {
                 exports.insert(
                     func.to_string(),
                     Value::BuiltinFunction {
-                        name: format!("BiểuĐồ.{}", func),
+                        name: format!("biểu_đồ.{}", func),
                     },
                 );
             }
         }
-        "ÂmThanh" => {
+        "âm_thanh" | "ÂmThanh" => {
             for func in ["nhạc_cụ", "phát_nốt", "phát_tần_số", "nghỉ", "hiệu_ứng"] {
                 exports.insert(
                     func.to_string(),
                     Value::BuiltinFunction {
-                        name: format!("ÂmThanh.{}", func),
+                        name: format!("âm_thanh.{}", func),
                     },
                 );
             }
         }
-        "TròChơi" => {
+        "trò_chơi" | "TròChơi" => {
             for func in [
                 "tạo_màn_hình",
                 "tạo_nhân_vật",
@@ -185,7 +185,7 @@ pub fn create_stdlib_module(name: &str, span: Span) -> Result<Value, BambooError
                 exports.insert(
                     func.to_string(),
                     Value::BuiltinFunction {
-                        name: format!("TròChơi.{}", func),
+                        name: format!("trò_chơi.{}", func),
                     },
                 );
             }
@@ -196,7 +196,7 @@ pub fn create_stdlib_module(name: &str, span: Span) -> Result<Value, BambooError
                 span.line,
                 span.col,
                 format!("Không tìm thấy thư viện `{}`.", name),
-                Some("Bamboo Script hiện hỗ trợ 5 thư viện tích hợp: `BútVẽ`, `Toán`, `BiểuĐồ`, `ÂmThanh`, `TròChơi`.".into()),
+                Some("Bamboo Script hiện hỗ trợ 5 thư viện tích hợp: `bút_vẽ`, `toán`, `biểu_đồ`, `âm_thanh`, `trò_chơi`.".into()),
             ));
         }
     }
@@ -228,10 +228,10 @@ pub(crate) fn call_builtin(
             let line = interp.read_input_interactive(&prompt, span)?;
             Ok(Value::String(line))
         }
-        "BiểuĐồ.vẽ_hàm" => {
+        "biểu_đồ.vẽ_hàm" => {
             if pos_args.len() < 3 || pos_args.len() > 4 {
                 return Err(
-                    err_arg_count(span, "BiểuĐồ.vẽ_hàm", "3 hoặc 4", pos_args.len()).into(),
+                    err_arg_count(span, "biểu_đồ.vẽ_hàm", "3 hoặc 4", pos_args.len()).into(),
                 );
             }
             let func = pos_args[0].clone();
@@ -516,96 +516,96 @@ fn call_builtin_sync(
         }
 
         // ==================== BÚT VẼ ====================
-        "BútVẽ.đi" => {
+        "bút_vẽ.đi" => {
             if pos_args.len() != 1 {
-                return Err(err_arg_count(span, "BútVẽ.đi", "1", pos_args.len()));
+                return Err(err_arg_count(span, "bút_vẽ.đi", "1", pos_args.len()));
             }
             let d = as_f64(&pos_args[0], span, "Khoảng cách `đi`")?;
             interp.turtle.forward(d);
             Ok(Value::Null)
         }
-        "BútVẽ.lùi" => {
+        "bút_vẽ.lùi" => {
             if pos_args.len() != 1 {
-                return Err(err_arg_count(span, "BútVẽ.lùi", "1", pos_args.len()));
+                return Err(err_arg_count(span, "bút_vẽ.lùi", "1", pos_args.len()));
             }
             let d = as_f64(&pos_args[0], span, "Khoảng cách `lùi`")?;
             interp.turtle.backward(d);
             Ok(Value::Null)
         }
-        "BútVẽ.trái" => {
+        "bút_vẽ.trái" => {
             if pos_args.len() != 1 {
-                return Err(err_arg_count(span, "BútVẽ.trái", "1", pos_args.len()));
+                return Err(err_arg_count(span, "bút_vẽ.trái", "1", pos_args.len()));
             }
             let a = as_f64(&pos_args[0], span, "Góc quay `trái`")?;
             interp.turtle.left(a);
             Ok(Value::Null)
         }
-        "BútVẽ.phải" => {
+        "bút_vẽ.phải" => {
             if pos_args.len() != 1 {
-                return Err(err_arg_count(span, "BútVẽ.phải", "1", pos_args.len()));
+                return Err(err_arg_count(span, "bút_vẽ.phải", "1", pos_args.len()));
             }
             let a = as_f64(&pos_args[0], span, "Góc quay `phải`")?;
             interp.turtle.right(a);
             Ok(Value::Null)
         }
-        "BútVẽ.tròn" => {
+        "bút_vẽ.tròn" => {
             if pos_args.len() != 1 {
-                return Err(err_arg_count(span, "BútVẽ.tròn", "1", pos_args.len()));
+                return Err(err_arg_count(span, "bút_vẽ.tròn", "1", pos_args.len()));
             }
             let r = as_f64(&pos_args[0], span, "Bán kính `tròn`")?;
             interp.turtle.circle(r);
             Ok(Value::Null)
         }
-        "BútVẽ.đến" => {
+        "bút_vẽ.đến" => {
             if pos_args.len() != 2 {
-                return Err(err_arg_count(span, "BútVẽ.đến", "2", pos_args.len()));
+                return Err(err_arg_count(span, "bút_vẽ.đến", "2", pos_args.len()));
             }
             let x = as_f64(&pos_args[0], span, "Tọa độ `x`")?;
             let y = as_f64(&pos_args[1], span, "Tọa độ `y`")?;
             interp.turtle.goto(x, y);
             Ok(Value::Null)
         }
-        "BútVẽ.màu" => {
+        "bút_vẽ.màu" => {
             if pos_args.len() != 1 {
-                return Err(err_arg_count(span, "BútVẽ.màu", "1", pos_args.len()));
+                return Err(err_arg_count(span, "bút_vẽ.màu", "1", pos_args.len()));
             }
             let c = as_str(&pos_args[0], span, "Tên màu")?;
             interp.turtle.set_color(c);
             Ok(Value::Null)
         }
-        "BútVẽ.nét" => {
+        "bút_vẽ.nét" => {
             if pos_args.len() != 1 {
-                return Err(err_arg_count(span, "BútVẽ.nét", "1", pos_args.len()));
+                return Err(err_arg_count(span, "bút_vẽ.nét", "1", pos_args.len()));
             }
             let w = as_f64(&pos_args[0], span, "Độ rộng nét")?;
             interp.turtle.set_width(w);
             Ok(Value::Null)
         }
-        "BútVẽ.nhấc" => {
+        "bút_vẽ.nhấc" => {
             interp.turtle.pen_up();
             Ok(Value::Null)
         }
-        "BútVẽ.hạ" => {
+        "bút_vẽ.hạ" => {
             interp.turtle.pen_down();
             Ok(Value::Null)
         }
-        "BútVẽ.tô_màu" => {
+        "bút_vẽ.tô_màu" => {
             if pos_args.len() != 1 {
-                return Err(err_arg_count(span, "BútVẽ.tô_màu", "1", pos_args.len()));
+                return Err(err_arg_count(span, "bút_vẽ.tô_màu", "1", pos_args.len()));
             }
             let c = as_str(&pos_args[0], span, "Tên màu tô")?;
             interp.turtle.fill(c);
             Ok(Value::Null)
         }
-        "BútVẽ.xóa_hết" => {
+        "bút_vẽ.xóa_hết" => {
             interp.turtle.clear();
             Ok(Value::Null)
         }
 
         // ==================== TOÁN ====================
-        "Toán.căn" => {
+        "toán.căn" => {
             if pos_args.len() != 1 {
-                return Err(err_arg_count(span, "Toán.căn", "1", pos_args.len()));
+                return Err(err_arg_count(span, "toán.căn", "1", pos_args.len()));
             }
             let x = as_f64(&pos_args[0], span, "Đối số của `căn`")?;
             if x < 0.0 {
@@ -614,22 +614,22 @@ fn call_builtin_sync(
                     span.line,
                     span.col,
                     "Không thể tính căn bậc hai của số âm.",
-                    Some("Hãy truyền số lớn hơn hoặc bằng 0 vào `Toán.căn()` nhé!".into()),
+                    Some("Hãy truyền số lớn hơn hoặc bằng 0 vào `toán.căn()` nhé!".into()),
                 ));
             }
             Ok(Value::Float(x.sqrt()))
         }
-        "Toán.lũy_thừa" => {
+        "toán.lũy_thừa" => {
             if pos_args.len() != 2 {
-                return Err(err_arg_count(span, "Toán.lũy_thừa", "2", pos_args.len()));
+                return Err(err_arg_count(span, "toán.lũy_thừa", "2", pos_args.len()));
             }
             let a = as_f64(&pos_args[0], span, "Cơ số `a`")?;
             let b = as_f64(&pos_args[1], span, "Số mũ `b`")?;
             Ok(Value::Float(a.powf(b)))
         }
-        "Toán.trị_tuyệt_đối" => {
+        "toán.trị_tuyệt_đối" => {
             if pos_args.len() != 1 {
-                return Err(err_arg_count(span, "Toán.trị_tuyệt_đối", "1", pos_args.len()));
+                return Err(err_arg_count(span, "toán.trị_tuyệt_đối", "1", pos_args.len()));
             }
             match &pos_args[0] {
                 Value::Int(n) => Ok(Value::Int(n.abs())),
@@ -641,9 +641,9 @@ fn call_builtin_sync(
                 )),
             }
         }
-        "Toán.làm_tròn" => {
+        "toán.làm_tròn" => {
             if pos_args.is_empty() || pos_args.len() > 2 {
-                return Err(err_arg_count(span, "Toán.làm_tròn", "1 hoặc 2", pos_args.len()));
+                return Err(err_arg_count(span, "toán.làm_tròn", "1 hoặc 2", pos_args.len()));
             }
             let x = as_f64(&pos_args[0], span, "Số cần làm tròn")?;
             let digits_val = pos_args.get(1).or_else(|| kw_args.get("chữ_số"));
@@ -654,23 +654,23 @@ fn call_builtin_sync(
                 Ok(Value::Int(x.round() as i64))
             }
         }
-        "Toán.sin" => {
+        "toán.sin" => {
             if pos_args.len() != 1 {
-                return Err(err_arg_count(span, "Toán.sin", "1", pos_args.len()));
+                return Err(err_arg_count(span, "toán.sin", "1", pos_args.len()));
             }
             let x = as_f64(&pos_args[0], span, "Góc radian")?;
             Ok(Value::Float(x.sin()))
         }
-        "Toán.cos" => {
+        "toán.cos" => {
             if pos_args.len() != 1 {
-                return Err(err_arg_count(span, "Toán.cos", "1", pos_args.len()));
+                return Err(err_arg_count(span, "toán.cos", "1", pos_args.len()));
             }
             let x = as_f64(&pos_args[0], span, "Góc radian")?;
             Ok(Value::Float(x.cos()))
         }
-        "Toán.trung_bình" => {
+        "toán.trung_bình" => {
             if pos_args.len() != 1 {
-                return Err(err_arg_count(span, "Toán.trung_bình", "1", pos_args.len()));
+                return Err(err_arg_count(span, "toán.trung_bình", "1", pos_args.len()));
             }
             let nums = extract_number_list(&pos_args[0], span, "Đối số của `trung_bình`")?;
             let avg = toan::mean(&nums).ok_or_else(|| {
@@ -684,9 +684,9 @@ fn call_builtin_sync(
             })?;
             Ok(Value::Float(avg))
         }
-        "Toán.trung_vị" => {
+        "toán.trung_vị" => {
             if pos_args.len() != 1 {
-                return Err(err_arg_count(span, "Toán.trung_vị", "1", pos_args.len()));
+                return Err(err_arg_count(span, "toán.trung_vị", "1", pos_args.len()));
             }
             let nums = extract_number_list(&pos_args[0], span, "Đối số của `trung_vị`")?;
             let med = toan::median(&nums).ok_or_else(|| {
@@ -702,13 +702,13 @@ fn call_builtin_sync(
         }
 
         // ==================== BIỂU ĐỒ ====================
-        "BiểuĐồ.vẽ_cột" | "BiểuĐồ.vẽ_đường" | "BiểuĐồ.vẽ_tròn" => {
+        "biểu_đồ.vẽ_cột" | "biểu_đồ.vẽ_đường" | "biểu_đồ.vẽ_tròn" => {
             if pos_args.len() < 2 || pos_args.len() > 3 {
                 return Err(err_arg_count(span, name, "2 hoặc 3", pos_args.len()));
             }
             let kind = match name {
-                "BiểuĐồ.vẽ_cột" => ChartKind::Bar,
-                "BiểuĐồ.vẽ_đường" => ChartKind::Line,
+                "biểu_đồ.vẽ_cột" => ChartKind::Bar,
+                "biểu_đồ.vẽ_đường" => ChartKind::Line,
                 _ => ChartKind::Pie,
             };
             let labels = extract_string_list(&pos_args[0], span, "Danh sách `nhãn`")?;
@@ -728,9 +728,9 @@ fn call_builtin_sync(
         }
 
         // ==================== ÂM THANH ====================
-        "ÂmThanh.nhạc_cụ" => {
+        "âm_thanh.nhạc_cụ" => {
             if pos_args.len() != 1 {
-                return Err(err_arg_count(span, "ÂmThanh.nhạc_cụ", "1", pos_args.len()));
+                return Err(err_arg_count(span, "âm_thanh.nhạc_cụ", "1", pos_args.len()));
             }
             let kind = as_str(&pos_args[0], span, "Loại nhạc cụ")?;
             if !interp.sound.set_instrument(kind) {
@@ -744,9 +744,9 @@ fn call_builtin_sync(
             }
             Ok(Value::Null)
         }
-        "ÂmThanh.phát_nốt" => {
+        "âm_thanh.phát_nốt" => {
             if pos_args.is_empty() || pos_args.len() > 2 {
-                return Err(err_arg_count(span, "ÂmThanh.phát_nốt", "1 hoặc 2", pos_args.len()));
+                return Err(err_arg_count(span, "âm_thanh.phát_nốt", "1 hoặc 2", pos_args.len()));
             }
             let note = as_str(&pos_args[0], span, "Tên nốt nhạc")?;
             let dur_val = pos_args.get(1).or_else(|| kw_args.get("thời_lượng"));
@@ -765,9 +765,9 @@ fn call_builtin_sync(
             }
             Ok(Value::Null)
         }
-        "ÂmThanh.phát_tần_số" => {
+        "âm_thanh.phát_tần_số" => {
             if pos_args.is_empty() || pos_args.len() > 2 {
-                return Err(err_arg_count(span, "ÂmThanh.phát_tần_số", "1 hoặc 2", pos_args.len()));
+                return Err(err_arg_count(span, "âm_thanh.phát_tần_số", "1 hoặc 2", pos_args.len()));
             }
             let hz = as_f64(&pos_args[0], span, "Tần số Hz")?;
             let dur_val = pos_args.get(1).or_else(|| kw_args.get("thời_lượng"));
@@ -778,9 +778,9 @@ fn call_builtin_sync(
             interp.sound.play_freq(hz, dur);
             Ok(Value::Null)
         }
-        "ÂmThanh.nghỉ" => {
+        "âm_thanh.nghỉ" => {
             if pos_args.len() > 1 {
-                return Err(err_arg_count(span, "ÂmThanh.nghỉ", "0 hoặc 1", pos_args.len()));
+                return Err(err_arg_count(span, "âm_thanh.nghỉ", "0 hoặc 1", pos_args.len()));
             }
             let dur_val = pos_args.first().or_else(|| kw_args.get("thời_lượng"));
             let dur = match dur_val {
@@ -790,9 +790,9 @@ fn call_builtin_sync(
             interp.sound.rest(dur);
             Ok(Value::Null)
         }
-        "ÂmThanh.hiệu_ứng" => {
+        "âm_thanh.hiệu_ứng" => {
             if pos_args.len() != 1 {
-                return Err(err_arg_count(span, "ÂmThanh.hiệu_ứng", "1", pos_args.len()));
+                return Err(err_arg_count(span, "âm_thanh.hiệu_ứng", "1", pos_args.len()));
             }
             let effect = as_str(&pos_args[0], span, "Tên hiệu ứng")?;
             if !interp.sound.play_effect(effect) {
@@ -808,9 +808,9 @@ fn call_builtin_sync(
         }
 
         // ==================== TRÒ CHƠI ====================
-        "TròChơi.tạo_màn_hình" => {
+        "trò_chơi.tạo_màn_hình" => {
             if pos_args.len() > 3 {
-                return Err(err_arg_count(span, "TròChơi.tạo_màn_hình", "0 đến 3", pos_args.len()));
+                return Err(err_arg_count(span, "trò_chơi.tạo_màn_hình", "0 đến 3", pos_args.len()));
             }
             let w_val = pos_args.first().or_else(|| kw_args.get("rộng"));
             let h_val = pos_args.get(1).or_else(|| kw_args.get("cao"));
@@ -830,9 +830,9 @@ fn call_builtin_sync(
             interp.game.create_screen(w, h, bg);
             Ok(Value::Null)
         }
-        "TròChơi.tạo_nhân_vật" => {
+        "trò_chơi.tạo_nhân_vật" => {
             if pos_args.len() < 5 || pos_args.len() > 7 {
-                return Err(err_arg_count(span, "TròChơi.tạo_nhân_vật", "5 đến 7", pos_args.len()));
+                return Err(err_arg_count(span, "trò_chơi.tạo_nhân_vật", "5 đến 7", pos_args.len()));
             }
             let sprite_name = as_str(&pos_args[0], span, "Tên nhân vật")?.to_string();
             let x = as_f64(&pos_args[1], span, "Tọa độ x")?;
@@ -852,38 +852,38 @@ fn call_builtin_sync(
             let sprite = interp.game.create_sprite(sprite_name, x, y, w, h, color, icon);
             Ok(Value::Sprite(sprite))
         }
-        "TròChơi.phím_đang_bấm" => {
+        "trò_chơi.phím_đang_bấm" => {
             if pos_args.len() != 1 {
-                return Err(err_arg_count(span, "TròChơi.phím_đang_bấm", "1", pos_args.len()));
+                return Err(err_arg_count(span, "trò_chơi.phím_đang_bấm", "1", pos_args.len()));
             }
             let key = as_str(&pos_args[0], span, "Tên phím")?;
             Ok(Value::Bool(interp.game.is_key_pressed(key)))
         }
-        "TròChơi.va_chạm" => {
+        "trò_chơi.va_chạm" => {
             if pos_args.len() != 2 {
-                return Err(err_arg_count(span, "TròChơi.va_chạm", "2", pos_args.len()));
+                return Err(err_arg_count(span, "trò_chơi.va_chạm", "2", pos_args.len()));
             }
             let (Value::Sprite(a), Value::Sprite(b)) = (&pos_args[0], &pos_args[1]) else {
                 return Err(err_type(
                     span,
-                    "`TròChơi.va_chạm(a, b)` cần hai đối tượng NhânVật.",
-                    "Hãy truyền hai nhân vật tạo bởi `TròChơi.tạo_nhân_vật(...)`.",
+                    "`trò_chơi.va_chạm(a, b)` cần hai đối tượng NhânVật.",
+                    "Hãy truyền hai nhân vật tạo bởi `trò_chơi.tạo_nhân_vật(...)`.",
                 ));
             };
             Ok(Value::Bool(a.borrow().collides_with(&b.borrow())))
         }
-        "TròChơi.điểm" => {
+        "trò_chơi.điểm" => {
             if pos_args.len() != 1 {
-                return Err(err_arg_count(span, "TròChơi.điểm", "1", pos_args.len()));
+                return Err(err_arg_count(span, "trò_chơi.điểm", "1", pos_args.len()));
             }
             let score = as_i64(&pos_args[0], span, "Điểm số")?;
             interp.game.enabled = true;
             interp.game.score = score;
             Ok(Value::Null)
         }
-        "TròChơi.hiện_chữ" => {
+        "trò_chơi.hiện_chữ" => {
             if pos_args.len() < 3 || pos_args.len() > 4 {
-                return Err(err_arg_count(span, "TròChơi.hiện_chữ", "3 hoặc 4", pos_args.len()));
+                return Err(err_arg_count(span, "trò_chơi.hiện_chữ", "3 hoặc 4", pos_args.len()));
             }
             let text = pos_args[0].to_display_string();
             let x = as_f64(&pos_args[1], span, "Tọa độ x")?;
@@ -896,9 +896,9 @@ fn call_builtin_sync(
             interp.game.add_text(text, x, y, color);
             Ok(Value::Null)
         }
-        "TròChơi.kết_thúc" => {
+        "trò_chơi.kết_thúc" => {
             if pos_args.len() > 1 {
-                return Err(err_arg_count(span, "TròChơi.kết_thúc", "0 hoặc 1", pos_args.len()));
+                return Err(err_arg_count(span, "trò_chơi.kết_thúc", "0 hoặc 1", pos_args.len()));
             }
             let msg_val = pos_args.first().or_else(|| kw_args.get("thông_báo"));
             let msg = match msg_val {
@@ -908,9 +908,9 @@ fn call_builtin_sync(
             interp.game.finish(msg);
             Ok(Value::Null)
         }
-        "TròChơi.vòng_lặp" => {
+        "trò_chơi.vòng_lặp" => {
             if pos_args.len() != 1 {
-                return Err(err_arg_count(span, "TròChơi.vòng_lặp", "1", pos_args.len()));
+                return Err(err_arg_count(span, "trò_chơi.vòng_lặp", "1", pos_args.len()));
             }
             match &pos_args[0] {
                 Value::Function(_) => {
@@ -920,8 +920,8 @@ fn call_builtin_sync(
                 }
                 other => Err(err_type(
                     span,
-                    format!("`TròChơi.vòng_lặp()` cần một Hàm, không phải `{}`.", other.type_name()),
-                    "Hãy định nghĩa `hàm cập_nhật():` rồi truyền `TròChơi.vòng_lặp(cập_nhật)`.",
+                    format!("`trò_chơi.vòng_lặp()` cần một Hàm, không phải `{}`.", other.type_name()),
+                    "Hãy định nghĩa `hàm cập_nhật():` rồi truyền `trò_chơi.vòng_lặp(cập_nhật)`.",
                 )),
             }
         }

@@ -5,13 +5,13 @@
   "thứ_tự": 2,
   "chủ_đề": "Danh sách cơ bản",
   "độ_khó": "Dễ",
-  "mô_tả": "Nhập một dòng gồm các số cách nhau bởi dấu cách. Tính trung bình cộng của danh sách đó và làm tròn 2 chữ số thập phân bằng `Toán.làm_tròn(..., 2)`.",
-  "mã_khởi_đầu": "sử_dụng Toán\ndòng = nhập()\n",
+  "mô_tả": "Nhập một dòng gồm các số cách nhau bởi dấu cách. Tính trung bình cộng của danh sách đó và làm tròn 2 chữ số thập phân bằng `toán.làm_tròn(..., 2)`.",
+  "mã_khởi_đầu": "sử_dụng toán\ndòng = nhập()\n",
   "gợi_ý": [
     "Đổi các phần tử từ `dòng.tách()` sang `số_thực` và lưu vào danh sách `ds`.",
-    "Trung bình = `tổng(ds) / độ_dài(ds)` rồi dùng `Toán.làm_tròn(tb, 2)`."
+    "Trung bình = `tổng(ds) / độ_dài(ds)` rồi dùng `toán.làm_tròn(tb, 2)`."
   ],
-  "lời_giải_mẫu": "sử_dụng Toán\ndòng = nhập()\nds = []\nmỗi x trong dòng.tách():\n    ds.thêm(số_thực(x))\ntb = tổng(ds) / độ_dài(ds)\nhiện(Toán.làm_tròn(tb, 2))\n",
+  "lời_giải_mẫu": "sử_dụng toán\ndòng = nhập()\nds = []\nmỗi x trong dòng.tách():\n    ds.thêm(số_thực(x))\ntb = tổng(ds) / độ_dài(ds)\nhiện(toán.làm_tròn(tb, 2))\n",
   "test_cases": [
     {
       "inputs": ["8 9 7"],

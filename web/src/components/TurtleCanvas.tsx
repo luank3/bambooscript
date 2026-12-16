@@ -192,7 +192,7 @@ export function TurtleCanvas({ commands, instant = false }: TurtleCanvasProps) {
         {commands.length === 0 && (
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
             <span className="rounded-lg bg-white/90 px-3 py-1.5 text-xs text-slate-500 shadow-sm border border-slate-200">
-              Chưa có nét vẽ. Hãy dùng <code className="text-emerald-700">sử_dụng BútVẽ</code> để bắt đầu vẽ!
+              Chưa có nét vẽ. Hãy dùng <code className="text-emerald-700">sử_dụng bút_vẽ</code> để bắt đầu vẽ!
             </span>
           </div>
         )}

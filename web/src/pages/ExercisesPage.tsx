@@ -34,9 +34,9 @@ const GRADE_PATHS: GradePathMeta[] = [
     slug: "lop-5",
     grade: "Lớp 5",
     stage: "Tiểu học",
-    title: "Khởi đầu & Đồ họa BútVẽ",
+    title: "Khởi đầu & Đồ họa bút_vẽ",
     description:
-      "Làm quen lệnh hiện/nhập, phép tính đơn giản, rẽ nhánh cơ bản, vòng lặp và vẽ hình học bằng BútVẽ.",
+      "Làm quen lệnh hiện/nhập, phép tính đơn giản, rẽ nhánh cơ bản, vòng lặp và vẽ hình học bằng bút_vẽ.",
     badgeColor: "bg-emerald-100 text-emerald-800",
     accentBar: "bg-emerald-500",
   },
@@ -66,7 +66,7 @@ const GRADE_PATHS: GradePathMeta[] = [
     stage: "THCS",
     title: "Hàm, Đệ quy & Thống kê",
     description:
-      "Thiết kế hàm tái sử dụng, thuật toán số học (nguyên tố, Euclid), từ điển và thống kê với Toán/BiểuĐồ.",
+      "Thiết kế hàm tái sử dụng, thuật toán số học (nguyên tố, Euclid), từ điển và thống kê với toán/biểu_đồ.",
     badgeColor: "bg-indigo-100 text-indigo-800",
     accentBar: "bg-indigo-500",
   },

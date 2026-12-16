@@ -5,13 +5,13 @@
   "thứ_tự": 1,
   "chủ_đề": "Biến & Biểu thức",
   "độ_khó": "Dễ",
-  "mô_tả": "Nhập vào nhiệt độ theo độ C (`số_thực`). Hãy chuyển đổi sang độ F theo công thức `F = C * 1.8 + 32` và làm tròn 1 chữ số thập phân bằng `Toán.làm_tròn(F, 1)`.",
-  "mã_khởi_đầu": "sử_dụng Toán\nc = số_thực(nhập())\n",
+  "mô_tả": "Nhập vào nhiệt độ theo độ C (`số_thực`). Hãy chuyển đổi sang độ F theo công thức `F = C * 1.8 + 32` và làm tròn 1 chữ số thập phân bằng `toán.làm_tròn(F, 1)`.",
+  "mã_khởi_đầu": "sử_dụng toán\nc = số_thực(nhập())\n",
   "gợi_ý": [
     "Tính `f = c * 1.8 + 32`.",
-    "Dùng `Toán.làm_tròn(f, 1)` để giữ 1 chữ số thập phân trước khi in."
+    "Dùng `toán.làm_tròn(f, 1)` để giữ 1 chữ số thập phân trước khi in."
   ],
-  "lời_giải_mẫu": "sử_dụng Toán\nc = số_thực(nhập())\nf = Toán.làm_tròn(c * 1.8 + 32, 1)\nhiện(f)\n",
+  "lời_giải_mẫu": "sử_dụng toán\nc = số_thực(nhập())\nf = toán.làm_tròn(c * 1.8 + 32, 1)\nhiện(f)\n",
   "test_cases": [
     {
       "inputs": ["0"],

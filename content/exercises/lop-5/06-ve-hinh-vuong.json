@@ -1,17 +1,17 @@
 {
   "id": "lop5-06-ve-hinh-vuong",
-  "tiêu_đề": "Vẽ hình vuông bằng BútVẽ",
+  "tiêu_đề": "Vẽ hình vuông bằng bút_vẽ",
   "khối_lớp": "Lớp 5",
   "thứ_tự": 6,
-  "chủ_đề": "BútVẽ cơ bản",
+  "chủ_đề": "bút_vẽ cơ bản",
   "độ_khó": "Dễ",
-  "mô_tả": "Sử dụng thư viện `BútVẽ` để vẽ một hình vuông có màu `\"xanh lá\"` và độ dài cạnh là `100`.",
-  "mã_khởi_đầu": "sử_dụng BútVẽ\nBútVẽ.màu(\"xanh lá\")\n",
+  "mô_tả": "Sử dụng thư viện `bút_vẽ` để vẽ một hình vuông có màu `\"xanh lá\"` và độ dài cạnh là `100`.",
+  "mã_khởi_đầu": "sử_dụng bút_vẽ\nbút_vẽ.màu(\"xanh lá\")\n",
   "gợi_ý": [
     "Hình vuông có 4 cạnh bằng nhau, mỗi góc rẽ 90 độ.",
-    "Dùng `lặp 4 lần:` gồm `BútVẽ.đi(100)` và `BútVẽ.phải(90)`."
+    "Dùng `lặp 4 lần:` gồm `bút_vẽ.đi(100)` và `bút_vẽ.phải(90)`."
   ],
-  "lời_giải_mẫu": "sử_dụng BútVẽ\nBútVẽ.màu(\"xanh lá\")\nlặp 4 lần:\n    BútVẽ.đi(100)\n    BútVẽ.phải(90)\n",
+  "lời_giải_mẫu": "sử_dụng bút_vẽ\nbút_vẽ.màu(\"xanh lá\")\nlặp 4 lần:\n    bút_vẽ.đi(100)\n    bút_vẽ.phải(90)\n",
   "test_cases": [
     {
       "inputs": [],

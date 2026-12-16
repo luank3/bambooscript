@@ -156,20 +156,20 @@ impl Transpiler {
                 self.emit_block(body);
             }
             StmtKind::Import { module } => match module.as_str() {
-                "BútVẽ" => {
+                "bút_vẽ" | "BútVẽ" => {
                     self.imports.insert("import turtle".into());
                 }
-                "Toán" => {
+                "toán" | "Toán" => {
                     self.imports.insert("import math".into());
                     self.imports.insert("import statistics".into());
                 }
-                "BiểuĐồ" => {
+                "biểu_đồ" | "BiểuĐồ" => {
                     self.imports.insert("import matplotlib.pyplot as plt".into());
                 }
-                "ÂmThanh" => {
+                "âm_thanh" | "ÂmThanh" => {
                     self.imports.insert("# Thư viện âm thanh Bamboo".into());
                 }
-                "TròChơi" => {
+                "trò_chơi" | "TròChơi" => {
                     self.imports.insert("# Thư viện trò chơi 2D Bamboo".into());
                 }
                 other => {
@@ -177,7 +177,7 @@ impl Transpiler {
                 }
             },
             StmtKind::FromImport { module, names } => match module.as_str() {
-                "Toán" => {
+                "toán" | "Toán" => {
                     self.imports.insert("import math".into());
                     self.imports.insert("import statistics".into());
                     if names.len() == 1 && names[0] == "*" {
@@ -202,14 +202,14 @@ impl Transpiler {
                         }
                     }
                 }
-                "BútVẽ" => {
+                "bút_vẽ" | "BútVẽ" => {
                     self.imports.insert("import turtle".into());
                     for n in names {
                         self.from_aliases
                             .insert(n.clone(), Self::map_but_ve_member(n));
                     }
                 }
-                "BiểuĐồ" => {
+                "biểu_đồ" | "BiểuĐồ" => {
                     self.imports.insert("import matplotlib.pyplot as plt".into());
                     for n in names {
                         self.from_aliases
@@ -507,16 +507,16 @@ impl Transpiler {
             ExprKind::Attr { object, attr } => {
                 if let ExprKind::Ident(mod_name) = &object.kind {
                     match mod_name.as_str() {
-                        "Toán" => {
+                        "toán" | "Toán" => {
                             self.imports.insert("import math".into());
                             self.imports.insert("import statistics".into());
                             return Self::map_toan_member(attr);
                         }
-                        "BútVẽ" => {
+                        "bút_vẽ" | "BútVẽ" => {
                             self.imports.insert("import turtle".into());
                             return Self::map_but_ve_member(attr);
                         }
-                        "BiểuĐồ" => {
+                        "biểu_đồ" | "BiểuĐồ" => {
                             self.imports.insert("import matplotlib.pyplot as plt".into());
                             return Self::map_bieu_do_member(attr);
                         }

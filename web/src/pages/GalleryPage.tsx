@@ -56,10 +56,10 @@ const FEATURED_FALLBACK_ITEMS: (GalleryItem & { isFeaturedFallback: true })[] = 
     author_name: "Bamboo Team",
     category: "but_ve",
     description:
-      "Vẽ hoa văn xoắn ốc nhiều màu bằng vòng lặp và thư viện BútVẽ.",
+      "Vẽ hoa văn xoắn ốc nhiều màu bằng vòng lặp và thư viện bút_vẽ.",
     code:
-      EXAMPLES.find((e) => e.code.includes("BútVẽ"))?.code ??
-      'sử_dụng BútVẽ\nBútVẽ.màu("xanh lá")\nlặp 36 lần:\n    lặp 4 lần:\n        BútVẽ.đi(90)\n        BútVẽ.phải(90)\n    BútVẽ.phải(10)\n',
+      EXAMPLES.find((e) => e.code.includes("bút_vẽ"))?.code ??
+      'sử_dụng bút_vẽ\nbút_vẽ.màu("xanh lá")\nlặp 36 lần:\n    lặp 4 lần:\n        bút_vẽ.đi(90)\n        bút_vẽ.phải(90)\n    bút_vẽ.phải(10)\n',
     thumbnail_data: "",
     likes: 24,
     remixes: 8,
@@ -72,10 +72,10 @@ const FEATURED_FALLBACK_ITEMS: (GalleryItem & { isFeaturedFallback: true })[] = 
     author_name: "Bamboo Team",
     category: "tro_choi",
     description:
-      "Điều khiển phi thuyền hứng sao rơi và nghe hiệu ứng ăn điểm bằng TròChơi + ÂmThanh.",
+      "Điều khiển phi thuyền hứng sao rơi và nghe hiệu ứng ăn điểm bằng trò_chơi + âm_thanh.",
     code:
       EXAMPLES.find((e) => e.id.includes("game_hung_sao"))?.code ??
-      'sử_dụng TròChơi\nTròChơi.tạo_màn_hình(480, 360, "#0f172a")\n',
+      'sử_dụng trò_chơi\ntrò_chơi.tạo_màn_hình(480, 360, "#0f172a")\n',
     thumbnail_data: "",
     likes: 31,
     remixes: 12,
@@ -84,14 +84,14 @@ const FEATURED_FALLBACK_ITEMS: (GalleryItem & { isFeaturedFallback: true })[] = 
   },
   {
     id: "mau-am-thanh",
-    title: "Giai điệu vui với ÂmThanh",
+    title: "Giai điệu vui với âm_thanh",
     author_name: "Bamboo Team",
     category: "am_thanh",
     description:
       "Phát giai điệu piano từ danh sách nốt nhạc bằng Web Audio API tích hợp.",
     code:
-      EXAMPLES.find((e) => e.code.includes("ÂmThanh"))?.code ??
-      'sử_dụng ÂmThanh\nÂmThanh.nhạc_cụ("piano")\nmỗi nốt trong ["C4", "E4", "G4", "C5"]:\n    ÂmThanh.phát_nốt(nốt, 0.35)\n',
+      EXAMPLES.find((e) => e.code.includes("âm_thanh"))?.code ??
+      'sử_dụng âm_thanh\nâm_thanh.nhạc_cụ("piano")\nmỗi nốt trong ["C4", "E4", "G4", "C5"]:\n    âm_thanh.phát_nốt(nốt, 0.35)\n',
     thumbnail_data: "",
     likes: 19,
     remixes: 5,
@@ -106,8 +106,8 @@ const FEATURED_FALLBACK_ITEMS: (GalleryItem & { isFeaturedFallback: true })[] = 
     description:
       "Minh họa vẽ biểu đồ cột/đường/hàm số sắc nét ngay trên trình duyệt.",
     code:
-      EXAMPLES.find((e) => e.code.includes("BiểuĐồ"))?.code ??
-      'sử_dụng BiểuĐồ\nBiểuĐồ.vẽ_cột(["T2", "T3", "T4", "T5"], [4, 7, 5, 9], tiêu_đề="Số trang đọc")\n',
+      EXAMPLES.find((e) => e.code.includes("biểu_đồ"))?.code ??
+      'sử_dụng biểu_đồ\nbiểu_đồ.vẽ_cột(["T2", "T3", "T4", "T5"], [4, 7, 5, 9], tiêu_đề="Số trang đọc")\n',
     thumbnail_data: "",
     likes: 15,
     remixes: 4,
@@ -349,7 +349,7 @@ export function GalleryPage({
                 Khám phá &amp; Remix Tác phẩm Học sinh
               </h1>
               <p className="text-sm text-slate-600">
-                Xem tranh BútVẽ, mini-game TròChơi, giai điệu ÂmThanh và biểu đồ
+                Xem tranh bút_vẽ, mini-game trò_chơi, giai điệu âm_thanh và biểu đồ
                 từ cộng đồng. Bấm <strong>Remix</strong> để mở và tùy biến ngay
                 trong Playground!
               </p>
