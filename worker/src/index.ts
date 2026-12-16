@@ -628,18 +628,51 @@ async function handleApi(request: Request, env: Env, url: URL): Promise<Response
   );
   if (method === "POST" && galleryLikeMatch) {
     const id = galleryLikeMatch[1];
-    const row = await env.DB.prepare(
-      `UPDATE gallery_items
-       SET likes = likes + 1
-       WHERE id = ?1
-       RETURNING likes`,
-    )
-      .bind(id)
-      .first<{ likes: number }>();
-    if (!row) {
-      return errorResponse("Không tìm thấy tác phẩm để thả tim.", 404);
+    let action: "like" | "unlike" = "like";
+    const rawBody = await request.text();
+    if (rawBody.trim().length > 0) {
+      let parsed: unknown;
+      try {
+        parsed = JSON.parse(rawBody);
+      } catch {
+        return errorResponse("Dữ liệu JSON không hợp lệ.", 400);
+      }
+      if (
+        parsed &&
+        typeof parsed === "object" &&
+        !Array.isArray(parsed) &&
+        "action" in parsed
+      ) {
+        const rawAction = (parsed as { action?: unknown }).action;
+        if (rawAction === "like" || rawAction === "unlike") {
+          action = rawAction;
+        } else {
+          return errorResponse(
+            'Trường "action" chỉ chấp nhận "like" hoặc "unlike".',
+            400,
+          );
+        }
+      }
     }
-    return jsonResponse({ likes: Number(row.likes) });
+
+    const sql =
+      action === "unlike"
+        ? `UPDATE gallery_items
+           SET likes = MAX(0, likes - 1)
+           WHERE id = ?1
+           RETURNING id, likes`
+        : `UPDATE gallery_items
+           SET likes = likes + 1
+           WHERE id = ?1
+           RETURNING id, likes`;
+
+    const row = await env.DB.prepare(sql)
+      .bind(id)
+      .first<{ id: string; likes: number }>();
+    if (!row) {
+      return errorResponse("Không tìm thấy tác phẩm để cập nhật lượt thích.", 404);
+    }
+    return jsonResponse({ id: row.id, likes: Number(row.likes) });
   }
 
   // 10. POST /api/gallery/:id/remix

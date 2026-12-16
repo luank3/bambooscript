@@ -252,11 +252,14 @@ export async function fetchGalleryItem(id: string): Promise<GalleryItem> {
 
 export async function likeGalleryItem(
   id: string,
-): Promise<{ likes: number }> {
+  action: "like" | "unlike" = "like",
+): Promise<{ id: string; likes: number }> {
   const res = await fetch(`/api/gallery/${encodeURIComponent(id)}/like`, {
     method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ action }),
   });
-  return parseApiJson<{ likes: number }>(res);
+  return parseApiJson<{ id: string; likes: number }>(res);
 }
 
 export async function remixGalleryItem(

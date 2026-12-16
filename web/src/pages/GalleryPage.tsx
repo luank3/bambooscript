@@ -21,7 +21,7 @@ import {
 } from "../api/cloudApi";
 import { EXAMPLES } from "../examples/examplesData";
 
-const LIKED_STORAGE_KEY = "bamboo_gallery_liked_v1";
+const LIKED_STORAGE_KEY = "bamboo_gallery_liked_ids";
 
 function loadLikedIds(): string[] {
   try {
@@ -143,6 +143,8 @@ export function GalleryPage({
     (GalleryItem & { isFeaturedFallback?: boolean }) | null
   >(null);
   const [detailError, setDetailError] = useState<string | null>(null);
+  const [likeError, setLikeError] = useState<string | null>(null);
+  const [likingId, setLikingId] = useState<string | null>(null);
   const [likedIds, setLikedIds] = useState<string[]>(loadLikedIds);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [remixing, setRemixing] = useState<boolean>(false);
@@ -260,27 +262,18 @@ export function GalleryPage({
   const handleLike = async (
     item: GalleryItem & { isFeaturedFallback?: boolean },
   ) => {
-    if (likedIds.includes(item.id)) return;
-    if (item.isFeaturedFallback) {
-      const nextLiked = [...likedIds, item.id];
-      setLikedIds(nextLiked);
-      try {
-        window.localStorage.setItem(
-          LIKED_STORAGE_KEY,
-          JSON.stringify(nextLiked),
-        );
-      } catch {
-        // Bỏ qua
-      }
-      if (selectedItem?.id === item.id) {
-        setSelectedItem({ ...selectedItem, likes: selectedItem.likes + 1 });
-      }
-      return;
-    }
+    if (likingId === item.id) return;
+    setLikeError(null);
+    const alreadyLiked = likedIds.includes(item.id);
+    const action: "like" | "unlike" = alreadyLiked ? "unlike" : "like";
 
+    setLikingId(item.id);
     try {
-      const res = await likeGalleryItem(item.id);
-      const nextLiked = [...likedIds, item.id];
+      const res = await likeGalleryItem(item.id, action);
+      const nextLiked =
+        action === "like"
+          ? [...likedIds, item.id]
+          : likedIds.filter((id) => id !== item.id);
       setLikedIds(nextLiked);
       try {
         window.localStorage.setItem(
@@ -296,8 +289,14 @@ export function GalleryPage({
       if (selectedItem?.id === item.id) {
         setSelectedItem({ ...selectedItem, likes: res.likes });
       }
-    } catch {
-      // Bỏ qua lỗi mạng tạm
+    } catch (err) {
+      setLikeError(
+        err instanceof Error
+          ? err.message
+          : "Không thể cập nhật lượt thích lên máy chủ. Vui lòng thử lại.",
+      );
+    } finally {
+      setLikingId(null);
     }
   };
 
@@ -426,6 +425,19 @@ export function GalleryPage({
           </div>
         )}
 
+        {likeError && (
+          <div className="flex items-center justify-between gap-2 rounded-2xl border border-rose-200 bg-rose-50 p-3 text-xs font-medium text-rose-800">
+            <span>{likeError}</span>
+            <button
+              type="button"
+              onClick={() => setLikeError(null)}
+              className="rounded p-1 hover:bg-rose-100 cursor-pointer"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        )}
+
         {showingFallback && (
           <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50/80 px-4 py-2.5 text-xs text-emerald-900">
             <Sparkles className="h-4 w-4 shrink-0 text-emerald-600" />
@@ -516,11 +528,13 @@ export function GalleryPage({
                       <button
                         type="button"
                         onClick={() => handleLike(item)}
-                        disabled={isLiked}
-                        className={`inline-flex items-center gap-1 font-semibold transition cursor-pointer ${
+                        disabled={likingId === item.id}
+                        title={isLiked ? "Bỏ thích" : "Thích"}
+                        aria-pressed={isLiked}
+                        className={`inline-flex items-center gap-1 rounded-lg px-1.5 py-0.5 font-semibold transition cursor-pointer disabled:opacity-50 ${
                           isLiked
-                            ? "text-rose-600"
-                            : "text-slate-600 hover:text-rose-600"
+                            ? "bg-rose-50 text-rose-600"
+                            : "text-slate-600 hover:bg-rose-50/70 hover:text-rose-600"
                         }`}
                       >
                         <Heart
@@ -635,13 +649,21 @@ export function GalleryPage({
               </div>
             </div>
 
+            {likeError && (
+              <div className="mx-5 mt-3 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-800">
+                {likeError}
+              </div>
+            )}
+
             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 bg-slate-50 px-5 py-3">
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => handleLike(selectedItem)}
-                  disabled={likedIds.includes(selectedItem.id)}
-                  className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition cursor-pointer ${
+                  disabled={likingId === selectedItem.id}
+                  title={likedIds.includes(selectedItem.id) ? "Bỏ thích" : "Thích"}
+                  aria-pressed={likedIds.includes(selectedItem.id)}
+                  className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition cursor-pointer disabled:opacity-50 ${
                     likedIds.includes(selectedItem.id)
                       ? "border-rose-300 bg-rose-50 text-rose-700"
                       : "border-slate-200 bg-white text-slate-700 hover:border-rose-300 hover:text-rose-600"
@@ -654,7 +676,7 @@ export function GalleryPage({
                         : ""
                     }`}
                   />
-                  Thích ({selectedItem.likes})
+                  {likedIds.includes(selectedItem.id) ? "Đã thích" : "Thích"} ({selectedItem.likes})
                 </button>
 
                 <button
