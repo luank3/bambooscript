@@ -1,19 +1,23 @@
-# Bamboo Script — Đặc tả Kỹ thuật & Kế hoạch Triển khai cho AI Agents
+# Bamboo Script — Đặc tả Kỹ thuật & Kiến trúc Hệ thống (v2.0)
 
-> **Hướng dẫn sử dụng cho AI Coding Agent:** Tài liệu này là bản đặc tả nguồn duy nhất (Single Source of Truth) để thiết kế, lập trình, kiểm thử và triển khai dự án **Bamboo Script** — ngôn ngữ lập trình tiếng Việt viết bằng **Rust**, biên dịch sang **WebAssembly (WASM)** để chạy trực tiếp trên trình duyệt cùng hệ sinh thái **Playground, Tài liệu (Docs), Ví dụ (Examples) và Hệ thống Đề bài tập chấm tự động (Exercises)**. Hãy thực hiện tuần tự theo từng Milestone ở cuối tài liệu và chạy đủ lệnh kiểm thử sau mỗi bước.
+> **Tài liệu nguồn duy nhất (Single Source of Truth):** Đặc tả ngôn ngữ, kiến trúc Rust + WebAssembly, giao thức Cloudflare Workers + D1, và hệ sinh thái học tập của **Bamboo Script** (`https://bambooscript.io.vn/`, phát triển bởi **luank3**).
+
+---
 
 ## 1. Tổng quan & Triết lý Thiết kế
 
 * **Tên dự án:** Bamboo Script (phần mở rộng tệp: `.bs`).
-* **Đối tượng mục tiêu:** Trẻ nhỏ (tiểu học lớp 3–5), học sinh THCS (lớp 6–9) và THPT (lớp 10–12) tại Việt Nam.
+* **Đối tượng mục tiêu:** Học sinh Tiểu học (lớp 3–5), THCS (lớp 6–9) và THPT (lớp 10–12) tại Việt Nam theo chương trình Tin học GDPT 2018.
 * **Triết lý cốt lõi:**
-  1. **Tiếng Việt chuẩn chính tả:** Bắt buộc viết có dấu tiếng Việt đầy đủ cho cả từ khóa lẫn tên biến/hàm/lớp để rõ nghĩa và rèn chính tả.
-  2. **Đồng bộ 1-1 với Python:** Dùng thụt đầu dòng (4 dấu cách), chỉ số bắt đầu từ `0`, toán tử toán học chuẩn (`=`, `==`, `!=`), hỗ trợ đầy đủ hướng đối tượng (`lớp`, `kế_thừa()`), giúp học sinh chuyển tiếp sang Python chuyên nghiệp không bị bỡ ngỡ.
+  1. **Tiếng Việt chuẩn chính tả:** Từ khóa, tên biến, hàm và lớp viết bằng tiếng Việt có dấu đầy đủ để rõ nghĩa và rèn chính tả.
+  2. **Đồng bộ tư duy và cú pháp nền tảng với Python 3:** Dùng thụt đầu dòng (4 dấu cách), chỉ số bắt đầu từ `0`, toán tử toán học chuẩn (`=`, `==`, `!=`), hỗ trợ hướng đối tượng (`lớp`, `khởi_tạo`, `kế_thừa()`), giúp học sinh chuyển tiếp sang Python 3 mượt mà (xem giới hạn minh bạch tại Chương 14).
   3. **Mọi từ khóa là 1 token đơn:** Từ khóa ghép sử dụng dấu gạch dưới `_` (`hoặc_nếu`, `trả_về`, `khởi_tạo`, `sử_dụng`...) giúp bộ tách từ (lexer) đơn giản, không nhập nhằng và tô màu cú pháp chính xác.
-  4. **Kiểm kiểu chặt & Nội suy chuỗi tự nhiên:** Hỗ trợ nội suy `"{biến}"` mặc định trong mọi chuỗi; báo lỗi rõ ràng khi dùng `+` giữa chuỗi và số.
-  5. **Không cần cài đặt:** Chạy hoàn toàn trên trình duyệt thông qua Rust → WASM, tích hợp sẵn khung vẽ `BútVẽ`, vẽ `BiểuĐồ`, chế độ **Xem mã Python tương ứng** và bộ chấm bài tập tự động.
+  4. **Kiểm kiểu chặt & Nội suy chuỗi tự nhiên:** Hỗ trợ nội suy `"{biến}"` mặc định trong mọi chuỗi; báo lỗi tiếng Việt rõ ràng khi dùng `+` giữa chuỗi và số.
+  5. **Không cần cài đặt:** Chạy 100% client-side trên trình duyệt thông qua Rust → WASM trong Web Worker, tích hợp sẵn 5 thư viện chuẩn (`bút_vẽ`, `toán`, `biểu_đồ`, `âm_thanh`, `trò_chơi`), chế độ **Từng bước**, **Xem mã Python**, **Lộ trình 60 bài tập**, **Chế độ Giáo viên** và **Thư viện Cộng đồng**.
 
-## 2. Đặc tả Ngôn ngữ Bamboo Script v1.0
+---
+
+## 2. Đặc tả Ngôn ngữ Bamboo Script
 
 ### 2.1. Quy tắc từ vựng (Lexical Rules)
 
@@ -23,7 +27,7 @@
 * **Chuỗi ký tự & Nội suy:** Hỗ trợ cả `"..."` và `'...'`. Biểu thức nằm trong `{...}` bên trong chuỗi sẽ được tự động nội suy (tương đương f-string trong Python). Dùng `{{` và `}}` để hiển thị dấu ngoặc nhọn thật.
 * **Kiểu dữ liệu cơ bản:** `SốNguyên` (`i64`), `SốThực` (`f64`), `Chuỗi` (`String`), `Logic` (`bool`), `DanhSách` (`Vec<Value>`), `TừĐiển` (`IndexMap<Value, Value>`), `Rỗng` (`None`), `Hàm`, `Lớp`, `ThểHiện` (Instance).
 
-### 2.2. Bảng từ khóa chuẩn (Ánh xạ 1-1 sang Python)
+### 2.2. Bảng từ khóa chuẩn (Ánh xạ nền tảng sang Python 3)
 
 | Nhóm | Từ khóa Bamboo Script | Python 3 tương ứng |
 | :--- | :--- | :--- |
@@ -33,9 +37,9 @@
 | Vòng lặp | `lặp N lần:`, `khi ...:`, `mỗi x trong ds:` | `for _ in range(N):`, `while ...:`, `for x in ds:` |
 | Điều khiển | `dừng`, `bỏ_qua`, `trả_về` | `break`, `continue`, `return` |
 | Hàm | `hàm tên(tham_số):` | `def tên(tham_số):` |
-| Hướng đối tượng | `lớp`, `khởi_tạo`, `đối_tượng`, `kế_thừa()` | `class`, `__init__`, `self`, `super()` |
+| Hướng đối tượng | `lớp`, `khởi_tạo`, `đối_tượng` / `chính_mình`, `kế_thừa()` | `class`, `__init__`, `self`, `super()` |
 | Thư viện | `sử_dụng <thư_viện>`, `từ <thư_viện> sử_dụng <tên>` | `import <lib>`, `from <lib> import <name>` |
-| Xử lý lỗi | `thử:`, `nếu_lỗi:` | `try:`, `except:` |
+| Xử lý lỗi | `thử:`, `nếu_lỗi:` (hoặc `nếu_lỗi e:`) | `try:`, `except:` (hoặc `except Exception as e:`) |
 
 ### 2.3. Toán tử & Thứ tự ưu tiên (từ cao đến thấp)
 
@@ -66,163 +70,184 @@
 | `tổng(ds)`, `lớn_nhất(ds)`, `nhỏ_nhất(ds)` | Tính tổng, giá trị lớn nhất, nhỏ nhất | `sum`, `max`, `min` |
 | `kiểu(x)` | Trả về tên kiểu dữ liệu bằng tiếng Việt | `type(x)` |
 
-#### Phương thức của Danh sách (`ds`) và Chuỗi (`s`)
+#### Phương thức của Danh sách (`ds`), Chuỗi (`s`) và Từ điển (`td`)
 
 * **Danh sách:** `ds.thêm(x)`, `ds.chèn(vị_trí, x)`, `ds.xóa(x)`, `ds.lấy_cuối()`, `ds.sắp_xếp()`, `ds.đảo_ngược()`, `ds.đếm(x)`, `ds.vị_trí(x)`.
 * **Chuỗi:** `s.chữ_hoa()`, `s.chữ_thường()`, `s.cắt_trống()`, `s.tách(ký_tự=" ")`, `s.thay(cũ, mới)`.
+* **Từ điển:** `td.khóa()`, `td.giá_trị()`, `td.mục()`, `td.lấy(k, mặc_định=rỗng)`, `td.xóa(k)`.
 
-#### Ba thư viện tích hợp (nạp bằng `sử_dụng`)
+#### Năm thư viện tích hợp chuẩn (nạp bằng `sử_dụng`)
 
-1. **`BútVẽ` (Đồ họa Rùa 2D):**
+> **Quy ước đặt tên & Tương thích ngược:** Tên chuẩn chính thức của 5 thư viện dùng dạng chữ thường `snake_case` (`bút_vẽ`, `toán`, `biểu_đồ`, `âm_thanh`, `trò_chơi`) để dễ gõ với bộ gõ tiếng Việt. Các tên `PascalCase` cũ (`BútVẽ`, `Toán`, `BiểuĐồ`, `ÂmThanh`, `TròChơi`) vẫn được giữ làm bí danh (alias) tương thích ngược trong `bamboo-core` và `transpiler.rs`.
+
+1. **`bút_vẽ` (Đồ họa Rùa 2D — alias: `BútVẽ`):**
    * Di chuyển & vẽ: `đi(d)`, `lùi(d)`, `trái(góc)`, `phải(góc)`, `tròn(bán_kính)`, `đến(x, y)`.
    * Kiểu nét & màu: `màu(tên_hoặc_hex)`, `nét(độ_rộng)`, `nhấc()`, `hạ()`, `tô_màu(tên_hoặc_hex)`, `xóa_hết()`.
-   * Bảng màu tiếng Việt tích hợp sẵn: `"đỏ"`, `"xanh dương"`, `"xanh lá"`, `"vàng"`, `"cam"`, `"tím"`, `"hồng"`, `"nâu"`, `"đen"`, `"trắng"`, `"xám"`.
-2. **`Toán` (Toán học & Thống kê):**
+   * Bảng màu tiếng Việt tích hợp sẵn: `"đỏ"`, `"xanh dương"`, `"xanh lá"`, `"vàng"`, `"cam"`, `"tím"`, `"hồng"`, `"nâu"`, `"đen"`, `"trắng"`, `"xám"` (cùng mã hex `#RRGGBB`).
+2. **`toán` (Toán học & Thống kê — alias: `Toán`):**
    * `căn(x)`, `lũy_thừa(a, b)`, `trị_tuyệt_đối(x)`, `làm_tròn(x, chữ_số=0)`, `sin(x)`, `cos(x)`, `PI`, `trung_bình(ds)`, `trung_vị(ds)`.
-3. **`BiểuĐồ` (Trực quan hóa dữ liệu):**
+3. **`biểu_đồ` (Trực quan hóa dữ liệu — alias: `BiểuĐồ`):**
    * `vẽ_cột(nhãn, giá_trị, tiêu_đề="")`
    * `vẽ_đường(nhãn, giá_trị, tiêu_đề="")`
    * `vẽ_tròn(nhãn, giá_trị, tiêu_đề="")`
-   * `vẽ_hàm(hàm_số, từ, đến, tiêu_đề="")` (lấy mẫu đều khoảng 200 điểm trên đoạn `[từ, đến]` và truyền sang Canvas/Chart renderer).
+   * `vẽ_hàm(hàm_số, từ, đến, tiêu_đề="")` (lấy mẫu đều ~200 điểm trên đoạn `[từ, đến]` và trả về `ChartSpec`).
+4. **`âm_thanh` (Tổng hợp âm thanh Web Audio API — alias: `ÂmThanh`):**
+   * `nhạc_cụ(loại)` (`"piano"`, `"sin"`, `"vuông"`, `"tam_giác"`, `"răng_cưa"`).
+   * `phát_nốt(nốt, thời_lượng=0.35)` (hỗ trợ nốt chuẩn quốc tế `C4`..`B5`, dấu thăng `#` / giáng `b`), `phát_tần_số(hz, thời_lượng=0.3)`, `nghỉ(thời_lượng=0.25)`.
+   * `hiệu_ứng(tên)` (`"ăn_điểm"`, `"nhảy"`, `"thắng"`, `"thua"`).
+5. **`trò_chơi` (Mini-game Canvas 2D — alias: `TròChơi`):**
+   * `tạo_màn_hình(rộng=480, cao=360, nền="#0f172a")`.
+   * `tạo_nhân_vật(tên, x, y, rộng, cao, màu="#22c55e", biểu_tượng="")` trả về `NhânVật` có thuộc tính `.x`, `.y`, `.rộng`, `.cao`, `.màu`, `.ẩn` và phương thức `.di_chuyển(dx, dy)`.
+   * `phím_đang_bấm(tên_phím)` (`"trái"`, `"phải"`, `"lên"`, `"xuống"`, `"cách"`), `va_chạm(a, b)` (AABB), `điểm(giá_trị)`, `hiện_chữ(nội_dung, x, y, màu="#ffffff")`, `kết_thúc(thông_báo)`, `vòng_lặp(hàm_cập_nhật)`.
 
 ### 2.5. Hệ thống Thông báo Lỗi Thân thiện
 
-Mọi lỗi biên dịch và thực thi phải trả về cấu trúc có `loại_lỗi`, `dòng`, `cột`, `thông_báo` (tiếng Việt dễ hiểu) và `gợi_ý` (cách sửa cụ thể):
+Mọi lỗi biên dịch và thực thi đều trả về cấu trúc có `loại_lỗi`, `dòng`, `cột`, `thông_báo` và `gợi_ý` tiếng Việt:
 
-* `LỗiCúPháp`: ví dụ thiếu dấu `:` sau `nếu ...` → *"Thiếu dấu hai chấm `:` ở cuối dòng 4. Hãy thêm `:` để bắt đầu khối lệnh bên trong nhé!"*
-* `LỗiThụtLề`: thụt đầu dòng không khớp cấp.
-* `LỗiTênBiến`: dùng biến chưa khai báo (gợi ý tên biến gần đúng nhất bằng khoảng cách Levenshtein nếu có).
-* `LỗiKiểuDữLiệu`: ví dụ `"Điểm: " + 10` → *"Không thể dùng dấu `+` để ghép chữ với số. Hãy viết `"Điểm: {điểm}"` hoặc dùng `chuỗi(10)` nhé!"*
-* `LỗiChỉSố`: truy cập vượt quá `độ_dài(ds) - 1` (nhắc khéo chỉ số bắt đầu từ `0`).
-* `LỗiChiaChoKhông`: chia cho `0`.
-* `LỗiVượtGiớiHạnBước`: vượt quá giới hạn bước thực thi (mặc định `100_000` bước) để ngăn vòng lặp vô hạn làm treo trình duyệt.
+* `LỗiCúPháp`, `LỗiThụtLề`, `LỗiTênBiến` (gợi ý tên gần đúng bằng khoảng cách Levenshtein), `LỗiKiểuDữLiệu`, `LỗiChỉSố`, `LỗiChiaChoKhông`, `LỗiVượtGiớiHạnBước` (`max_steps = 100_000`, hoặc `20_000` mỗi khung hình trong vòng lặp game).
 
-## 3. Kiến trúc Hệ thống (Rust + WASM + Web)
+---
 
-### 3.1. Cấu trúc Monorepo đề xuất
+## 3. Kiến trúc Hệ thống (Rust + WASM + Web + Cloudflare D1)
+
+### 3.1. Cấu trúc Monorepo thực tế
 
 ```text
 bamboo-script/
-├── Cargo.toml                  # Rust workspace root
+├── Cargo.toml                      # Rust workspace root (authors = ["luank3"], MIT)
+├── wrangler.jsonc                  # Cloudflare Workers Static Assets + D1 + Cron
+├── migrations/
+│   ├── 0001_init.sql               # Bảng snippets, assignments, submissions
+│   ├── 0002_gallery.sql            # Bảng gallery_items + indexes
+│   └── 0003_seed_gallery.sql       # Seed 4 tác phẩm mẫu nổi bật
+├── worker/
+│   ├── tsconfig.json
+│   └── src/index.ts                # API /api/snippets, /api/assignments, /api/gallery + Cron
 ├── crates/
-│   ├── bamboo-core/            # Thư viện lõi (không phụ thuộc WASM/DOM)
+│   ├── bamboo-core/                # Thư viện lõi (không phụ thuộc WASM/DOM)
 │   │   └── src/
-│   │       ├── lexer.rs        # Tokenizer Unicode + INDENT/DEDENT + nội suy chuỗi
-│   │       ├── ast.rs          # Định nghĩa cây cú pháp trừu tượng
-│   │       ├── parser.rs       # Recursive descent + Pratt expression parser
-│   │       ├── interpreter.rs  # Tree-walking interpreter + step limiter + OOP
-│   │       ├── builtins.rs     # Hàm toàn cục, phương thức list/string
-│   │       ├── stdlib/         # but_ve.rs, toan.rs, bieu_do.rs
-│   │       ├── transpiler.rs   # Chuyển đổi AST -> mã Python 3 chuẩn xác 1-1
-│   │       └── error.rs        # Hệ thống lỗi tiếng Việt thân thiện
-│   ├── bamboo-wasm/            # Lớp vỏ wasm-bindgen biên dịch ra WebAssembly
-│   │   └── src/lib.rs          # Export API JSON cho Web Worker
-│   └── bamboo-cli/             # CLI nội bộ: `bamboo run`, `bamboo to-py`, `bamboo test`
+│   │       ├── lexer.rs            # Tokenizer Unicode + INDENT/DEDENT + nội suy chuỗi
+│   │       ├── ast.rs              # Cây cú pháp trừu tượng
+│   │       ├── parser.rs           # Recursive descent + Pratt parser
+│   │       ├── interpreter.rs      # Interpreter, Suspend/Resume nhập(), TraceFrame, Game loop
+│   │       ├── builtins.rs         # Hàm toàn cục, phương thức, 5 stdlib + aliases
+│   │       ├── stdlib/             # but_ve.rs, toan.rs, bieu_do.rs, am_thanh.rs, tro_choi.rs
+│   │       ├── transpiler.rs       # Chuyển đổi AST -> Python 3
+│   │       └── error.rs            # Hệ thống lỗi tiếng Việt + Levenshtein
+│   ├── bamboo-wasm/                # Lớp vỏ wasm-bindgen biên dịch ra WebAssembly
+│   │   └── src/lib.rs              # run_bamboo, run_bamboo_session, BambooGameSession, transpile_to_python, check_syntax
+│   └── bamboo-cli/                 # CLI: `bamboo run <file.bs>`, `bamboo to-py <file.bs>`
 ├── content/
-│   ├── docs/                   # Bài học Markdown tiếng Việt (01-co-ban -> 08-oop)
-│   ├── examples/               # Kho tệp .bs mẫu phân loại theo chủ đề
-│   └── exercises/              # Bộ đề bài tập JSON/YAML kèm test case chấm tự động
-└── web/                        # Ứng dụng web (React + TypeScript + Vite + Tailwind)
+│   ├── docs/                       # 14 chương Markdown tiếng Việt (01-co-ban -> 14-tuong-thich-python)
+│   ├── examples/                   # 12 tệp .bs mẫu
+│   └── exercises/                  # 60 đề bài JSON chia theo 5 khối lớp (lop-5, lop-6, lop-7, lop-8, lop-10)
+├── scripts/
+│   └── build-pages.sh              # Script build CI/CD tự động cài Rust/wasm-pack + Vite
+└── web/                            # Ứng dụng web (React 19 + TypeScript + Vite 6 + Tailwind v4)
+    ├── scripts/prerender-seo.mjs   # Sinh HTML tĩnh + sitemap.xml + robots.txt sau vite build
     └── src/
-        ├── worker/             # Web Worker nạp bamboo-wasm để chạy không chặn UI
-        ├── editor/             # CodeMirror 6 + grammar tô màu & gợi ý Bamboo Script
-        ├── components/         # TurtleCanvas, ChartRenderer, PythonDiffPane, Console
-        └── pages/              # PlaygroundPage, DocsPage, ExamplesPage, ExercisesPage
+        ├── api/cloudApi.ts         # Client gọi /api/snippets, /api/assignments, /api/gallery
+        ├── audio/soundPlayer.ts    # Bộ phát Web Audio API cho SoundCommand
+        ├── worker/                 # Web Worker nạp bamboo-wasm + hỗ trợ Stop/Terminate
+        ├── editor/                 # CodeMirror 6 + tô màu + gợi ý không dấu + activeLine
+        ├── components/             # ConsolePane, TurtleCanvas, ChartRenderer, GameCanvas, PythonDiffPane
+        ├── utils/captureThumbnail.ts # Chụp & nén JPEG preview từ TurtleCanvas / GameCanvas
+        └── pages/                  # PlaygroundPage, DocsPage, ExamplesPage, ExercisesPage, GalleryPage, TeacherPage, StudentAssignmentPage, TeacherDashboardPage
 ```
 
 ### 3.2. Giao thức WASM ↔ Trình duyệt
 
-* **Chạy trong Web Worker:** Toàn bộ lời gọi `bamboo-wasm` phải chạy trong Web Worker để người dùng có thể bấm nút **Dừng** bất cứ lúc nào nếu viết vòng lặp vô hạn.
-* **API export từ `bamboo-wasm`:**
-  * `run_bamboo(source: &str, inputs_json: &str, max_steps: usize) -> String`: chạy chương trình với hàng đợi đầu vào `inputs` (hoặc hỗ trợ cơ chế tạm dừng chờ `nhập()` qua Worker message) và trả về JSON:
+* **Web Worker (`web/src/worker/bambooWorker.ts`):** Toàn bộ lời gọi `bamboo-wasm` chạy trong Web Worker để giữ UI mượt và cho phép bấm **Dừng** (terminate + khởi tạo lại Worker) bất cứ lúc nào.
+* **Các hàm & struct export từ `bamboo-wasm`:**
+  * `run_bamboo(source, inputs_json, max_steps) -> String`: chạy 1 lượt (phục vụ chấm bài tự động và unit tests), trả JSON `{ ok, stdout, draw_commands, charts, sounds, python_code, error, stats }`.
+  * `run_bamboo_session(source, inputs_json, seed, max_steps, record_trace) -> String`:
+    * Hỗ trợ **Suspend / Resume** khi gặp `nhập(lời_nhắc)` mà hết hàng đợi: trả `status: "waiting_input"` cùng `input_prompt` và toàn bộ `stdout`/`draw_commands`/`charts`/`sounds` đã sinh tới thời điểm đó; dùng `seed` cố định để `ngẫu_nhiên()` nhất quán giữa các lần tiếp tục.
+    * Khi `record_trace == true`, ghi tối đa `2_000` `TraceFrame` (kèm 1 frame cuối `finished: true` sau khi kết thúc) để phục vụ **Chế độ chạy từng bước**.
+  * `BambooGameSession` (`#[wasm_bindgen] struct`): giữ `Interpreter` bền vững giữa các khung hình; `new(source, seed)` khởi tạo và `tick(pressed_keys_json, max_steps_per_frame)` trả snapshot `{ width, height, background, sprites, texts, score, game_over, message, sounds, stdout, error }`.
+  * `transpile_to_python(source) -> String` & `check_syntax(source) -> String`.
 
-    ```json
-    {
-      "ok": true,
-      "stdout": ["Xin chào An"],
-      "draw_commands": [
-        { "type": "color", "value": "#e11d48" },
-        { "type": "line", "x1": 0, "y1": 0, "x2": 100, "y2": 0, "width": 2 }
-      ],
-      "charts": [
-        { "kind": "bar", "title": "Bảng điểm", "labels": ["Toán"], "values": [9.0] }
-      ],
-      "python_code": "print(f\"Xin chào {tên}\")",
-      "error": null,
-      "stats": { "steps": 42, "duration_ms": 1.3 }
-    }
-    ```
-  * `transpile_to_python(source: &str) -> String`: dịch tức thì sang mã Python 3 để hiển thị song song khi người dùng đang gõ.
-  * `check_syntax(source: &str) -> String`: kiểm tra cú pháp tức thì để vẽ gạch chân đỏ (diagnostics) ngay trong trình soạn thảo.
+### 3.3. Kiến trúc Cloudflare Workers Static Assets + D1
 
-## 4. Yêu cầu Giao diện & Nội dung Nền tảng Web
+* **`wrangler.jsonc`:** Cấu hình `"main": "worker/src/index.ts"`, `"assets": { "directory": "./web/dist", "binding": "ASSETS", "not_found_handling": "single-page-application", "run_worker_first": ["/api/*"] }`, binding `DB` (`bambooscript-db`), và cron `"0 3 * * *"` tự động xóa `snippets` / `assignments` quá hạn 90 ngày.
+* **API Endpoints (`worker/src/index.ts`):**
+  * **Snippets:** `POST /api/snippets` (giới hạn 50 KB, NanoID 10 ký tự, TTL 90 ngày), `GET /api/snippets/:id`.
+  * **Giáo viên & Bài tập lớp học:** `POST /api/assignments` (trả `student_url` + `teacher_url` với `teacher_key` 24 ký tự), `GET /api/assignments/:id` (ẩn `teacher_key`), `POST /api/assignments/:id/submissions`, `GET /api/assignments/:id/submissions?key=...`.
+  * **Thư viện Cộng đồng (Gallery):** `GET /api/gallery?category=&q=&sort=newest|popular&page=1` (12 bài/trang), `POST /api/gallery` (validate `code <= 50 KB`, `thumbnail_data <= 150 KB` dạng base64 `png|jpeg|webp`), `GET /api/gallery/:id`, `POST /api/gallery/:id/like` (`{ action: "like" | "unlike" }` cập nhật nguyên tử `likes`), `POST /api/gallery/:id/remix` (tăng `remixes`).
+  * Mọi đường dẫn ngoài `/api/*` được chuyển cho `env.ASSETS.fetch(request)` để phục vụ HTML prerender, `sitemap.xml`, `robots.txt` và SPA fallback.
+
+---
+
+## 4. Giao diện, Định tuyến & Hệ thống Nội dung Web
 
 ### 4.1. Playground (Sân chơi lập trình)
 
-* **Trình soạn thảo (CodeMirror 6):** Tô màu cú pháp riêng cho Bamboo Script, tự động thụt đầu dòng sau dấu `:`, gợi ý từ khóa tiếng Việt khi gõ không dấu hoặc có dấu, hiển thị gạch chân lỗi kèm tooltip tiếng Việt.
+* **Trình soạn thảo (CodeMirror 6):** Tô màu cú pháp riêng cho Bamboo Script, tự động thụt đầu dòng sau `:`, gợi ý tiếng Việt có dấu & không dấu, gạch chân lỗi trực tiếp, tô sáng dòng đang chạy (`activeLine`) trong chế độ Từng bước.
 * **Khung kết quả đa chế độ:**
-  * Tab **Kết quả (Console):** Hiển thị `hiện()`, khung nhập dữ liệu cho `nhập()` và thông báo lỗi thân thiện.
-  * Tab **Bút Vẽ (Canvas 2D):** Phát lại các lệnh vẽ với thanh chỉnh tốc độ (vẽ từng nét cho trẻ quan sát hoặc vẽ tức thì) và nút tải ảnh PNG.
-  * Tab **Biểu Đồ:** Hiển thị biểu đồ cột, đường, tròn, đồ thị hàm số sắc nét (Canvas/SVG hoặc Chart.js).
-* **Công tắc "Xem mã Python":** Mở bảng song song hiển thị mã Python 3 tương ứng theo thời gian thực để học sinh đối chiếu.
-* **Chia sẻ & Lưu trữ:** Lưu bài tự động vào `localStorage`, nút **Chia sẻ liên kết** (mã hóa code vào URL hash) và nút **Tải về `.bs` / `.py`**.
+  * **Kết quả (Console):** In `stdout`, ô nhập trực tiếp ngay trong Console khi `waiting_input` (tự focus, nhấn `Enter` để chạy tiếp), kèm tùy chọn mở ô nhập sẵn nhiều dòng.
+  * **Bút Vẽ (`TurtleCanvas`):** Vẽ lại lệnh của `bút_vẽ` với hoạt ảnh điều chỉnh tốc độ, nút vẽ lại và tải PNG.
+  * **Biểu Đồ (`ChartRenderer`):** Render 4 loại biểu đồ (`bar`, `line`, `pie`, `function`) từ `biểu_đồ`.
+  * **Trò Chơi (`GameCanvas`):** Chạy vòng lặp game 2D `trò_chơi`, lắng nghe bàn phím + D-pad cảm ứng cho điện thoại/tablet, phát `âm_thanh` qua Web Audio API (có nút Tắt/Bật tiếng).
+* **Chế độ Từng bước (Step-by-step Visualizer):** Điều khiển `Đầu / Lùi / Tự chạy / Tiếp`, thanh tốc độ, bảng theo dõi biến tự tô sáng biến vừa thay đổi, đồng bộ Console và `bút_vẽ` theo từng bước.
+* **Xem mã Python, Lưu & Chia sẻ:** Khung đối chiếu Python 3 thời gian thực, tự lưu `localStorage`, nút **Lưu & Chia sẻ** (`/s/:id` trên D1), nút **Đăng Cộng đồng** (tự chụp thumbnail JPEG từ Canvas) và tải `.bs` / `.py`.
 
-### 4.2. Tài liệu học tập (Docs)
+### 4.2. Tài liệu học tập (14 Chương)
 
-Xây dựng tối thiểu 8 chương bài học tiếng Việt ngắn gọn, có ví dụ minh họa và nút **"Mở trong Playground"** ngay trên mỗi khối mã:
+Hiển thị Markdown có mục lục 2 nhóm (**Học từ cơ bản** & **Thư viện & Nâng cao**), ô tìm kiếm, tô màu cú pháp khối mã, nút **Mở trong Playground** và **Sao chép link chương**:
 
-1. Giới thiệu Bamboo Script & lệnh `hiện`, `nhập`.
-2. Biến, kiểu dữ liệu, phép toán và nội suy chuỗi `"{biến}"`.
-3. Rẽ nhánh với `nếu`, `hoặc_nếu`, `không_thì`.
-4. Vòng lặp với `lặp ... lần`, `khi`, `mỗi ... trong ...`, `dừng`, `bỏ_qua`.
-5. Danh sách, Từ điển và thao tác chuỗi.
-6. Định nghĩa `hàm` và `trả_về`.
-7. Vẽ hình với `BútVẽ`, tính toán với `Toán` và vẽ `BiểuĐồ`.
-8. Lập trình hướng đối tượng với `lớp`, `khởi_tạo`, `đối_tượng`, `kế_thừa()` và xử lý lỗi `thử`/`nếu_lỗi`.
+1. `01-co-ban` — Làm quen với Bamboo Script (`hiện`, `nhập`)
+2. `02-bien-va-kieu-du-lieu` — Biến, Kiểu dữ liệu & Nội suy chuỗi
+3. `03-re-nhanh` — Rẽ nhánh điều kiện (`nếu`, `hoặc_nếu`, `không_thì`)
+4. `04-vong-lap` — Vòng lặp (`lặp`, `khi`, `mỗi`)
+5. `05-danh-sach-tu-dien-chuoi` — Danh sách, Từ điển & Chuỗi
+6. `06-ham` — Hàm (`hàm`, `trả_về`, đệ quy)
+7. `07-ham-va-phuong-thuc` — Tra cứu Hàm toàn cục & Phương thức
+8. `08-but-ve` — Thư viện `bút_vẽ` (Đồ họa Rùa 2D)
+9. `09-toan` — Thư viện `toán` (Toán học & Thống kê)
+10. `10-bieu-do` — Thư viện `biểu_đồ` (Trực quan hóa dữ liệu)
+11. `11-oop-va-loi` — Lập trình hướng đối tượng & Xử lý lỗi
+12. `12-am-thanh` — Thư viện `âm_thanh` (Web Audio API)
+13. `13-tro-choi` — Thư viện `trò_chơi` (Làm mini-game 2D)
+14. `14-tuong-thich-python` — Tương thích với Python 3 & Giới hạn hiện tại
 
-### 4.3. Kho Ví dụ mẫu (Examples)
+### 4.3. Kho Ví dụ mẫu (12 tệp `.bs`)
 
-Cung cấp ít nhất 10 tệp `.bs` chạy được ngay, phân theo 4 nhóm:
+Gồm 12 chương trình `.bs` trong `content/examples/` chia theo 4 nhóm: Khởi đầu (`01`–`03`), `bút_vẽ` nghệ thuật (`04`–`06`), `toán` & `biểu_đồ` (`07`–`09`), OOP, `âm_thanh` & `trò_chơi` (`10`–`12`, gồm `11_giai_dieu_vui.bs` và `12_game_hung_sao.bs`).
 
-* **Khởi đầu:** Xin chào, Máy tính bỏ túi, Kiểm tra năm nhuận.
-* **Bút Vẽ nghệ thuật:** Bông hoa 6 cánh, Ngôi sao 5 cánh, Đường xoắn ốc cầu vồng.
-* **Toán & Biểu Đồ:** Thí nghiệm gieo xúc xắc (biểu đồ cột), Vẽ đồ thị parabol $y = x^2 - 4$, Thống kê điểm thi lớp học.
-* **Trò chơi & OOP:** Trò chơi đoán số bí mật, Hệ thống quản lý `HọcSinh` / `HọcSinhGiỏi` có kế thừa.
+### 4.4. Lộ trình 60 Bài tập Chấm tự động GDPT 2018
 
-### 4.4. Hệ thống Đề bài tập & Chấm tự động (Exercises)
+* **Cấu trúc tệp đề bài JSON (`content/exercises/lop-{5,6,7,8,10}/*.json`):** gồm `id`, `tiêu_đề`, `khối_lớp`, `thứ_tự` (`1..12`), `chủ_đề`, `độ_khó` (`Dễ` | `Trung bình` | `Khó`), `mô_tả`, `mã_khởi_đầu`, `gợi_ý` (≥ 2 mức), `lời_giải_mẫu` và `test_cases` (công khai + ẩn; các bài `bút_vẽ` kiểm tra bằng `expected_draw`).
+* **5 lộ trình theo khối lớp (12 bài/khối = 60 bài):**
+  * **Lớp 5 (`lop-5`):** Khởi đầu (`hiện`/`nhập`, `nếu`, `lặp N lần`) & đồ họa `bút_vẽ`.
+  * **Lớp 6 (`lop-6`):** Thuật toán & Cấu trúc điều khiển (`hoặc_nếu`, `khi`, năm nhuận, tiền điện, xử lý chữ số).
+  * **Lớp 7 (`lop-7`):** Danh sách, Tìm kiếm tuần tự, Sắp xếp chọn / nổi bọt & Xử lý chuỗi.
+  * **Lớp 8 (`lop-8`):** Hàm, Đệ quy, Số học (nguyên tố, Euclid, Fibonacci), Từ điển & Thống kê `toán`/`biểu_đồ`.
+  * **Lớp 10 (`lop-10`):** Chuyên đề Python GDPT 2018, ma trận 2 chiều, Tìm kiếm nhị phân, Sàng Eratosthenes, Ngăn xếp, `thử`/`nếu_lỗi` và 3 bài OOP (`lớp`, `khởi_tạo`, `kế_thừa()`).
 
-* **Cấu trúc tệp đề bài (JSON):** gồm `id`, `tiêu_đề`, `cấp_học` (`Tiểu học` | `THCS` | `THPT`), `độ_khó` (`Dễ` | `Trung bình` | `Khó`), `mô_tả`, `mã_khởi_đầu`, `gợi_ý` (mảng nhiều mức), và `test_cases` (`inputs`, `expected_stdout`, `ẩn`).
-* **Bộ chấm bài trong trình duyệt:** Chạy mã học sinh qua `bamboo-wasm` trên từng test case, so sánh kết quả chuẩn hóa khoảng trắng cuối dòng, hiển thị bảng Đạt/Chưa đạt từng test và lưu tiến độ hoàn thành vào `localStorage`.
-* **12 đề bài khởi đầu bắt buộc phải có:**
-   1. *(Tiểu học — Dễ)* **Lời chào thân thiện:** Nhập tên và tuổi, in câu chào dùng nội suy chuỗi.
-   2. *(Tiểu học — Dễ)* **Vẽ hình vuông sắc màu:** Dùng `BútVẽ` và `lặp 4 lần` vẽ hình vuông cạnh 100 màu đỏ.
-   3. *(Tiểu học — Dễ)* **Chẵn hay Lẻ:** Nhập số nguyên, dùng `%` và `nếu`/`không_thì` phân loại.
-   4. *(Tiểu học — Trung bình)* **Bảng cửu chương:** Nhập số `n`, in bảng nhân từ 1 đến 10.
-   5. *(THCS — Dễ)* **Xếp loại học lực:** Nhập điểm trung bình, dùng `nếu` / `hoặc_nếu` / `không_thì` xếp loại Giỏi/Khá/Trung bình/Cần cố gắng.
-   6. *(THCS — Trung bình)* **Tính tổng dãy số chẵn:** Dùng `dãy_số` hoặc `mỗi ... trong ...` tính tổng các số chẵn từ 1 đến `n`.
-   7. *(THCS — Trung bình)* **Đếm nguyên âm trong câu:** Duyệt chuỗi tiếng Việt và đếm số ký tự nguyên âm.
-   8. *(THCS — Trung bình)* **Lọc điểm cao nhất lớp:** Nhập danh sách điểm, in điểm lớn nhất, nhỏ nhất và trung bình (dùng `Toán.trung_bình`).
-   9. *(THCS — Khó)* **Kiểm tra số nguyên tố:** Viết `hàm là_số_nguyên_tố(n)` trả về `đúng`/`sai`.
-  10. *(THPT — Trung bình)* **Dãy Fibonacci:** Viết hàm trả về danh sách `n` số Fibonacci đầu tiên.
-  11. *(THPT — Trung bình)* **Thống kê tần suất từ:** Dùng Từ điển đếm số lần xuất hiện của mỗi từ trong đoạn văn bản.
-  12. *(THPT — Khó)* **Quản lý Tài khoản Tiết kiệm (OOP):** Tạo `lớp TàiKhoản` với `khởi_tạo`, `nạp_tiền`, `rút_tiền` (kiểm tra số dư) và `lớp TàiKhoảnTiếtKiệm(TàiKhoản)` có tính lãi suất.
+### 4.5. Định tuyến URL & Static SEO Prerendering
 
-## 5. Lộ trình Triển khai theo Milestone cho AI Agents
+* **Deep-linking (`App.tsx`):** `/`, `/playground`, `/s/:id`, `/tai-lieu`, `/tai-lieu/:slug`, `/vi-du`, `/vi-du/:slug`, `/bai-tap`, `/bai-tap/lop-5` → `/bai-tap/lop-10`, `/bai-tap/de/:slug`, `/bai-tap/:id` (D1), `/cong-dong`, `/cong-dong/:id`, `/giao-vien`, `/giao-vien/:id?key=...`.
+* **SEO & Static Prerender (`web/scripts/prerender-seo.mjs`):** Tự động chạy sau `vite build` để sinh 25 trang HTML tĩnh có nội dung ngữ nghĩa trong `<div id="root">`, meta/Open Graph/canonical riêng, `JSON-LD` (`SoftwareApplication` + `LearningResource`), `web/dist/sitemap.xml` và `web/dist/robots.txt`.
 
-Thực hiện tuần tự từng Milestone, chỉ chuyển bước khi toàn bộ tiêu chí nghiệm thu đã xanh:
+---
 
-* **Milestone 1 — Core Lexer & Parser (`bamboo-core`):**
-  * Hoàn thiện bộ tách từ Unicode tiếng Việt, xử lý `INDENT`/`DEDENT`, nội suy chuỗi `"{...}"` và cây AST cho toàn bộ bảng từ khóa ở mục 2.2.
-  * *Nghiệm thu:* `cargo test -p bamboo-core` đạt 100% với ít nhất 40 unit tests (bao gồm edge cases thụt lề và báo lỗi cú pháp tiếng Việt).
-* **Milestone 2 — Interpreter, Builtins, Stdlib & Python Transpiler:**
-  * Hoàn thiện thực thi biến, hàm, đệ quy, `lớp`/`kế_thừa()`, `thử`/`nếu_lỗi`, step limiter, 3 thư viện `BútVẽ`/`Toán`/`BiểuĐồ` và bộ sinh mã Python 3.
-  * *Nghiệm thu:* Chạy thành công toàn bộ 10 tệp ví dụ mẫu qua `bamboo-cli` và kiểm chứng mã Python sinh ra chạy ra kết quả khớp với trình thông dịch Bamboo.
-* **Milestone 3 — WASM Bindings (`bamboo-wasm`):**
-  * Build `wasm-pack build crates/bamboo-wasm --target web --release`, tối ưu kích thước tệp `.wasm`.
-  * *Nghiệm thu:* Gọi được `run_bamboo`, `transpile_to_python`, `check_syntax` từ Web Worker không lỗi.
-* **Milestone 4 — Web Playground:**
-  * Hoàn thiện CodeMirror 6 (tô màu + gợi ý tiếng Việt), Console tương tác, `TurtleCanvas` có hoạt ảnh, `ChartRenderer`, bảng song song **Xem mã Python** và chia sẻ URL.
-  * *Nghiệm thu:* Chạy mượt cả 3 kịch bản: in console, vẽ hình `BútVẽ` và vẽ `BiểuĐồ` trên trình duyệt.
-* **Milestone 5 — Docs, Examples & Auto-Grader Exercises:**
-  * Tích hợp đủ 8 chương tài liệu, 10 ví dụ mẫu và 12 bài tập chấm tự động kèm kiểm thử E2E.
-  * *Nghiệm thu:* `npm run build` sạch lỗi; chạy qua toàn bộ 12 đề bài với lời giải mẫu đều đạt 100% test cases.
+## 5. Lịch sử Hoàn thành các Milestone
+
+| Milestone | Phiên bản | Nội dung chính | Trạng thái |
+| :--- | :---: | :--- | :---: |
+| **Milestone 1** | v1.0 | Core Lexer Unicode, `INDENT`/`DEDENT`, nội suy chuỗi, Parser AST & lỗi tiếng Việt | ✅ Hoàn thành |
+| **Milestone 2** | v1.0 | Interpreter, Builtins, `bút_vẽ`/`toán`/`biểu_đồ`, Transpiler Python 3 & CLI | ✅ Hoàn thành |
+| **Milestone 3** | v1.0 | `bamboo-wasm` (`run_bamboo`, `transpile_to_python`, `check_syntax`) | ✅ Hoàn thành |
+| **Milestone 4** | v1.0 | Web Playground (CodeMirror 6, Web Worker, Canvas, ChartRenderer, Python Diff) | ✅ Hoàn thành |
+| **Milestone 5** | v1.0 | Tài liệu học tập, Kho ví dụ `.bs` & Hệ thống bài tập chấm tự động | ✅ Hoàn thành |
+| **v1.1** | v1.1 | Tương tác `nhập()` trực tiếp (Suspend/Resume), Chạy từng bước (`TraceFrame`), Code-splitting | ✅ Hoàn thành |
+| **v1.5** | v1.5 | Thư viện `âm_thanh` & `trò_chơi` (`BambooGameSession`), Cloudflare D1 Chia sẻ `/s/:id` & Chế độ Giáo viên | ✅ Hoàn thành |
+| **v2.0** | v2.0 | 6 chương nền tảng nâng sâu, Lộ trình 60 bài tập GDPT 2018, Thư viện Cộng đồng (Like/Unlike & Remix), chuẩn hóa `snake_case` stdlib, Chương 14 Python 3 & Static SEO Prerender | ✅ Hoàn thành |
+
+**Lệnh kiểm thử toàn diện hiện tại:**
+
+```bash
+cargo test --workspace
+wasm-pack build crates/bamboo-wasm --target web --release --out-dir ../../web/src/wasm
+cd web && npm run build
+./web/node_modules/.bin/tsc -p worker/tsconfig.json --noEmit
+```
