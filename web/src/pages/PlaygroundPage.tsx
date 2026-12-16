@@ -699,14 +699,7 @@ export function PlaygroundPage({
           >
             <Share2 className="h-3.5 w-3.5" />
             Lưu &amp; Chia sẻ
-            <span
-              className={`hidden sm:inline text-[10px] ${
-                codeTooLarge ? "text-rose-600 font-bold" : "text-emerald-700"
-              }`}
-            >
-              ({formatKb(codeBytes)})
-            </span>
-          </button>
+            </button>
 
           <button
             type="button"

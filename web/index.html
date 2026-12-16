@@ -6,10 +6,11 @@
     <title>Bamboo Script — Ngôn ngữ lập trình tiếng Việt | luank3</title>
     <meta
       name="description"
-      content="Bamboo Script (.bs) — Ngôn ngữ lập trình tiếng Việt thuần túy chạy trực tiếp trên trình duyệt qua Rust & WebAssembly, tích hợp BútVẽ, BiểuĐồ, đối chiếu Python 3 và bài tập chấm tự động. Phát triển bởi luank3."
+      content="Ngôn ngữ lập trình tiếng Việt chạy ngay trên trình duyệt bằng Rust + WASM, đồng bộ cú pháp nền tảng với Python 3, có BútVẽ, TròChơi và 60 bài tập chấm tự động."
     />
     <meta name="author" content="luank3" />
     <meta name="theme-color" content="#065f46" />
+    <link rel="canonical" href="https://bambooscript.io.vn/" />
 
     <!-- Favicons & PWA Manifest -->
     <link rel="icon" href="/favicon.ico" sizes="any" />
@@ -20,12 +21,17 @@
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://bambooscript.io.vn/" />
+    <meta property="og:site_name" content="Bamboo Script" />
     <meta property="og:title" content="Bamboo Script — Ngôn ngữ lập trình tiếng Việt" />
     <meta
       property="og:description"
-      content="Học lập trình bằng tiếng Việt chuẩn chính tả, đồng bộ 1-1 với Python 3, tích hợp BútVẽ, BiểuĐồ và bài tập chấm tự động. Phát triển bởi luank3."
+      content="Ngôn ngữ lập trình tiếng Việt đồng bộ tư duy và cú pháp nền tảng với Python 3, tích hợp BútVẽ, TròChơi, ÂmThanh, BiểuĐồ và 60 bài tập chấm tự động."
     />
-    <meta property="og:image" content="/og-thumbnail.png" />
+    <meta property="og:image" content="https://bambooscript.io.vn/og-thumbnail.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Bamboo Script — Ngôn ngữ lập trình tiếng Việt" />
     <meta property="og:locale" content="vi_VN" />
 
     <!-- Twitter Card -->
@@ -35,7 +41,32 @@
       name="twitter:description"
       content="Ngôn ngữ lập trình tiếng Việt do luank3 phát triển — chạy trực tiếp trên trình duyệt qua Rust + WebAssembly."
     />
-    <meta name="twitter:image" content="/og-thumbnail.png" />
+    <meta name="twitter:image" content="https://bambooscript.io.vn/og-thumbnail.png" />
+
+    <!-- Structured Data (JSON-LD) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": ["SoftwareApplication", "LearningResource"],
+        "name": "Bamboo Script",
+        "applicationCategory": "EducationalApplication",
+        "operatingSystem": "Web",
+        "url": "https://bambooscript.io.vn/",
+        "inLanguage": "vi",
+        "description": "Ngôn ngữ lập trình tiếng Việt chạy ngay trên trình duyệt bằng Rust + WASM, đồng bộ cú pháp nền tảng với Python 3, có BútVẽ, TròChơi và 60 bài tập chấm tự động.",
+        "author": {
+          "@type": "Person",
+          "name": "luank3"
+        },
+        "codeRepository": "https://github.com/luank3/bambooscript",
+        "license": "https://opensource.org/licenses/MIT",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "VND"
+        }
+      }
+    </script>
   </head>
   <body class="bg-emerald-50/40 text-slate-800 antialiased">
     <div id="root"></div>
